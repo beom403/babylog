@@ -676,6 +676,8 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
+    const APP_VERSION = 'v1.4.0';
+    const APP_UPDATED_DATE = '2026-12-04';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
 
@@ -2642,8 +2644,46 @@
               이 기기 데이터 초기화
             </button>
           </section>
+
+          <!-- 앱 버전 정보 -->
+          <footer class="pt-1 pb-2 text-center space-y-1.5">
+            <p class="text-[11px] font-semibold text-cocoa-400">
+              베이비로그 ${APP_VERSION} · 업데이트 ${APP_UPDATED_DATE}
+            </p>
+            <button type="button" onclick="checkLatestVersion()" id="versionCheckBtn"
+              class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-cocoa-100 text-[11px] font-medium text-cocoa-600 hover:text-blush-500 active:scale-95 transition">
+              <span>최신 버전 확인</span>
+            </button>
+          </footer>
         </div>
       `;
+    }
+
+    async function checkLatestVersion() {
+      const btn = document.getElementById('versionCheckBtn');
+      if (btn) btn.textContent = '확인 중...';
+      try {
+        const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        if (remote && remote.version && remote.version !== APP_VERSION) {
+          showConfirm(
+            '새 버전 업데이트',
+            `최신 버전(${remote.version})이 배포되었습니다. 지금 새로고침하여 적용할까요?`,
+            () => {
+              const url = new URL(window.location.href);
+              url.searchParams.set('v', remote.version);
+              window.location.replace(url.toString());
+            }
+          );
+        } else {
+          showToast(`현재 최신 버전(${APP_VERSION})을 사용 중입니다.`);
+        }
+      } catch (e) {
+        showToast('버전 확인에 실패했습니다. 네트워크 상태를 확인해 주세요.');
+      } finally {
+        if (btn) btn.textContent = '최신 버전 확인';
+      }
     }
 
     async function connectCloudSync() {
