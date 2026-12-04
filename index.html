@@ -189,12 +189,14 @@
         class="hidden absolute left-2 z-10 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center text-lg hover:bg-black/70 active:scale-95 transition">
         ‹
       </button>
-      <img id="lightboxImg" src="" alt="일기 첨부 사진" class="max-h-[75vh] max-w-full rounded-2xl object-contain shadow-2xl select-none" onclick="event.stopPropagation()" />
+      <img id="lightboxImg" src="" alt="확대 이미지" class="max-h-[75vh] max-w-full rounded-2xl object-contain shadow-2xl select-none" onclick="event.stopPropagation()" />
       <button id="lightboxNextBtn" type="button" onclick="navigateLightbox(1, event)" aria-label="다음 사진"
         class="hidden absolute right-2 z-10 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center text-lg hover:bg-black/70 active:scale-95 transition">
         ›
       </button>
     </div>
+
+    <p id="lightboxCaption" class="hidden w-full max-w-md text-center text-xs text-white/90 leading-relaxed mt-3 px-3" onclick="event.stopPropagation()"></p>
   </div>
 
   <script>
@@ -788,8 +790,27 @@
       return { dDay, elapsedDays, weeks, days, progress, trimester, trimesterLabel };
     }
 
+    const FETAL_VISUAL_STAGES = [
+      { min: 4,  max: 5,  label: '4~5주 배아 모습',  image: 'images/fetal/w04_05.jpg', caption: '아기집과 난황낭 안에서 C자 모양으로 자라기 시작한 초기 배아' },
+      { min: 6,  max: 7,  label: '6~7주 배아 모습',  image: 'images/fetal/w06_07.jpg', caption: '작은 심장이 뛰고 팔다리 싹과 눈의 흔적이 나타나는 시기' },
+      { min: 8,  max: 9,  label: '8~9주 태아 모습',  image: 'images/fetal/w08_09.jpg', caption: '젤리곰처럼 둥근 머리와 손발의 윤곽이 잡히기 시작하는 시기' },
+      { min: 10, max: 12, label: '10~12주 태아 모습', image: 'images/fetal/w10_12.jpg', caption: '손가락·발가락이 분리되고 사람다운 옆모습이 완성되는 시기' },
+      { min: 13, max: 16, label: '13~16주 태아 모습', image: 'images/fetal/w13_16.jpg', caption: '얼굴 윤곽이 또렷해지고 팔다리를 자유롭게 움직이는 시기' },
+      { min: 17, max: 20, label: '17~20주 태아 모습', image: 'images/fetal/w17_20.jpg', caption: '신체 비율이 균형을 이루고 눈썹과 배냇머리가 자라는 시기' },
+      { min: 21, max: 24, label: '21~24주 태아 모습', image: 'images/fetal/w21_24.jpg', caption: '손가락을 빨고 속눈썹과 얼굴 표정이 선명해지는 시기' },
+      { min: 25, max: 28, label: '25~28주 태아 모습', image: 'images/fetal/w25_28.jpg', caption: '볼살이 오르고 감고 있던 눈을 깜빡이기 시작하는 시기' },
+      { min: 29, max: 32, label: '29~32주 태아 모습', image: 'images/fetal/w29_32.jpg', caption: '피하지방이 쌓이며 머리를 아래로 향해 자세를 잡는 시기' },
+      { min: 33, max: 36, label: '33~36주 태아 모습', image: 'images/fetal/w33_36.jpg', caption: '통통해진 몸으로 자궁 안에 아늑하게 웅크려 있는 시기' },
+      { min: 37, max: 40, label: '37~40주 만삭 태아', image: 'images/fetal/w37_40.jpg', caption: '출산 준비를 마치고 포동포동하게 자란 만삭 아기의 모습' }
+    ];
+
     function getClampedFetalWeek(week) {
       return Math.min(40, Math.max(4, week));
+    }
+
+    function getFetalVisual(week) {
+      const clamped = getClampedFetalWeek(week);
+      return FETAL_VISUAL_STAGES.find(s => clamped >= s.min && clamped <= s.max) || FETAL_VISUAL_STAGES[0];
     }
 
     function getPrecautionByWeek(week) {
@@ -907,6 +928,7 @@
       const info = calculatePregnancyInfo(appData.edc);
       const clampedWeek = getClampedFetalWeek(info.weeks);
       const fetal = FETAL_DATA[clampedWeek];
+      const fetalVisual = getFetalVisual(clampedWeek);
       const precaution = getPrecautionByWeek(info.weeks);
 
       const currentTasks = appData.tasks.filter(t => t.trimester === info.trimester);
@@ -966,11 +988,12 @@
               <span class="text-xs font-semibold text-cocoa-400">자세히 ›</span>
             </div>
             <div class="flex items-center gap-4">
-              <div class="w-16 h-16 rounded-2xl bg-peach-50 border border-peach-100 flex items-center justify-center text-3xl shrink-0">
-                ${fetal.emoji}
+              <div class="w-20 h-20 rounded-2xl bg-cream border border-peach-200/80 overflow-hidden shrink-0 shadow-xs">
+                <img src="${fetalVisual.image}" alt="${fetalVisual.label}" loading="lazy"
+                  class="w-full h-full object-cover" />
               </div>
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-bold text-cocoa-800 mb-1">${fetal.compare} 크기예요</p>
+                <p class="text-sm font-bold text-cocoa-800 mb-1">${fetal.emoji} ${fetal.compare} 크기예요</p>
                 <div class="flex items-center gap-2 text-[11px] text-cocoa-600 mb-1.5">
                   <span class="px-2 py-0.5 rounded-full bg-cream border border-cocoa-100">키 ${fetal.length}</span>
                   <span class="px-2 py-0.5 rounded-full bg-cream border border-cocoa-100">몸무게 ${fetal.weight}</span>
@@ -1075,6 +1098,7 @@
       const myWeek = getClampedFetalWeek(info.weeks);
       const activeWeek = selectedFetalWeek !== null ? getClampedFetalWeek(selectedFetalWeek) : myWeek;
       const fetal = FETAL_DATA[activeWeek];
+      const fetalVisual = getFetalVisual(activeWeek);
       const weeksList = Object.keys(FETAL_DATA).map(Number).sort((a, b) => a - b);
 
       container.innerHTML = `
@@ -1123,13 +1147,25 @@
             </div>
           </section>
 
-          <!-- 태아 크기 및 요약 히어로 카드 -->
-          <section class="bg-white rounded-3xl p-6 border border-cocoa-100 shadow-soft text-center">
-            <div class="w-24 h-24 mx-auto mb-3 rounded-3xl bg-gradient-to-br from-peach-50 to-blush-50 border border-blush-100 flex items-center justify-center text-5xl shadow-xs">
-              ${fetal.emoji}
-            </div>
-            <span class="inline-block px-3 py-1 rounded-full bg-blush-50 text-blush-600 text-xs font-bold mb-2">
-              ${activeWeek}주차 · ${fetal.compare} 크기
+          <!-- 태아 실제 모습 일러스트 및 크기 요약 히어로 카드 -->
+          <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft text-center">
+            <button type="button" onclick="openFetalLightbox(${activeWeek})"
+              class="group relative w-full max-w-[264px] aspect-square mx-auto mb-3 rounded-3xl bg-cream border border-peach-200/80 overflow-hidden shadow-xs block focus:outline-none active:scale-[0.99] transition">
+              <img src="${fetalVisual.image}" alt="${fetalVisual.label}"
+                class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs border border-cocoa-100 text-[11px] font-bold text-blush-600 shadow-xs">
+                ${fetalVisual.label}
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-cocoa-800/70 text-white text-[10px] font-semibold backdrop-blur-xs">
+                🔍 크게 보기
+              </span>
+            </button>
+
+            <p class="text-[11px] text-cocoa-400 mb-3">${fetalVisual.caption}</p>
+
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blush-50 border border-blush-100 text-blush-600 text-xs font-bold mb-2.5">
+              <span>${fetal.emoji}</span>
+              <span>${activeWeek}주차 · ${fetal.compare} 크기</span>
             </span>
             <p class="text-sm font-medium text-cocoa-800 leading-relaxed mb-4">
               ${fetal.summary}
@@ -1576,8 +1612,24 @@
     function openLightbox(diaryId, photoIdx) {
       const diary = appData.diaries.find(d => d.id === diaryId);
       if (!diary || !Array.isArray(diary.photos) || diary.photos.length === 0) return;
-      lightboxPhotos = diary.photos;
+      lightboxPhotos = diary.photos.map(src => ({ src, title: '', caption: '' }));
       lightboxIndex = Math.min(Math.max(0, photoIdx), lightboxPhotos.length - 1);
+      renderLightbox();
+
+      const modal = document.getElementById('photoLightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openFetalLightbox(week) {
+      const clamped = getClampedFetalWeek(week);
+      const startIdx = Math.max(0, FETAL_VISUAL_STAGES.findIndex(s => clamped >= s.min && clamped <= s.max));
+      lightboxPhotos = FETAL_VISUAL_STAGES.map(s => ({
+        src: s.image,
+        title: s.label,
+        caption: s.caption
+      }));
+      lightboxIndex = startIdx;
       renderLightbox();
 
       const modal = document.getElementById('photoLightbox');
@@ -1588,11 +1640,24 @@
     function renderLightbox() {
       const img = document.getElementById('lightboxImg');
       const counter = document.getElementById('lightboxCounter');
+      const captionEl = document.getElementById('lightboxCaption');
       const prevBtn = document.getElementById('lightboxPrevBtn');
       const nextBtn = document.getElementById('lightboxNextBtn');
 
-      img.src = lightboxPhotos[lightboxIndex] || '';
-      counter.textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+      const item = lightboxPhotos[lightboxIndex] || { src: '', title: '', caption: '' };
+      img.src = typeof item === 'string' ? item : (item.src || '');
+      const titlePrefix = item.title ? `${item.title} · ` : '';
+      counter.textContent = `${titlePrefix}${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+
+      if (captionEl) {
+        if (item.caption) {
+          captionEl.textContent = item.caption;
+          captionEl.classList.remove('hidden');
+        } else {
+          captionEl.textContent = '';
+          captionEl.classList.add('hidden');
+        }
+      }
 
       const hasMulti = lightboxPhotos.length > 1;
       prevBtn.classList.toggle('hidden', !hasMulti);
