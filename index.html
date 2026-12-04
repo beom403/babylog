@@ -116,14 +116,24 @@
         </button>
       </div>
 
-      <!-- 우측 상단 설정 버튼 -->
-      <button onclick="openSettings()" id="settingsBtn" aria-label="설정"
-        class="w-9 h-9 rounded-2xl bg-white border border-cocoa-100 text-cocoa-600 flex items-center justify-center shadow-xs hover:text-blush-500 active:scale-95 transition shrink-0">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      </button>
+      <!-- 우측 상단 동기화 및 설정 버튼 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="manualSyncNow()" id="headerSyncBtn" aria-label="구글 드라이브 동기화" title="구글 드라이브 동기화"
+          class="hidden h-9 px-2.5 rounded-2xl bg-white border border-cocoa-100 text-cocoa-600 items-center justify-center gap-1 shadow-xs hover:text-blush-500 active:scale-95 transition text-[11px] font-semibold">
+          <svg id="headerSyncIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="headerSyncLabel" class="hidden min-[380px]:inline">동기화</span>
+        </button>
+
+        <button onclick="openSettings()" id="settingsBtn" aria-label="설정"
+          class="w-9 h-9 rounded-2xl bg-white border border-cocoa-100 text-cocoa-600 flex items-center justify-center shadow-xs hover:text-blush-500 active:scale-95 transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- 메인 콘텐츠 영역 -->
@@ -664,9 +674,10 @@
     ];
 
     // =========================================================================
-    // 3. 기본 상태 및 로컬 스토리지 관리
+    // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
     const STORAGE_KEY = 'babylog_data_v1';
+    const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
 
     function getTodayStr() {
       const now = new Date();
@@ -681,23 +692,23 @@
     function getDefaultTasks() {
       return [
         // 임신 초기
-        { id: 't1', trimester: 'early', text: '엽산 매일 꾸준히 복용하기', done: true },
-        { id: 't2', trimester: 'early', text: '임신 확인서 발급 및 국민행복카드(바우처) 신청', done: true },
-        { id: 't3', trimester: 'early', text: '보건소 임산부 등록 및 엽산·임산부 배지 수령', done: false },
-        { id: 't4', trimester: 'early', text: '1차 기형아 검사 (목투명대 초음파) 받기', done: false },
-        { id: 't5', trimester: 'early', text: '분만 병원 및 산후조리원 알아보기', done: false },
+        { id: 't1', trimester: 'early', text: '엽산 매일 꾸준히 복용하기', done: true, deleted: false, updatedAt: 0 },
+        { id: 't2', trimester: 'early', text: '임신 확인서 발급 및 국민행복카드(바우처) 신청', done: true, deleted: false, updatedAt: 0 },
+        { id: 't3', trimester: 'early', text: '보건소 임산부 등록 및 엽산·임산부 배지 수령', done: false, deleted: false, updatedAt: 0 },
+        { id: 't4', trimester: 'early', text: '1차 기형아 검사 (목투명대 초음파) 받기', done: false, deleted: false, updatedAt: 0 },
+        { id: 't5', trimester: 'early', text: '분만 병원 및 산후조리원 알아보기', done: false, deleted: false, updatedAt: 0 },
         // 임신 중기
-        { id: 't6', trimester: 'mid', text: '철분제 복용 시작하기 (16주 이후)', done: false },
-        { id: 't7', trimester: 'mid', text: '2차 기형아 검사 진행하기', done: false },
-        { id: 't8', trimester: 'mid', text: '정밀 초음파 검사 받기 (20~24주)', done: false },
-        { id: 't9', trimester: 'mid', text: '임신성 당뇨 검사 받기 (24~28주)', done: false },
-        { id: 't10', trimester: 'mid', text: '튼살 크림 바르기 및 가벼운 산책 시작', done: false },
+        { id: 't6', trimester: 'mid', text: '철분제 복용 시작하기 (16주 이후)', done: false, deleted: false, updatedAt: 0 },
+        { id: 't7', trimester: 'mid', text: '2차 기형아 검사 진행하기', done: false, deleted: false, updatedAt: 0 },
+        { id: 't8', trimester: 'mid', text: '정밀 초음파 검사 받기 (20~24주)', done: false, deleted: false, updatedAt: 0 },
+        { id: 't9', trimester: 'mid', text: '임신성 당뇨 검사 받기 (24~28주)', done: false, deleted: false, updatedAt: 0 },
+        { id: 't10', trimester: 'mid', text: '튼살 크림 바르기 및 가벼운 산책 시작', done: false, deleted: false, updatedAt: 0 },
         // 임신 후기
-        { id: 't11', trimester: 'late', text: '백일해 예방접종 맞기 (27~36주, 가족 포함)', done: false },
-        { id: 't12', trimester: 'late', text: '출산 가방 리스트 점검 및 싸두기', done: false },
-        { id: 't13', trimester: 'late', text: '막달 검사 및 태동 검사(NST) 받기', done: false },
-        { id: 't14', trimester: 'late', text: '아기 옷 빨래 및 출산 용품 정리하기', done: false },
-        { id: 't15', trimester: 'late', text: '진통 시 병원 이동 경로 및 비상연락망 확인', done: false }
+        { id: 't11', trimester: 'late', text: '백일해 예방접종 맞기 (27~36주, 가족 포함)', done: false, deleted: false, updatedAt: 0 },
+        { id: 't12', trimester: 'late', text: '출산 가방 리스트 점검 및 싸두기', done: false, deleted: false, updatedAt: 0 },
+        { id: 't13', trimester: 'late', text: '막달 검사 및 태동 검사(NST) 받기', done: false, deleted: false, updatedAt: 0 },
+        { id: 't14', trimester: 'late', text: '아기 옷 빨래 및 출산 용품 정리하기', done: false, deleted: false, updatedAt: 0 },
+        { id: 't15', trimester: 'late', text: '진통 시 병원 이동 경로 및 비상연락망 확인', done: false, deleted: false, updatedAt: 0 }
       ];
     }
 
@@ -705,6 +716,10 @@
       return {
         nickname: '루미',
         edc: getDefaultEdcStr(),
+        meta: {
+          nicknameUpdatedAt: 0,
+          edcUpdatedAt: 0
+        },
         tasks: getDefaultTasks(),
         diaries: [
           {
@@ -713,53 +728,521 @@
             mood: '설렘',
             weight: '',
             content: '베이비로그에 첫 기록을 남겨요. 건강하게 자라고 있을 우리 아기를 생각하니 하루가 따뜻해집니다.',
-            photos: []
+            photos: [],
+            deleted: false,
+            updatedAt: 0
           }
         ]
       };
     }
 
+    function normalizeAppData(raw) {
+      const d = raw || {};
+      const meta = d.meta || {};
+      return {
+        nickname: typeof d.nickname === 'string' && d.nickname.trim() ? d.nickname : '루미',
+        edc: typeof d.edc === 'string' && d.edc ? d.edc : getDefaultEdcStr(),
+        meta: {
+          nicknameUpdatedAt: Number(meta.nicknameUpdatedAt) || 0,
+          edcUpdatedAt: Number(meta.edcUpdatedAt) || 0
+        },
+        tasks: Array.isArray(d.tasks) ? d.tasks.map(t => ({
+          id: String(t.id),
+          trimester: t.trimester || 'early',
+          text: String(t.text || ''),
+          done: Boolean(t.done),
+          deleted: Boolean(t.deleted),
+          updatedAt: Number(t.updatedAt) || 0
+        })) : getDefaultTasks(),
+        diaries: Array.isArray(d.diaries) ? d.diaries.map(item => ({
+          id: String(item.id),
+          date: String(item.date || getTodayStr()),
+          mood: String(item.mood || '행복'),
+          weight: item.weight !== undefined && item.weight !== null ? String(item.weight) : '',
+          content: String(item.content || ''),
+          photos: Array.isArray(item.photos) ? item.photos : [],
+          deleted: Boolean(item.deleted),
+          updatedAt: Number(item.updatedAt) || 0
+        })) : []
+      };
+    }
+
+    function getActiveTasks() {
+      return appData.tasks.filter(t => !t.deleted);
+    }
+
+    function getActiveDiaries() {
+      return appData.diaries.filter(d => !d.deleted);
+    }
+
+    function hasLocalUserEdits(data) {
+      if (!data) return false;
+      if ((data.meta && (data.meta.nicknameUpdatedAt > 0 || data.meta.edcUpdatedAt > 0))) return true;
+      if ((data.tasks || []).some(t => (Number(t.updatedAt) || 0) > 0)) return true;
+      if ((data.diaries || []).some(d => (Number(d.updatedAt) || 0) > 0 || (d.id !== 'd1' && !d.deleted))) return true;
+      return false;
+    }
+
+    function mergeById(listA, listB) {
+      const map = new Map();
+      const upsert = (item) => {
+        if (!item || !item.id) return;
+        const prev = map.get(item.id);
+        if (!prev) {
+          map.set(item.id, item);
+          return;
+        }
+        const prevTs = Number(prev.updatedAt) || 0;
+        const nextTs = Number(item.updatedAt) || 0;
+        if (nextTs > prevTs) {
+          map.set(item.id, item);
+        } else if (nextTs === prevTs && item.deleted && !prev.deleted) {
+          map.set(item.id, item);
+        }
+      };
+      (listA || []).forEach(upsert);
+      (listB || []).forEach(upsert);
+      return Array.from(map.values());
+    }
+
+    function mergeAppData(local, remote) {
+      const l = normalizeAppData(local);
+      const r = normalizeAppData(remote);
+      const lNickTs = l.meta.nicknameUpdatedAt || 0;
+      const rNickTs = r.meta.nicknameUpdatedAt || 0;
+      const lEdcTs = l.meta.edcUpdatedAt || 0;
+      const rEdcTs = r.meta.edcUpdatedAt || 0;
+
+      const useRemoteNick = rNickTs > lNickTs || (rNickTs === lNickTs && rNickTs === 0 && r.nickname !== '루미');
+      const useRemoteEdc = rEdcTs > lEdcTs || (rEdcTs === lEdcTs && rEdcTs === 0 && r.edc !== getDefaultEdcStr());
+
+      return {
+        nickname: useRemoteNick ? r.nickname : l.nickname,
+        edc: useRemoteEdc ? r.edc : l.edc,
+        meta: {
+          nicknameUpdatedAt: Math.max(lNickTs, rNickTs),
+          edcUpdatedAt: Math.max(lEdcTs, rEdcTs)
+        },
+        tasks: mergeById(l.tasks, r.tasks),
+        diaries: mergeById(l.diaries, r.diaries)
+      };
+    }
+
     let appData = loadData();
+    let syncConfig = loadSyncConfig();
+    let syncState = { status: 'idle', lastError: '' }; // 'idle' | 'syncing' | 'synced' | 'error'
+    let syncInFlight = false;
+    let syncQueued = false;
+    let syncDebounceTimer = null;
+    let lastAutoPullAt = 0;
+
     let currentTab = 'home'; // 'home' | 'fetal' | 'precautions' | 'tasks' | 'diary' | 'settings'
     let selectedFetalWeek = null;
     let selectedPrecautionId = null;
     let selectedTrimester = null;
     let editingDiaryId = null;
-    let pendingDiaryPhotos = []; // 작성/수정 중인 일기의 첨부 사진(base64 Data URL 배열, 최대 4장)
+    let pendingDiaryPhotos = []; // 작성/수정 중인 일기의 첨부 사진(base64 Data URL 또는 { driveId, name } 배열, 최대 4장)
     let isCompressingPhotos = false;
     let lightboxPhotos = [];
     let lightboxIndex = 0;
+
+    // IndexedDB 기반 드라이브 사진 캐시 (localStorage 5MB 한계 우회)
+    const photoMemoryCache = new Map();
+    const inflightPhotoFetches = new Map();
+    const PhotoCache = (() => {
+      const DB_NAME = 'babylog_photo_cache_v1';
+      const STORE = 'photos';
+      let dbPromise = null;
+
+      function openDb() {
+        if (dbPromise) return dbPromise;
+        if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+        dbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE)) {
+                db.createObjectStore(STORE);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+        return dbPromise;
+      }
+
+      async function get(key) {
+        if (!key) return null;
+        if (photoMemoryCache.has(key)) return photoMemoryCache.get(key);
+        const db = await openDb();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE, 'readonly');
+            const req = tx.objectStore(STORE).get(key);
+            req.onsuccess = () => {
+              const val = req.result || null;
+              if (val) photoMemoryCache.set(key, val);
+              resolve(val);
+            };
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function set(key, dataUrl) {
+        if (!key || !dataUrl) return;
+        photoMemoryCache.set(key, dataUrl);
+        const db = await openDb();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).put(dataUrl, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      return { get, set };
+    })();
+
+    function getPhotoDriveId(photo) {
+      return photo && typeof photo === 'object' && photo.driveId ? photo.driveId : null;
+    }
+
+    function getPhotoImmediateSrc(photo) {
+      if (typeof photo === 'string') return photo;
+      const driveId = getPhotoDriveId(photo);
+      if (driveId && photoMemoryCache.has(driveId)) {
+        return photoMemoryCache.get(driveId);
+      }
+      return '';
+    }
 
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mommylog_data_v1');
         if (!raw) return getInitialState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.edc) parsed.edc = getDefaultEdcStr();
-        if (!Array.isArray(parsed.tasks)) parsed.tasks = getDefaultTasks();
-        if (!Array.isArray(parsed.diaries)) parsed.diaries = [];
-        parsed.diaries = parsed.diaries.map(d => ({
-          ...d,
-          photos: Array.isArray(d.photos) ? d.photos : []
-        }));
-        return parsed;
+        return normalizeAppData(JSON.parse(raw));
       } catch (e) {
         return getInitialState();
       }
     }
 
-    function saveData() {
+    function saveData(options = {}) {
+      const { skipCloudSync = false, silentQuotaError = false } = options;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        if (!skipCloudSync && isCloudSyncEnabled()) {
+          scheduleCloudSync();
+        }
         return true;
       } catch (e) {
-        if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
-          showToast('저장 공간이 부족해요. 오래된 사진을 삭제하거나 JSON 백업 후 정리해 주세요.');
-        } else {
-          showToast('저장에 실패했습니다. 저장 공간을 확인해 주세요.');
+        if (!silentQuotaError) {
+          if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+            showToast('저장 공간이 부족해요. 구글 드라이브 동기화를 연결하거나 오래된 사진을 정리해 주세요.');
+          } else {
+            showToast('저장에 실패했습니다. 저장 공간을 확인해 주세요.');
+          }
         }
         return false;
       }
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (!raw) return { url: '', pin: '', enabled: false, lastSyncAt: 0, folderName: '', folderUrl: '' };
+        const parsed = JSON.parse(raw);
+        return {
+          url: String(parsed.url || '').trim(),
+          pin: String(parsed.pin || '').trim(),
+          enabled: Boolean(parsed.enabled && parsed.url && parsed.pin),
+          lastSyncAt: Number(parsed.lastSyncAt) || 0,
+          folderName: String(parsed.folderName || ''),
+          folderUrl: String(parsed.folderUrl || '')
+        };
+      } catch (e) {
+        return { url: '', pin: '', enabled: false, lastSyncAt: 0, folderName: '', folderUrl: '' };
+      }
+    }
+
+    function saveSyncConfig(cfg) {
+      syncConfig = {
+        url: String(cfg.url || '').trim(),
+        pin: String(cfg.pin || '').trim(),
+        enabled: Boolean(cfg.enabled && cfg.url && cfg.pin),
+        lastSyncAt: Number(cfg.lastSyncAt) || 0,
+        folderName: String(cfg.folderName || ''),
+        folderUrl: String(cfg.folderUrl || '')
+      };
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      } catch (e) {}
+      updateSyncHeaderUI();
+    }
+
+    function isCloudSyncEnabled() {
+      return Boolean(syncConfig && syncConfig.enabled && syncConfig.url && syncConfig.pin);
+    }
+
+    async function callGasApi(payload, customConfig = null) {
+      const cfg = customConfig || syncConfig;
+      if (!cfg || !cfg.url || !cfg.pin) {
+        throw new Error('구글 드라이브 동기화 설정이 필요합니다.');
+      }
+      const res = await fetch(cfg.url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin: cfg.pin })
+      });
+      if (!res.ok) {
+        throw new Error(`서버 응답 오류 (HTTP ${res.status})`);
+      }
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch (e) {
+        throw new Error('Apps Script 응답을 해석할 수 없습니다. 웹 앱 배포 권한("모든 사용자")을 확인해 주세요.');
+      }
+      if (!json.ok) {
+        throw new Error(json.error || '동기화 요청이 거부되었습니다.');
+      }
+      return json;
+    }
+
+    async function uploadPendingPhotosToDrive(cfg) {
+      let uploadedCount = 0;
+      for (const diary of appData.diaries) {
+        if (diary.deleted || !Array.isArray(diary.photos) || diary.photos.length === 0) continue;
+        let diaryChanged = false;
+        for (let i = 0; i < diary.photos.length; i++) {
+          const item = diary.photos[i];
+          if (typeof item === 'string' && item.startsWith('data:image/')) {
+            const filename = `${diary.date || getTodayStr()}_${diary.id}_${i + 1}.jpg`;
+            const res = await callGasApi({
+              action: 'uploadPhoto',
+              filename,
+              dataUrl: item
+            }, cfg);
+            await PhotoCache.set(res.driveId, item);
+            diary.photos[i] = { driveId: res.driveId, name: res.name || filename };
+            diaryChanged = true;
+            uploadedCount++;
+          }
+        }
+        if (diaryChanged) {
+          diary.updatedAt = Math.max(Number(diary.updatedAt) || 0, Date.now());
+        }
+      }
+      if (uploadedCount > 0) {
+        saveData({ skipCloudSync: true });
+      }
+      return uploadedCount;
+    }
+
+    async function ensureDrivePhotoLoaded(driveId) {
+      if (!driveId) return '';
+      const cached = await PhotoCache.get(driveId);
+      if (cached) return cached;
+      if (!isCloudSyncEnabled()) return '';
+
+      if (inflightPhotoFetches.has(driveId)) {
+        return inflightPhotoFetches.get(driveId);
+      }
+
+      const promise = (async () => {
+        try {
+          const res = await callGasApi({ action: 'getPhoto', fileId: driveId });
+          if (res && res.dataUrl) {
+            await PhotoCache.set(driveId, res.dataUrl);
+            return res.dataUrl;
+          }
+          return '';
+        } catch (e) {
+          return '';
+        } finally {
+          inflightPhotoFetches.delete(driveId);
+        }
+      })();
+
+      inflightPhotoFetches.set(driveId, promise);
+      return promise;
+    }
+
+    function hydrateDrivePhotos() {
+      const imgs = document.querySelectorAll('img[data-drive-id]');
+      imgs.forEach((img) => {
+        const driveId = img.getAttribute('data-drive-id');
+        if (!driveId) return;
+        if (photoMemoryCache.has(driveId)) {
+          const src = photoMemoryCache.get(driveId);
+          if (img.src !== src) img.src = src;
+          img.classList.remove('opacity-0');
+          return;
+        }
+        ensureDrivePhotoLoaded(driveId).then((dataUrl) => {
+          if (!dataUrl) return;
+          document.querySelectorAll(`img[data-drive-id="${CSS.escape(driveId)}"]`).forEach((el) => {
+            el.src = dataUrl;
+            el.classList.remove('opacity-0');
+          });
+        });
+      });
+    }
+
+    function updateSyncHeaderUI() {
+      const btn = document.getElementById('headerSyncBtn');
+      const icon = document.getElementById('headerSyncIcon');
+      const label = document.getElementById('headerSyncLabel');
+      if (!btn || !icon || !label) return;
+
+      if (!isCloudSyncEnabled()) {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+        return;
+      }
+
+      btn.classList.remove('hidden');
+      btn.classList.add('flex');
+
+      icon.classList.toggle('animate-spin', syncState.status === 'syncing');
+
+      btn.classList.remove('border-cocoa-100', 'text-cocoa-600', 'border-blush-300', 'text-blush-600', 'bg-blush-50', 'bg-white');
+      if (syncState.status === 'error') {
+        btn.classList.add('border-blush-300', 'text-blush-600', 'bg-blush-50');
+        label.textContent = '재시도';
+      } else if (syncState.status === 'syncing') {
+        btn.classList.add('border-cocoa-100', 'text-blush-500', 'bg-white');
+        label.textContent = '동기화중';
+      } else {
+        btn.classList.add('border-cocoa-100', 'text-cocoa-600', 'bg-white');
+        label.textContent = '공유중';
+      }
+    }
+
+    function scheduleCloudSync(delayMs = 500) {
+      if (!isCloudSyncEnabled()) return;
+      clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(() => {
+        syncWithCloud({ silent: true });
+      }, delayMs);
+    }
+
+    async function syncWithCloud(options = {}) {
+      const { silent = false, preferRemoteIfUntouched = false, customConfig = null } = options;
+      const cfg = customConfig || syncConfig;
+      if (!cfg || !cfg.url || !cfg.pin) return false;
+
+      if (syncInFlight) {
+        syncQueued = true;
+        return false;
+      }
+
+      syncInFlight = true;
+      syncState = { status: 'syncing', lastError: '' };
+      updateSyncHeaderUI();
+
+      try {
+        // 1. 새로 추가된 로컬 base64 사진을 먼저 구글 드라이브 photos 폴더에 업로드
+        await uploadPendingPhotosToDrive(cfg);
+
+        // 2. 아직 한 번도 수정하지 않은 새 기기에서 처음 연결할 때는 원격 데이터를 우선 수신
+        const sendPayload = (preferRemoteIfUntouched && !hasLocalUserEdits(appData)) ? null : appData;
+
+        const res = await callGasApi({
+          action: 'sync',
+          data: sendPayload
+        }, cfg);
+
+        if (res.data) {
+          const prevJson = JSON.stringify(appData);
+          const merged = sendPayload === null ? normalizeAppData(res.data) : mergeAppData(appData, res.data);
+          appData = merged;
+          saveData({ skipCloudSync: true });
+          const changed = JSON.stringify(appData) !== prevJson;
+          if (changed) {
+            updateHeader();
+            // 사용자가 일기 작성 폼을 입력 중이면 폼을 날리지 않도록 목록 갱신 시 주의
+            const activeTag = document.activeElement && document.activeElement.tagName;
+            const isTypingInDiary = currentTab === 'diary' && (activeTag === 'TEXTAREA' || activeTag === 'INPUT');
+            if (!isTypingInDiary) {
+              renderCurrentTab();
+            }
+          }
+        } else if (sendPayload === null) {
+          // 원격 드라이브가 완전히 비어 있으면 현재 초기 데이터를 업로드
+          const initRes = await callGasApi({ action: 'sync', data: appData }, cfg);
+          if (initRes.data) {
+            appData = normalizeAppData(initRes.data);
+            saveData({ skipCloudSync: true });
+          }
+        }
+
+        saveSyncConfig({
+          ...cfg,
+          enabled: true,
+          lastSyncAt: Date.now(),
+          folderName: res.folderName || cfg.folderName || '',
+          folderUrl: res.folderUrl || cfg.folderUrl || ''
+        });
+
+        lastAutoPullAt = Date.now();
+        syncState = { status: 'synced', lastError: '' };
+        updateSyncHeaderUI();
+        if (currentTab === 'settings') {
+          renderCurrentTab();
+        }
+        if (!silent) {
+          showToast('구글 드라이브와 동기화가 완료되었습니다.');
+        }
+        return true;
+      } catch (err) {
+        syncState = { status: 'error', lastError: err && err.message ? err.message : '동기화 실패' };
+        updateSyncHeaderUI();
+        if (currentTab === 'settings') {
+          renderCurrentTab();
+        }
+        if (!silent) {
+          showToast('동기화 실패: ' + syncState.lastError);
+        }
+        return false;
+      } finally {
+        syncInFlight = false;
+        if (syncQueued) {
+          syncQueued = false;
+          scheduleCloudSync(300);
+        }
+      }
+    }
+
+    function manualSyncNow() {
+      if (!isCloudSyncEnabled()) {
+        switchTab('settings');
+        return;
+      }
+      syncWithCloud({ silent: false });
+    }
+
+    function formatSyncTime(ts) {
+      if (!ts) return '아직 동기화 전';
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}:${ss}`;
     }
 
     // localStorage 대략적 사용량 계산 (KB / MB)
@@ -948,14 +1431,14 @@
       const fetalVisual = getFetalVisual(clampedWeek);
       const precaution = getPrecautionByWeek(info.weeks);
 
-      const currentTasks = appData.tasks.filter(t => t.trimester === info.trimester);
+      const currentTasks = getActiveTasks().filter(t => t.trimester === info.trimester);
       const doneCurrentTasks = currentTasks.filter(t => t.done).length;
       const previewTasks = [
         ...currentTasks.filter(t => !t.done),
         ...currentTasks.filter(t => t.done)
       ].slice(0, 3);
 
-      const latestDiary = [...appData.diaries].sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+      const latestDiary = [...getActiveDiaries()].sort((a, b) => b.date.localeCompare(a.date))[0] || null;
       const dDayBadge = info.dDay > 0
         ? `D-${info.dDay}`
         : info.dDay === 0
@@ -1360,11 +1843,12 @@
       const info = calculatePregnancyInfo(appData.edc);
       const activeTrimester = selectedTrimester || info.trimester;
 
-      const totalCount = appData.tasks.length;
-      const doneTotalCount = appData.tasks.filter(t => t.done).length;
+      const activeTasks = getActiveTasks();
+      const totalCount = activeTasks.length;
+      const doneTotalCount = activeTasks.filter(t => t.done).length;
       const totalPercent = totalCount > 0 ? Math.round((doneTotalCount / totalCount) * 100) : 0;
 
-      const filteredTasks = appData.tasks.filter(t => t.trimester === activeTrimester);
+      const filteredTasks = activeTasks.filter(t => t.trimester === activeTrimester);
       const doneFilteredCount = filteredTasks.filter(t => t.done).length;
 
       container.innerHTML = `
@@ -1383,7 +1867,7 @@
           <!-- 초기 / 중기 / 후기 필터 탭 -->
           <div class="grid grid-cols-3 gap-2">
             ${TRIMESTER_META.map(tri => {
-              const triTasks = appData.tasks.filter(t => t.trimester === tri.key);
+              const triTasks = activeTasks.filter(t => t.trimester === tri.key);
               const triDone = triTasks.filter(t => t.done).length;
               const isActive = tri.key === activeTrimester;
               return `
@@ -1457,11 +1941,15 @@
     }
 
     function toggleTask(id) {
-      const target = appData.tasks.find(t => t.id === id);
+      const target = appData.tasks.find(t => t.id === id && !t.deleted);
       if (!target) return;
+      const prevDone = target.done;
+      const prevTs = target.updatedAt;
       target.done = !target.done;
+      target.updatedAt = Date.now();
       if (!saveData()) {
-        target.done = !target.done;
+        target.done = prevDone;
+        target.updatedAt = prevTs;
         return;
       }
       renderCurrentTab();
@@ -1475,7 +1963,15 @@
 
       const info = calculatePregnancyInfo(appData.edc);
       const trimester = selectedTrimester || info.trimester;
-      const newTask = { id: 't_' + Date.now(), trimester, text, done: false };
+      const now = Date.now();
+      const newTask = {
+        id: 't_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        trimester,
+        text,
+        done: false,
+        deleted: false,
+        updatedAt: now
+      };
       appData.tasks.push(newTask);
 
       if (!saveData()) {
@@ -1489,7 +1985,11 @@
 
     function confirmDeleteTask(id) {
       showConfirm('할 일 삭제', '이 할 일을 목록에서 삭제할까요?', () => {
-        appData.tasks = appData.tasks.filter(t => t.id !== id);
+        const target = appData.tasks.find(t => t.id === id);
+        if (target) {
+          target.deleted = true;
+          target.updatedAt = Date.now();
+        }
         saveData();
         showToast('할 일을 삭제했습니다.');
         renderCurrentTab();
@@ -1588,6 +2088,15 @@
       updatePhotoPreviewUI();
     }
 
+    function renderPhotoImgTag(photo, altText, className) {
+      const immediateSrc = getPhotoImmediateSrc(photo);
+      const driveId = getPhotoDriveId(photo);
+      if (driveId) {
+        return `<img src="${immediateSrc || ''}" data-drive-id="${escapeHtml(driveId)}" alt="${escapeHtml(altText)}" class="${className} ${immediateSrc ? '' : 'opacity-0'} transition-opacity duration-200" />`;
+      }
+      return `<img src="${immediateSrc}" alt="${escapeHtml(altText)}" class="${className}" />`;
+    }
+
     function updatePhotoPreviewUI() {
       const previewEl = document.getElementById('diaryPhotoPreview');
       const countEl = document.getElementById('diaryPhotoCount');
@@ -1615,21 +2124,27 @@
       }
 
       previewEl.classList.remove('hidden');
-      previewEl.innerHTML = pendingDiaryPhotos.map((src, idx) => `
+      previewEl.innerHTML = pendingDiaryPhotos.map((photo, idx) => `
         <div class="relative aspect-square rounded-2xl overflow-hidden border border-cocoa-100 bg-cream">
-          <img src="${src}" alt="첨부 사진 ${idx + 1}" class="w-full h-full object-cover" />
+          ${renderPhotoImgTag(photo, `첨부 사진 ${idx + 1}`, 'w-full h-full object-cover')}
           <button type="button" onclick="removePendingPhoto(${idx})" aria-label="사진 삭제"
             class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center hover:bg-blush-500 active:scale-95 transition">
             ✕
           </button>
         </div>
       `).join('');
+      hydrateDrivePhotos();
     }
 
     function openLightbox(diaryId, photoIdx) {
-      const diary = appData.diaries.find(d => d.id === diaryId);
+      const diary = appData.diaries.find(d => d.id === diaryId && !d.deleted);
       if (!diary || !Array.isArray(diary.photos) || diary.photos.length === 0) return;
-      lightboxPhotos = diary.photos.map(src => ({ src, title: '', caption: '' }));
+      lightboxPhotos = diary.photos.map(photo => ({
+        src: getPhotoImmediateSrc(photo),
+        driveId: getPhotoDriveId(photo),
+        title: '',
+        caption: ''
+      }));
       lightboxIndex = Math.min(Math.max(0, photoIdx), lightboxPhotos.length - 1);
       renderLightbox();
 
@@ -1643,6 +2158,7 @@
       const startIdx = Math.max(0, FETAL_VISUAL_STAGES.findIndex(s => clamped >= s.min && clamped <= s.max));
       lightboxPhotos = FETAL_VISUAL_STAGES.map(s => ({
         src: s.image,
+        driveId: null,
         title: s.label,
         caption: s.caption
       }));
@@ -1661,8 +2177,22 @@
       const prevBtn = document.getElementById('lightboxPrevBtn');
       const nextBtn = document.getElementById('lightboxNextBtn');
 
-      const item = lightboxPhotos[lightboxIndex] || { src: '', title: '', caption: '' };
-      img.src = typeof item === 'string' ? item : (item.src || '');
+      const item = lightboxPhotos[lightboxIndex] || { src: '', driveId: null, title: '', caption: '' };
+      const resolvedSrc = typeof item === 'string'
+        ? item
+        : (item.src || (item.driveId && photoMemoryCache.get(item.driveId)) || '');
+
+      img.src = resolvedSrc;
+      if (!resolvedSrc && item.driveId) {
+        const expectedIdx = lightboxIndex;
+        ensureDrivePhotoLoaded(item.driveId).then((dataUrl) => {
+          if (dataUrl && lightboxIndex === expectedIdx && lightboxPhotos[expectedIdx] === item) {
+            item.src = dataUrl;
+            img.src = dataUrl;
+          }
+        });
+      }
+
       const titlePrefix = item.title ? `${item.title} · ` : '';
       counter.textContent = `${titlePrefix}${lightboxIndex + 1} / ${lightboxPhotos.length}`;
 
@@ -1701,17 +2231,17 @@
         return `
           <div class="mt-3">
             <button type="button" onclick="openLightbox('${diaryId}', 0)" class="block w-full rounded-2xl overflow-hidden border border-cocoa-100 bg-cream focus:outline-none">
-              <img src="${photos[0]}" alt="일기 사진" class="w-full h-56 object-cover hover:scale-[1.01] transition" />
+              ${renderPhotoImgTag(photos[0], '일기 사진', 'w-full h-56 object-cover hover:scale-[1.01] transition')}
             </button>
           </div>
         `;
       }
       return `
         <div class="mt-3 grid grid-cols-2 gap-1.5">
-          ${photos.map((src, idx) => `
+          ${photos.map((photo, idx) => `
             <button type="button" onclick="openLightbox('${diaryId}', ${idx})"
               class="block aspect-square rounded-2xl overflow-hidden border border-cocoa-100 bg-cream focus:outline-none ${photos.length === 3 && idx === 0 ? 'col-span-2 aspect-[2/1]' : ''}">
-              <img src="${src}" alt="일기 사진 ${idx + 1}" class="w-full h-full object-cover hover:scale-[1.02] transition" />
+              ${renderPhotoImgTag(photo, `일기 사진 ${idx + 1}`, 'w-full h-full object-cover hover:scale-[1.02] transition')}
             </button>
           `).join('')}
         </div>
@@ -1719,13 +2249,14 @@
     }
 
     function renderDiary(container) {
-      const editingItem = editingDiaryId ? appData.diaries.find(d => d.id === editingDiaryId) : null;
+      const activeDiaries = getActiveDiaries();
+      const editingItem = editingDiaryId ? activeDiaries.find(d => d.id === editingDiaryId) : null;
       const formDate = editingItem ? editingItem.date : getTodayStr();
       const formMood = editingItem ? editingItem.mood : '행복';
       const formWeight = editingItem ? (editingItem.weight || '') : '';
       const formContent = editingItem ? editingItem.content : '';
 
-      const sortedDiaries = [...appData.diaries].sort((a, b) => b.date.localeCompare(a.date));
+      const sortedDiaries = [...activeDiaries].sort((a, b) => b.date.localeCompare(a.date));
 
       container.innerHTML = `
         <div class="space-y-5 fade-in">
@@ -1840,6 +2371,7 @@
       `;
 
       updatePhotoPreviewUI();
+      hydrateDrivePhotos();
     }
 
     function selectMood(moodLabel) {
@@ -1851,7 +2383,7 @@
       });
     }
 
-    function saveDiary(e) {
+    async function saveDiary(e) {
       e.preventDefault();
       if (isCompressingPhotos) {
         showToast('사진을 처리 중입니다. 잠시만 기다려 주세요.');
@@ -1863,32 +2395,68 @@
       const content = document.getElementById('diaryContent').value.trim();
       if (!date || !content) return;
 
+      const now = Date.now();
       const photosToSave = [...pendingDiaryPhotos];
-      const prevDiaries = [...appData.diaries];
+      const prevDiaries = appData.diaries.map(d => ({ ...d, photos: [...(d.photos || [])] }));
+      const wasEditing = Boolean(editingDiaryId);
 
       if (editingDiaryId) {
         const idx = appData.diaries.findIndex(d => d.id === editingDiaryId);
         if (idx !== -1) {
-          appData.diaries[idx] = { ...appData.diaries[idx], date, weight, mood, content, photos: photosToSave };
+          appData.diaries[idx] = {
+            ...appData.diaries[idx],
+            date,
+            weight,
+            mood,
+            content,
+            photos: photosToSave,
+            deleted: false,
+            updatedAt: now
+          };
         }
       } else {
-        appData.diaries.unshift({ id: 'd_' + Date.now(), date, weight, mood, content, photos: photosToSave });
+        appData.diaries.unshift({
+          id: 'd_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          date,
+          weight,
+          mood,
+          content,
+          photos: photosToSave,
+          deleted: false,
+          updatedAt: now
+        });
       }
 
-      if (!saveData()) {
-        // 용량 초과 등으로 저장 실패 시 이전 상태로 롤백
-        appData.diaries = prevDiaries;
-        return;
+      const savedLocally = saveData({ silentQuotaError: isCloudSyncEnabled() });
+      if (!savedLocally) {
+        if (isCloudSyncEnabled()) {
+          // 로컬 저장 공간이 부족해도 구글 드라이브 연동 중이면 사진을 먼저 드라이브에 올려 용량을 확보 후 저장
+          showToast('사진을 구글 드라이브에 업로드 중...');
+          try {
+            await uploadPendingPhotosToDrive(syncConfig);
+            if (!saveData()) {
+              appData.diaries = prevDiaries;
+              return;
+            }
+          } catch (err) {
+            appData.diaries = prevDiaries;
+            showToast('사진 업로드 실패: ' + (err && err.message ? err.message : '네트워크를 확인해 주세요.'));
+            return;
+          }
+        } else {
+          appData.diaries = prevDiaries;
+          return;
+        }
       }
 
-      showToast(editingDiaryId ? '일기가 수정되었습니다.' : '일기가 저장되었습니다.');
+      showToast(wasEditing ? '일기가 수정되었습니다.' : '일기가 저장되었습니다.');
       editingDiaryId = null;
       pendingDiaryPhotos = [];
       renderCurrentTab();
     }
 
     function startEditDiary(id) {
-      const target = appData.diaries.find(d => d.id === id);
+      const target = appData.diaries.find(d => d.id === id && !d.deleted);
       editingDiaryId = id;
       pendingDiaryPhotos = target && Array.isArray(target.photos) ? [...target.photos] : [];
       renderCurrentTab();
@@ -1903,7 +2471,11 @@
 
     function confirmDeleteDiary(id) {
       showConfirm('일기 삭제', '이 일기를 정말 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.', () => {
-        appData.diaries = appData.diaries.filter(d => d.id !== id);
+        const target = appData.diaries.find(d => d.id === id);
+        if (target) {
+          target.deleted = true;
+          target.updatedAt = Date.now();
+        }
         if (editingDiaryId === id) {
           editingDiaryId = null;
           pendingDiaryPhotos = [];
@@ -1915,10 +2487,18 @@
     }
 
     // =========================================================================
-    // [설정 화면] 태명·예정일·LMP 계산·저장소 사용량·JSON 백업/복원·초기화
+    // [설정 화면] 태명·예정일·구글 드라이브 가족 공유·JSON 백업/복원·초기화
     // =========================================================================
     function renderSettings(container) {
       const usage = getStorageUsageInfo();
+      const synced = isCloudSyncEnabled();
+      const statusBadge = synced
+        ? (syncState.status === 'error'
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-blush-100 text-blush-600 text-[11px] font-bold">동기화 오류</span>'
+          : syncState.status === 'syncing'
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-peach-100 text-blush-600 text-[11px] font-bold">동기화 중...</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">연결됨</span>')
+        : '<span class="px-2.5 py-0.5 rounded-full bg-cocoa-100 text-cocoa-600 text-[11px] font-semibold">미연결</span>';
 
       container.innerHTML = `
         <div class="space-y-4 fade-in">
@@ -1956,17 +2536,88 @@
             </button>
           </section>
 
+          <!-- 구글 드라이브 가족 공유 동기화 -->
+          <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-cocoa-800">구글 드라이브 가족 공유</h3>
+              ${statusBadge}
+            </div>
+
+            <p class="text-xs text-cocoa-600 leading-relaxed">
+              Google Apps Script로 본인 구글 드라이브 공유 폴더를 연결하면, 부부·가족이 여러 기기에서 같은 기록과 사진을 함께 볼 수 있어요.
+            </p>
+
+            ${synced ? `
+              <div class="p-3 rounded-2xl bg-cream border border-cocoa-100 space-y-1 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="text-cocoa-400">최근 동기화</span>
+                  <span class="font-semibold text-cocoa-800">${formatSyncTime(syncConfig.lastSyncAt)}</span>
+                </div>
+                ${syncConfig.folderName ? `
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-cocoa-400">저장 폴더</span>
+                    ${syncConfig.folderUrl
+                      ? `<a href="${escapeHtml(syncConfig.folderUrl)}" target="_blank" rel="noopener" class="font-semibold text-blush-600 underline truncate">${escapeHtml(syncConfig.folderName)} 열기 ↗</a>`
+                      : `<span class="font-semibold text-cocoa-800 truncate">${escapeHtml(syncConfig.folderName)}</span>`
+                    }
+                  </div>
+                ` : ''}
+                ${syncState.lastError ? `
+                  <p class="text-[11px] text-blush-600 pt-1">⚠️ ${escapeHtml(syncState.lastError)}</p>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-medium text-cocoa-600 mb-1">Apps Script 웹 앱 URL</label>
+                <input id="syncUrlInput" type="url" value="${escapeHtml(syncConfig.url)}" placeholder="https://script.google.com/macros/s/.../exec"
+                  class="block w-full min-h-[42px] px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-xs leading-5 box-border focus:outline-none focus:border-blush-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-cocoa-600 mb-1">가족 공유 암호 (PIN)</label>
+                <input id="syncPinInput" type="password" value="${escapeHtml(syncConfig.pin)}" placeholder="Code.gs에 설정한 FAMILY_PIN 입력"
+                  class="block w-full min-h-[42px] px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm leading-5 box-border focus:outline-none focus:border-blush-400" />
+              </div>
+            </div>
+
+            <button type="button" onclick="connectCloudSync()" class="w-full py-3 rounded-2xl bg-blush-500 text-white text-sm font-semibold shadow-xs active:scale-[0.98] transition">
+              ${synced ? '🔄 설정 저장 및 지금 동기화' : '☁️ 연결 테스트 및 동기화 시작'}
+            </button>
+
+            ${synced ? `
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="copyFamilyInviteLink()" class="py-2.5 px-3 rounded-2xl bg-peach-50 text-blush-600 text-xs font-bold border border-blush-100 active:scale-95 transition">
+                  💌 가족 초대 링크 복사
+                </button>
+                <button type="button" onclick="confirmDisconnectCloudSync()" class="py-2.5 px-3 rounded-2xl bg-cocoa-100 text-cocoa-600 text-xs font-bold active:scale-95 transition">
+                  연결 해제
+                </button>
+              </div>
+            ` : ''}
+
+            <details class="rounded-2xl bg-peach-50/70 border border-peach-100 p-3 text-xs text-cocoa-600">
+              <summary class="font-bold text-cocoa-800 cursor-pointer select-none">📘 처음 연결하는 방법 (3분 설정)</summary>
+              <ol class="mt-2.5 space-y-1.5 list-decimal list-inside leading-relaxed text-[11px]">
+                <li><a href="https://script.google.com" target="_blank" rel="noopener" class="text-blush-600 font-semibold underline">Google Apps Script</a>에서 새 프로젝트를 만듭니다.</li>
+                <li>저장소의 <a href="https://github.com/beom403/babylog/blob/main/gas/Code.gs" target="_blank" rel="noopener" class="text-blush-600 font-semibold underline">gas/Code.gs</a> 코드를 복사해 붙여넣고 <code class="px-1 py-0.5 rounded bg-white">FAMILY_PIN</code>(공유 암호)을 원하는 값으로 바꿉니다.</li>
+                <li>상단 <strong>배포 → 새 배포 → 웹 앱</strong> (실행: <strong>나</strong>, 액세스: <strong>모든 사용자</strong>)으로 배포 후 발급된 URL을 위에 입력합니다.</li>
+                <li>연결 후 <strong>가족 초대 링크 복사</strong>를 눌러 배우자에게 보내면 한 번의 터치로 자동 연결됩니다.</li>
+              </ol>
+            </details>
+          </section>
+
           <!-- JSON 백업 및 복원 -->
           <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft space-y-3">
             <h3 class="text-sm font-bold text-cocoa-800">데이터 백업 및 복원</h3>
             <p class="text-xs text-cocoa-600 leading-relaxed">
-              모든 기록과 일기 사진은 현재 기기 브라우저에 자동 저장됩니다. 기기 변경이나 캐시 삭제에 대비해 JSON 파일로 안전하게 백업해 두세요.
+              모든 기록은 기기 브라우저에 캐시되며, 구글 드라이브 연결 시 사진은 드라이브 폴더와 IndexedDB에 분리 저장됩니다.
             </p>
 
             <!-- localStorage 사용량 표시기 -->
             <div class="p-3 rounded-2xl bg-cream border border-cocoa-100">
               <div class="flex justify-between items-center text-xs mb-1.5">
-                <span class="font-medium text-cocoa-600">브라우저 저장 공간 사용량</span>
+                <span class="font-medium text-cocoa-600">브라우저 캐시 사용량</span>
                 <span class="font-bold ${usage.percent >= 80 ? 'text-blush-600' : 'text-cocoa-800'}">${usage.label} / 약 5 MB (${usage.percent}%)</span>
               </div>
               <div class="w-full h-2 bg-cocoa-100 rounded-full overflow-hidden">
@@ -1988,11 +2639,138 @@
           <!-- 전체 초기화 -->
           <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
             <button onclick="confirmResetAll()" class="w-full py-2.5 rounded-2xl border border-blush-200 text-blush-600 text-xs font-semibold hover:bg-blush-50 transition">
-              전체 데이터 초기화
+              이 기기 데이터 초기화
             </button>
           </section>
         </div>
       `;
+    }
+
+    async function connectCloudSync() {
+      const url = (document.getElementById('syncUrlInput').value || '').trim();
+      const pin = (document.getElementById('syncPinInput').value || '').trim();
+
+      if (!url || !url.startsWith('https://')) {
+        showToast('올바른 Apps Script 웹 앱 URL(https://...)을 입력해 주세요.');
+        return;
+      }
+      if (!pin) {
+        showToast('가족 공유 암호(PIN)를 입력해 주세요.');
+        return;
+      }
+
+      const candidateConfig = {
+        ...syncConfig,
+        url,
+        pin,
+        enabled: true
+      };
+
+      showToast('구글 드라이브와 연결 중...');
+      const ok = await syncWithCloud({
+        silent: false,
+        preferRemoteIfUntouched: true,
+        customConfig: candidateConfig
+      });
+      if (ok) {
+        renderCurrentTab();
+      }
+    }
+
+    function encodeInvitePayload(url, pin) {
+      const json = JSON.stringify({ u: url, p: pin });
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeInvitePayload(encoded) {
+      const padded = encoded.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((encoded.length + 3) % 4);
+      const bin = atob(padded);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    async function copyFamilyInviteLink() {
+      if (!isCloudSyncEnabled()) {
+        showToast('먼저 구글 드라이브 동기화를 연결해 주세요.');
+        return;
+      }
+      const token = encodeInvitePayload(syncConfig.url, syncConfig.pin);
+      const inviteUrl = `${window.location.origin}${window.location.pathname}#sync=${token}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(inviteUrl);
+          showToast('가족 초대 링크가 복사되었습니다! 카카오톡 등에 붙여넣어 공유하세요.');
+          return;
+        }
+      } catch (e) {}
+
+      // 클립보드 API 미지원/권한 제한 시 폴백
+      const ta = document.createElement('textarea');
+      ta.value = inviteUrl;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('가족 초대 링크가 복사되었습니다!');
+      } catch (e) {
+        showToast('복사에 실패했습니다. URL과 PIN을 직접 공유해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function confirmDisconnectCloudSync() {
+      showConfirm('동기화 연결 해제', '이 기기에서 구글 드라이브 동기화를 해제할까요? 기기와 드라이브에 저장된 기존 데이터는 삭제되지 않습니다.', () => {
+        saveSyncConfig({ ...syncConfig, enabled: false });
+        syncState = { status: 'idle', lastError: '' };
+        updateSyncHeaderUI();
+        showToast('구글 드라이브 동기화 연결을 해제했습니다.');
+        renderCurrentTab();
+      });
+    }
+
+    function checkInviteLinkOnStartup() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#sync=')) return false;
+      const encoded = hash.slice('#sync='.length).trim();
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (e) {}
+
+      try {
+        const payload = decodeInvitePayload(encoded);
+        if (!payload || !payload.u || !payload.p) return false;
+        showConfirm(
+          '가족 공유 동기화 연결',
+          '가족 초대 링크가 감지되었습니다. 구글 드라이브 공유 폴더와 이 기기를 지금 연결할까요?',
+          async () => {
+            showToast('가족 기록을 불러오는 중...');
+            const ok = await syncWithCloud({
+              silent: false,
+              preferRemoteIfUntouched: true,
+              customConfig: {
+                url: String(payload.u).trim(),
+                pin: String(payload.p).trim(),
+                enabled: true,
+                lastSyncAt: 0,
+                folderName: '',
+                folderUrl: ''
+              }
+            });
+            if (ok) {
+              switchTab('home');
+            }
+          }
+        );
+        return true;
+      } catch (e) {
+        showToast('올바르지 않은 초대 링크입니다.');
+        return false;
+      }
     }
 
     function calcEdcFromLmp() {
@@ -2015,8 +2793,16 @@
         showToast('출산 예정일을 입력해 주세요.');
         return;
       }
-      appData.nickname = nickname;
-      appData.edc = edc;
+      const now = Date.now();
+      if (!appData.meta) appData.meta = { nicknameUpdatedAt: 0, edcUpdatedAt: 0 };
+      if (appData.nickname !== nickname) {
+        appData.nickname = nickname;
+        appData.meta.nicknameUpdatedAt = now;
+      }
+      if (appData.edc !== edc) {
+        appData.edc = edc;
+        appData.meta.edcUpdatedAt = now;
+      }
       selectedFetalWeek = null;
       selectedPrecautionId = null;
       selectedTrimester = null;
@@ -2052,11 +2838,13 @@
           if (!parsed.edc || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.diaries)) {
             throw new Error('Invalid format');
           }
-          parsed.diaries = parsed.diaries.map(d => ({
-            ...d,
-            photos: Array.isArray(d.photos) ? d.photos : []
-          }));
-          appData = parsed;
+          const now = Date.now();
+          const normalized = normalizeAppData(parsed);
+          normalized.meta.nicknameUpdatedAt = Math.max(normalized.meta.nicknameUpdatedAt, now);
+          normalized.meta.edcUpdatedAt = Math.max(normalized.meta.edcUpdatedAt, now);
+          normalized.tasks = normalized.tasks.map(t => ({ ...t, updatedAt: Math.max(t.updatedAt, now) }));
+          normalized.diaries = normalized.diaries.map(d => ({ ...d, updatedAt: Math.max(d.updatedAt, now) }));
+          appData = normalized;
           selectedFetalWeek = null;
           selectedPrecautionId = null;
           selectedTrimester = null;
@@ -2073,20 +2861,37 @@
     }
 
     function confirmResetAll() {
-      showConfirm('전체 초기화', '모든 일기와 할 일 기록이 삭제되고 초기 상태로 돌아갑니다. 계속할까요?', () => {
+      const msg = isCloudSyncEnabled()
+        ? '이 기기의 로컬 캐시만 초기 상태로 되돌립니다. 구글 드라이브 공유 데이터는 유지되며, 다음 동기화 시 다시 불러옵니다.'
+        : '모든 일기와 할 일 기록이 삭제되고 초기 상태로 돌아갑니다. 계속할까요?';
+      showConfirm('이 기기 데이터 초기화', msg, () => {
         appData = getInitialState();
         selectedFetalWeek = null;
         selectedPrecautionId = null;
         selectedTrimester = null;
-        saveData();
-        showToast('모든 데이터가 초기화되었습니다.');
+        saveData({ skipCloudSync: true });
+        showToast('이 기기의 데이터가 초기화되었습니다.');
         switchTab('home');
       });
     }
 
+    // 앱으로 돌아왔을 때 백그라운드 자동 동기화 (최소 15초 간격)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isCloudSyncEnabled()) {
+        if (Date.now() - lastAutoPullAt > 15000) {
+          syncWithCloud({ silent: true });
+        }
+      }
+    });
+
     // 앱 초기 실행
     window.addEventListener('DOMContentLoaded', () => {
+      updateSyncHeaderUI();
       switchTab('home');
+      const hasInvite = checkInviteLinkOnStartup();
+      if (!hasInvite && isCloudSyncEnabled()) {
+        syncWithCloud({ silent: true });
+      }
     });
   </script>
 </body>
