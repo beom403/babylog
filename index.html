@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>베이비로그 (BabyLog) - 나의 임신 기록</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFBF7',
+            peach: {
+              50: '#FFF5EE',
+              100: '#FFE8D9',
+              200: '#FFD2B8',
+            },
+            blush: {
+              50: '#FFF3F2',
+              100: '#FFE3E0',
+              200: '#FFC7C1',
+              300: '#FA9F96',
+              400: '#F07D72',
+              500: '#E2655A',
+              600: '#C94E43',
+            },
+            cocoa: {
+              100: '#F6EFEA',
+              200: '#EAE0D8',
+              400: '#9E8D84',
+              600: '#6D5C54',
+              800: '#3B2F2A',
+            }
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(226, 101, 90, 0.08)',
+            nav: '0 -4px 16px rgba(59, 47, 42, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F4ECE6;
+      color: #3B2F2A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush-100 selection:text-blush-600">
+
+  <!-- 모바일 퍼스트 앱 컨테이너 -->
+  <div class="mx-auto min-h-screen max-w-md bg-cream shadow-xl relative flex flex-col">
+
+    <!-- 상단 고정 헤더 -->
+    <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md px-4 pt-4 pb-3 border-b border-cocoa-100 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="switchTab('home')" class="flex items-center gap-2 text-left focus:outline-none">
+          <span class="w-8 h-8 rounded-2xl bg-gradient-to-br from-blush-400 to-blush-500 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
+            👶
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base font-bold text-cocoa-800 tracking-tight truncate">베이비로그</h1>
+              <span id="headerInfoBadge" class="px-2 py-0.5 rounded-full bg-blush-50 border border-blush-100 text-[11px] font-semibold text-blush-600 whitespace-nowrap">
+                복덩이 · 16주
+              </span>
+            </div>
+            <p id="headerSubTitle" class="text-[11px] text-cocoa-400 truncate">오늘도 건강한 하루 보내세요</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- 우측 상단 설정 버튼 -->
+      <button onclick="openSettings()" id="settingsBtn" aria-label="설정"
+        class="w-9 h-9 rounded-2xl bg-white border border-cocoa-100 text-cocoa-600 flex items-center justify-center shadow-xs hover:text-blush-500 active:scale-95 transition shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main id="mainContent" class="flex-1 px-4 pt-4 pb-28 overflow-y-auto">
+      <!-- 탭별 동적 콘텐츠 -->
+    </main>
+
+    <!-- 하단 고정 내비게이션 바 (5개 탭) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-cocoa-100 shadow-nav z-30 px-1.5 py-2">
+      <div class="grid grid-cols-5 gap-0.5">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+          <span class="text-[10px] font-semibold">홈</span>
+        </button>
+
+        <button onclick="switchTab('fetal')" id="nav-fetal" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+          <span class="text-[10px] font-semibold">태아 정보</span>
+        </button>
+
+        <button onclick="switchTab('precautions')" id="nav-precautions" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span class="text-[10px] font-semibold">산모 주의</span>
+        </button>
+
+        <button onclick="switchTab('tasks')" id="nav-tasks" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="text-[10px] font-semibold">할 일</span>
+        </button>
+
+        <button onclick="switchTab('diary')" id="nav-diary" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span class="text-[10px] font-semibold">일기</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 토스트 알림 (alert 대체) -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-cocoa-800 text-white text-xs font-medium shadow-lg transition-all whitespace-nowrap">
+    알림 메시지
+  </div>
+
+  <!-- 커스텀 확인 모달 (confirm 대체) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs px-5">
+    <div class="w-full max-w-xs bg-white rounded-3xl p-6 shadow-2xl fade-in">
+      <h3 id="confirmTitle" class="text-base font-bold text-cocoa-800 mb-2">확인</h3>
+      <p id="confirmMessage" class="text-sm text-cocoa-600 leading-relaxed mb-6">진행하시겠습니까?</p>
+      <div class="flex gap-2.5">
+        <button id="confirmCancelBtn" class="flex-1 py-2.5 rounded-2xl bg-cocoa-100 text-cocoa-600 text-sm font-semibold active:scale-95 transition">
+          취소
+        </button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-2xl bg-blush-500 text-white text-sm font-semibold active:scale-95 transition">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전체 화면 사진 라이트박스 모달 -->
+  <div id="photoLightbox" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-black/90 backdrop-blur-xs p-4" onclick="closeLightbox(event)">
+    <div class="w-full max-w-md flex items-center justify-between text-white mb-3 px-1">
+      <span id="lightboxCounter" class="text-xs font-semibold bg-white/15 px-3 py-1 rounded-full">1 / 1</span>
+      <button type="button" onclick="closeLightbox()" aria-label="닫기"
+        class="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center text-lg hover:bg-white/25 active:scale-95 transition">
+        ✕
+      </button>
+    </div>
+
+    <div class="relative w-full max-w-md flex items-center justify-center">
+      <button id="lightboxPrevBtn" type="button" onclick="navigateLightbox(-1, event)" aria-label="이전 사진"
+        class="hidden absolute left-2 z-10 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center text-lg hover:bg-black/70 active:scale-95 transition">
+        ‹
+      </button>
+      <img id="lightboxImg" src="" alt="일기 첨부 사진" class="max-h-[75vh] max-w-full rounded-2xl object-contain shadow-2xl select-none" onclick="event.stopPropagation()" />
+      <button id="lightboxNextBtn" type="button" onclick="navigateLightbox(1, event)" aria-label="다음 사진"
+        class="hidden absolute right-2 z-10 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center text-lg hover:bg-black/70 active:scale-95 transition">
+        ›
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 4~40주차 상세 태아 발달 데이터베이스
+    //    (신체 및 기관 발달 / 감각 및 움직임 / 태아 성장 포인트 포함)
+    // =========================================================================
+    const FETAL_DATA = {
+      4:  { emoji: '🌱', compare: '양귀비 씨앗', length: '0.2 cm', weight: '1g 미만',
+            summary: '수정란이 자궁 내막에 안전하게 착상하여 배아로 자라기 시작해요.',
+            physical: '배아가 3개의 배엽(외배엽·중배엽·내배엽)으로 나뉘어 앞으로 뇌, 심장, 장기, 피부가 될 기초를 만듭니다. 태반과 양막도 형성되기 시작해요.',
+            senses: '아직 감각 기관이나 움직임은 없지만 세포 분열이 매우 활발하게 일어나는 시기입니다.',
+            milestone: '임신 테스트기에서 두 줄을 확인할 수 있는 시기로, 엽산 복용이 가장 중요합니다.' },
+      5:  { emoji: '🌰', compare: '참깨', length: '0.3 cm', weight: '1g 미만',
+            summary: '심장과 뇌, 척수의 기초가 되는 신경관이 만들어지기 시작해요.',
+            physical: '작은 관 모양의 원시 심장이 형성되고, 뇌와 척수로 자랄 신경관이 닫히기 시작합니다. 주요 혈관의 기초가 만들어져요.',
+            senses: '감각 기관의 원형이 될 세포들이 머리 부위에 모이기 시작합니다.',
+            milestone: '초음파에서 아기집(태낭)을 확인할 수 있는 시기예요.' },
+      6:  { emoji: '🫘', compare: '렌틸콩', length: '0.6 cm', weight: '1g 미만',
+            summary: '작은 심장이 힘차게 뛰기 시작하고 눈과 귀의 흔적이 생겨나요.',
+            physical: '심장이 분당 100~120회 정도로 박동을 시작합니다. 얼굴 양쪽에 눈과 귀가 될 작은 점이 생기고 팔다리 싹이 돋아나요.',
+            senses: '아직 엄마가 느낄 수는 없지만 심장 박동이라는 첫 생명의 움직임이 시작됩니다.',
+            milestone: '초음파로 작지만 힘찬 아기의 심장 소리를 처음 들을 수 있는 감동적인 주예요.' },
+      7:  { emoji: '🫐', compare: '블루베리', length: '1.3 cm', weight: '약 1 g',
+            summary: '팔과 다리의 싹이 길어지고 뇌가 빠르게 발달하고 있어요.',
+            physical: '뇌가 좌우 반구로 나뉘며 빠르게 커집니다. 손과 발이 물갈퀴 모양으로 자라고, 간·신장·폐 등 내부 장기의 기초가 잡혀요.',
+            senses: '내이(속귀)와 망막의 기초가 형성되기 시작합니다.',
+            milestone: '크기가 지난주보다 약 2배 가까이 커지며 탯줄을 통해 영양을 받기 시작합니다.' },
+      8:  { emoji: '🍇', compare: '라즈베리', length: '1.6 cm', weight: '약 1 g',
+            summary: '손가락과 발가락의 윤곽이 잡히고 주요 장기가 자리를 잡아요.',
+            physical: '팔꿈치와 손목이 구부러지기 시작하고, 눈꺼풀과 코끝, 입술의 형태가 서서히 드러납니다. 꼬리 모양이 점차 사라져요.',
+            senses: '신경세포가 서로 연결되면서 아주 미세한 자발적 움직임이 시작됩니다.',
+            milestone: '사람다운 윤곽이 잡히기 시작하며, 초음파에서 젤리곰 같은 귀여운 모습을 볼 수 있어요.' },
+      9:  { emoji: '🍒', compare: '체리', length: '2.3 cm', weight: '약 2 g',
+            summary: '배아에서 어엿한 태아로 불리며 얼굴 윤곽이 또렷해져요.',
+            physical: '심장이 4개의 방으로 완전히 나뉘고, 치아의 싹과 근육 조직이 형성됩니다. 외부 생식기의 기초도 만들어져요.',
+            senses: '근육이 발달하면서 양수 속에서 팔다리를 미세하게 움직이기 시작합니다.',
+            milestone: '임신 초기의 중요한 전환점으로, 주요 장기의 기본 구조가 거의 완성됩니다.' },
+      10: { emoji: '🍓', compare: '딸기', length: '3.1 cm', weight: '약 4 g',
+            summary: '손톱과 발톱이 생기기 시작하고 양수 속에서 조금씩 움직여요.',
+            physical: '손가락과 발가락 사이의 막이 사라져 각각 분리됩니다. 뼈와 연골이 단단해지기 시작하고 신장에서 소변을 만들기 시작해요.',
+            senses: '뇌에서 매분 수많은 신경세포가 생성되며 반사적인 움직임이 늘어납니다.',
+            milestone: '배아기를 완전히 마치고, 이제부터는 만들어진 기관들이 크고 성숙하는 태아기입니다.' },
+      11: { emoji: '🍈', compare: '무화과', length: '4.1 cm', weight: '약 7 g',
+            summary: '치아의 뿌리가 만들어지고 몸을 쭉 뻗거나 발차기를 시작해요.',
+            physical: '머리가 몸 전체의 약 절반을 차지할 정도로 뇌 발달이 활발합니다. 횡격막이 형성되고 피부 아래로 얇은 혈관이 비쳐요.',
+            senses: '양수 속에서 몸을 뻗거나 발차기를 하고, 가끔 딸꾹질을 하기도 합니다.',
+            milestone: '초음파 화면에서 아기가 통통 튀거나 손을 흔드는 듯한 귀여운 움직임을 볼 수 있어요.' },
+      12: { emoji: '🍋', compare: '라임', length: '5.4 cm', weight: '약 14 g',
+            summary: '반사 신경이 발달해 손가락을 빨기도 하며 안정기에 접어들어요.',
+            physical: '소화기관이 수축 운동을 연습하기 시작하고, 골수에서 백혈구가 생성됩니다. 얼굴의 눈과 귀가 제자리를 찾아가요.',
+            senses: '손가락을 오므리거나 입을 오물거리는 등 다양한 반사 작용이 나타납니다.',
+            milestone: '1차 기형아 검사(목투명대 초음파)를 받기 좋은 시기이며, 유산 위험이 크게 줄어듭니다.' },
+      13: { emoji: '🍑', compare: '자두', length: '7.4 cm', weight: '약 23 g',
+            summary: '성대가 형성되고 아기 고유의 지문이 생기기 시작해요.',
+            physical: '손끝에 세상에 하나뿐인 지문이 생기고, 성대가 만들어집니다. 태반이 완전히 제 기능을 하며 아기에게 안정적으로 영양을 공급해요.',
+            senses: '입술을 움직여 빠는 연습을 하고, 배를 가볍게 누르면 미세하게 반응할 수 있어요.',
+            milestone: '임신 초기의 마지막 주! 입덧이 서서히 가라앉기 시작하는 시기입니다.' },
+      14: { emoji: '🍋', compare: '레몬', length: '8.7 cm', weight: '약 43 g',
+            summary: '얼굴 근육을 움직여 찡그리거나 웃는 듯한 표정을 지을 수 있어요.',
+            physical: '목이 길어져 턱이 가슴에서 떨어집니다. 간에서 담즙을 만들고 비장에서 적혈구를 생성하기 시작해요.',
+            senses: '눈살을 찌푸리거나 입을 벌리는 등 표정 근육을 움직이며 손가락을 빨기도 합니다.',
+            milestone: '임신 중기 시작! 몸통이 자라면서 머리와의 비율이 점점 균형을 맞춰갑니다.' },
+      15: { emoji: '🍎', compare: '사과', length: '10.1 cm', weight: '약 70 g',
+            summary: '뼈가 단단해지고 솜털(배냇털)이 몸을 부드럽게 감싸기 시작해요.',
+            physical: '팔다리 뼈가 길어지고 단단해집니다. 피부를 보호하는 아주 가느다란 배냇털(라누고)이 온몸에 돋아나기 시작해요.',
+            senses: '눈꺼풀은 닫혀 있지만 밝은 빛을 비추면 빛의 변화를 감지할 수 있습니다.',
+            milestone: '다리가 팔보다 길어지며 관절을 자유롭게 구부릴 수 있게 됩니다.' },
+      16: { emoji: '🥑', compare: '아보카도', length: '11.6 cm', weight: '약 100 g',
+            summary: '눈동자를 움직일 수 있고, 엄마의 심장 소리를 희미하게 듣기 시작해요.',
+            physical: '머리를 곧게 세울 수 있을 만큼 등 근육이 튼튼해지고, 순환계와 비뇨계가 활발히 작동합니다. 심장이 하루 약 20L 이상의 혈액을 펌프질해요.',
+            senses: '속귀의 작은 뼈들이 단단해져 엄마의 심장 소리와 소화 소리를 듣기 시작합니다.',
+            milestone: '초음파에서 아기의 성별을 확인할 수 있는 경우가 많아지는 시기입니다.' },
+      17: { emoji: '🍐', compare: '배', length: '13.0 cm', weight: '약 140 g',
+            summary: '체온 유지를 위한 지방층이 생기고 탯줄이 더 튼튼해져요.',
+            physical: '피부 아래에 갈색 지방이 쌓이기 시작해 출생 후 체온 유지에 대비합니다. 탯줄이 굵고 탄력 있게 자라요.',
+            senses: '삼키기와 빨기 반사가 한층 정교해지며 탯줄을 잡았다 놓았다 하기도 합니다.',
+            milestone: '연골이 단단한 뼈로 바뀌는 골화 과정이 본격적으로 진행됩니다.' },
+      18: { emoji: '🫑', compare: '파프리카', length: '14.2 cm', weight: '약 190 g',
+            summary: '귀의 구조가 완성되어 바깥소리에 반응하며 첫 태동을 느낄 수도 있어요.',
+            physical: '신경 섬유를 감싸는 보호막(미엘린)이 형성되어 뇌와 몸의 신호 전달이 빨라집니다. 귀가 머리 양옆의 제자리에 자리 잡아요.',
+            senses: '바깥의 큰 소리에 깜짝 놀라거나 움직임으로 반응할 수 있습니다. 경산부는 뽀글거리는 첫 태동을 느끼기도 해요.',
+            milestone: '아기와 목소리로 교감하는 태담을 시작하기에 아주 좋은 시기입니다.' },
+      19: { emoji: '🥭', compare: '망고', length: '15.3 cm', weight: '약 240 g',
+            summary: '피부를 보호하는 태지가 생기고 감각 기관이 급속도로 발달해요.',
+            physical: '양수로부터 여린 피부를 보호하는 하얀 크림 같은 태지(Vernix)가 몸을 덮기 시작합니다. 신장이 제 기능을 활발히 수행해요.',
+            senses: '뇌에서 시각·청각·미각·후각·촉각을 담당하는 영역이 빠르게 분화합니다.',
+            milestone: '이제 곧 정밀 초음파로 아기의 손가락, 발가락, 장기를 꼼꼼히 볼 수 있어요.' },
+      20: { emoji: '🍌', compare: '바나나', length: '25.6 cm', weight: '약 300 g',
+            summary: '임신의 절반! 양수를 삼키며 소화 연습을 하고 수면 주기가 생겨요.',
+            physical: '이번 주부터는 머리부터 발끝까지의 길이로 측정해요. 소화기관에서 태변이 만들어지기 시작하고 머리카락과 손톱이 자랍니다.',
+            senses: '잠자는 시간과 깨어있는 시간의 패턴이 생기며, 초산부도 태동을 느끼기 시작해요.',
+            milestone: '임신 40주의 딱 절반을 지나온 뜻깊은 주입니다! 정밀 초음파 검사를 진행하는 시기예요.' },
+      21: { emoji: '🥕', compare: '당근', length: '26.7 cm', weight: '약 360 g',
+            summary: '눈썹과 속눈썹이 자라고 미뢰가 발달해 양수의 맛을 느낄 수 있어요.',
+            physical: '골수가 혈액 세포를 만들기 시작하고, 눈썹과 눈꺼풀이 완성됩니다. 팔다리 비율이 신생아와 비슷해져요.',
+            senses: '혀의 미뢰가 발달해 엄마가 먹은 음식에 따라 달라지는 양수의 맛을 느낍니다.',
+            milestone: '양수 공간이 아직 넉넉해 아기가 공중제비를 돌듯 활발하게 움직입니다.' },
+      22: { emoji: '🍠', compare: '고구마', length: '27.8 cm', weight: '약 430 g',
+            summary: '입술과 눈꺼풀이 선명해지고 엄마 목소리에 귀를 기울이기 시작해요.',
+            physical: '췌장이 인슐린 등 호르몬 생성을 준비하며 성장합니다. 피부는 아직 주름이 있지만 지방이 쌓이면서 점점 통통해져요.',
+            senses: '촉각이 발달해 자기 얼굴이나 탯줄을 만지며 탐색하고, 엄마·아빠의 낮은 목소리를 잘 듣습니다.',
+            milestone: '아기의 생김새가 점점 신생아의 미니어처처럼 또렷해지는 시기예요.' },
+      23: { emoji: '🥭', compare: '큰 망고', length: '28.9 cm', weight: '약 500 g',
+            summary: '폐 속 혈관이 발달하며 바깥의 큰 소리에 깜짝 놀라기도 해요.',
+            physical: '폐 안에서 호흡을 준비하는 미세 혈관과 폐포가 발달하기 시작합니다. 몸무게가 500g을 넘기며 빠르게 늘어나요.',
+            senses: '청각이 예민해져 청소기 소리나 큰 음악 소리에도 반응하며 태동이 한층 힘차집니다.',
+            milestone: '피부 색소가 형성되기 시작해 투명하던 피부가 점차 불투명한 분홍빛을 띱니다.' },
+      24: { emoji: '🌽', compare: '옥수수', length: '30.0 cm', weight: '약 600 g',
+            summary: '얼굴 모습이 거의 완성되고 균형 감각이 생겨 위아래를 구분해요.',
+            physical: '폐에서 숨을 쉴 때 폐포가 펴지도록 돕는 계면활성제가 만들어지기 시작합니다. 뇌가 급격히 성장해요.',
+            senses: '속귀의 평형 기관이 발달해 자궁 속에서 자신이 거꾸로 있는지 똑바로 있는지 느낍니다.',
+            milestone: '임신성 당뇨 검사를 준비하는 시기이며, 아기의 생존 가능성이 크게 높아지는 중요한 주예요.' },
+      25: { emoji: '🥬', compare: '콜리플라워', length: '34.6 cm', weight: '약 660 g',
+            summary: '모세혈관이 발달해 피부가 분홍빛을 띠고 손으로 잡는 연습을 해요.',
+            physical: '피부 아래 모세혈관에 혈액이 돌면서 건강한 분홍빛이 감돕니다. 콧구멍이 열리며 호흡 연습이 더 활발해져요.',
+            senses: '손가락을 꽉 쥐는 파악 반사가 강해지고, 엄마 목소리에 심박수가 안정되는 반응을 보입니다.',
+            milestone: '척추의 뼈와 인대, 관절 구조가 자리 잡아 몸을 지탱할 힘을 기릅니다.' },
+      26: { emoji: '🧅', compare: '적양배추', length: '35.6 cm', weight: '약 760 g',
+            summary: '감고 있던 눈을 깜빡이기 시작하고 호흡 연습이 한층 활발해져요.',
+            physical: '시신경이 발달하면서 몇 달간 닫혀 있던 눈꺼풀을 뜨고 깜빡이기 시작합니다. 폐가 양수를 들이마시고 내쉬며 호흡 근육을 단련해요.',
+            senses: '배에 손전등 같은 밝은 빛을 비추면 고개를 돌리거나 움직임으로 반응합니다.',
+            milestone: '규칙적인 수면과 각성 리듬이 뚜렷해져 엄마가 아기의 활동 시간을 파악할 수 있어요.' },
+      27: { emoji: '🥦', compare: '브로콜리 한 송이', length: '36.6 cm', weight: '약 875 g',
+            summary: '뇌 주름이 깊어지고 규칙적으로 자고 깨며 딸꾹질을 하기도 해요.',
+            physical: '매끄럽던 뇌 표면에 주름이 생기기 시작하며 지능과 감각 처리 능력이 발달합니다. 폐와 간이 계속 성숙해요.',
+            senses: '양수를 삼키다 횡격막이 수축해 규칙적인 딸꾹질을 자주 하며, 엄마도 리드미컬한 진동으로 느낄 수 있어요.',
+            milestone: '임신 중기의 마지막 주! 이제 곧 1kg을 향해 무럭무럭 자랍니다.' },
+      28: { emoji: '🍆', compare: '큰 가지', length: '37.6 cm', weight: '약 1.0 kg',
+            summary: '임신 후기 시작! 빛을 감지할 수 있고 렘수면(꿈)을 꾸기 시작해요.',
+            physical: '드디어 몸무게가 1kg에 도달했어요! 속눈썹이 길어지고 지방층이 늘어나면서 피부 주름이 서서히 펴집니다.',
+            senses: '뇌파에 렘(REM) 수면 패턴이 나타나며, 자궁 밖에서 들어오는 은은한 빛을 구분할 수 있어요.',
+            milestone: '임신 후기(막달을 향한 마지막 3개월) 진입! 매일 태동을 체크하는 습관을 들이면 좋습니다.' },
+      29: { emoji: '🎃', compare: '단호박', length: '38.6 cm', weight: '약 1.15 kg',
+            summary: '근육과 폐가 계속 성숙하고 자궁이 좁아져 태동이 더 묵직해져요.',
+            physical: '뼈가 칼슘을 하루 약 200mg 이상 흡수하며 단단해집니다. 뇌가 체온 조절과 규칙적인 호흡을 통제할 준비를 해요.',
+            senses: '공간이 좁아져 빙글빙글 돌기보다는 팔꿈치나 발로 꾹 미는 듯한 묵직한 태동이 느껴집니다.',
+            milestone: '아기의 뼈와 뇌 발달을 위해 엄마의 칼슘, 철분, 오메가3 섭취가 특히 중요해요.' },
+      30: { emoji: '🥬', compare: '양배추', length: '39.9 cm', weight: '약 1.3 kg',
+            summary: '뇌가 빠르게 커지고 체온 조절 능력이 점차 갖추어져요.',
+            physical: '체온 조절을 돕는 백색 지방이 늘어나면서 몸을 덮던 배냇털이 서서히 빠지기 시작합니다. 골수가 적혈구 생성을 전담해요.',
+            senses: '눈을 뜨고 주변의 명암을 살피며, 엄마의 기분 변화에 따른 호르몬 변화에도 민감하게 반응합니다.',
+            milestone: '출산까지 10주 남았어요! 이제부터 아기는 매주 약 150~200g씩 빠르게 살이 오릅니다.' },
+      31: { emoji: '🥥', compare: '코코넛', length: '41.1 cm', weight: '약 1.5 kg',
+            summary: '다섯 가지 감각이 모두 작동하며 팔다리가 통통해지기 시작해요.',
+            physical: '주요 장기의 구조적 발달이 거의 끝나고 이제는 기능 성숙과 체중 증가에 집중하는 시기입니다.',
+            senses: '시각·청각·미각·후각·촉각의 다섯 감각이 모두 작동해 엄마 목소리와 음악을 기억합니다.',
+            milestone: '가진통(브랙스턴 힉스 수축)이 가끔 느껴질 수 있는 시기예요.' },
+      32: { emoji: '🍍', compare: '파인애플', length: '42.4 cm', weight: '약 1.7 kg',
+            summary: '대부분 머리를 아래로 향하며 출산을 위한 자세를 잡아가요.',
+            physical: '피부가 불투명하고 매끄러워지며 손톱과 발톱이 손끝까지 자랍니다. 많은 아기가 머리를 골반 아래로 향하는 두위 자세를 잡아요.',
+            senses: '호흡 연습, 삼키기, 빨기, 발차기 등 출생 후 생존에 필요한 모든 동작을 반복 연습합니다.',
+            milestone: '앞으로 출산 때까지 아기 몸무게가 지금의 약 2배 가까이 늘어나게 됩니다.' },
+      33: { emoji: '🍈', compare: '허니듀 멜론', length: '43.7 cm', weight: '약 1.9 kg',
+            summary: '면역력이 생기기 시작하고 머리뼈는 출산을 위해 유연하게 유지돼요.',
+            physical: '몸의 뼈는 단단해지지만 머리뼈는 산도를 안전하게 통과할 수 있도록 아직 말랑하고 유연하게 분리되어 있습니다.',
+            senses: '동공이 빛에 반응해 커졌다 작아졌다 하며, 잠자는 시간과 깨어 있는 시간이 더욱 분명해져요.',
+            milestone: '태반을 통해 엄마의 항체가 전달되어 아기의 기초 면역력이 형성되기 시작합니다.' },
+      34: { emoji: '🍈', compare: '칸탈로프 멜론', length: '45.0 cm', weight: '약 2.1 kg',
+            summary: '피하지방이 쌓여 피부가 매끄러워지고 중추신경계가 성숙해져요.',
+            physical: '중추신경계와 폐가 성숙해지고, 남아의 경우 고환이 복부에서 음낭으로 내려옵니다. 피부를 감싼 태지가 두꺼워져요.',
+            senses: '자주 들려준 노래나 엄마·아빠의 목소리에 익숙해져 출생 후에도 그 소리에 안정을 느낍니다.',
+            milestone: '몸무게가 2kg을 돌파하며 통통하고 사랑스러운 신생아 모습에 가까워졌어요.' },
+      35: { emoji: '🍈', compare: '큰 멜론', length: '46.2 cm', weight: '약 2.4 kg',
+            summary: '신장과 간 기능이 거의 완성되어 바깥세상 생활을 준비해요.',
+            physical: '신장이 완전히 발달했고 간도 노폐물을 처리할 수 있습니다. 이제 자궁 공간이 꽉 차서 팔다리를 가슴 쪽으로 오므리고 있어요.',
+            senses: '태동의 폭은 좁아졌지만 손발로 밀어내는 힘은 여전히 강하고 규칙적입니다.',
+            milestone: '출산 가방을 미리 싸두고 병원 이동 경로를 점검해 두기 딱 좋은 시기입니다.' },
+      36: { emoji: '🥬', compare: '로메인 상추 한 통', length: '47.4 cm', weight: '약 2.6 kg',
+            summary: '하루에 약 25~30g씩 무럭무럭 자라며 골반 아래로 내려와요.',
+            physical: '볼살이 통통하게 오르고 젖을 빠는 근육이 강해집니다. 아기 머리가 골반 안으로 서서히 내려오기 시작해요.',
+            senses: '배냇털과 태지가 떨어져 나가며 양수와 함께 삼켜 첫 대변(태변)의 재료가 됩니다.',
+            milestone: '이제부터는 매주 병원에 방문해 막달 검진과 태동 검사(NST)를 받게 됩니다.' },
+      37: { emoji: '🍉', compare: '작은 수박', length: '48.6 cm', weight: '약 2.9 kg',
+            summary: '드디어 조기 만삭! 언제 만나도 건강하게 호흡할 준비가 되었어요.',
+            physical: '폐와 뇌의 성숙이 거의 마무리되어 바깥세상에서 스스로 호흡하고 체온을 유지할 수 있는 만삭 기준에 도달했습니다.',
+            senses: '손가락으로 물건을 꽉 쥐거나 빛이 있는 쪽으로 고개를 돌리는 등 정교한 반사를 보입니다.',
+            milestone: '언제 진통이 시작되어도 이상하지 않은 시기! 이슬·양수 파수·규칙적 진통 신호를 숙지하세요.' },
+      38: { emoji: '🎃', compare: '둥근 호박', length: '49.8 cm', weight: '약 3.0 kg',
+            summary: '배냇털과 태지가 대부분 사라지고 젖을 빠는 힘이 강해졌어요.',
+            physical: '몸무게가 약 3kg에 이르고 모든 장기가 출생 후 즉시 작동할 준비를 마쳤습니다. 성대도 완성되어 힘차게 울 수 있어요.',
+            senses: '태동이 조금 차분해질 수 있지만, 일정 시간 동안 규칙적인 움직임은 계속 유지되어야 합니다.',
+            milestone: '엄마의 몸도 출산을 위해 자궁경부가 부드러워지고 골반이 열릴 준비를 합니다.' },
+      39: { emoji: '🍉', compare: '수박', length: '50.7 cm', weight: '약 3.2 kg',
+            summary: '뇌와 폐가 마지막 성장을 마치며 엄마와 만날 날을 기다려요.',
+            physical: '피부가 매끄럽고 탄력 있으며, 태반을 통해 엄마의 면역 항체가 마지막까지 풍부하게 전달됩니다.',
+            senses: '외부 소리와 빛에 민감하게 반응하며 출산을 앞두고 에너지를 비축합니다.',
+            milestone: '완전 만삭! 무리하지 않는 선에서 가벼운 산책과 충분한 휴식으로 체력을 아껴두세요.' },
+      40: { emoji: '🍉', compare: '큰 수박', length: '51.2 cm', weight: '약 3.4 kg',
+            summary: '드디어 출산 예정 주! 소중한 아기와의 첫 만남이 곧 찾아옵니다.',
+            physical: '머리뼈가 산도를 통과할 수 있도록 유연하게 겹쳐질 준비가 되어 있고, 모든 신체 기능이 완성되었습니다.',
+            senses: '태어나자마자 엄마의 목소리와 체취를 알아볼 수 있을 만큼 감각이 깨어 있습니다.',
+            milestone: '예정일이 며칠 지나더라도 흔한 일이니 조급해하지 말고 담당 의사 선생님과 일정을 상의하세요.' }
+    };
+
+    // =========================================================================
+    // 2. 시기별 산모 주의사항 데이터베이스 (9개 세부 시기: 4~40주)
+    // =========================================================================
+    const MOM_PRECAUTIONS = [
+      {
+        id: 'p1', label: '4~7주', trimester: '초기', minWeek: 1, maxWeek: 7,
+        highlight: '엽산 복용 시작과 과격한 운동·약물·고온 사우나 피하기',
+        bodyChanges: [
+          '생리가 멈추고 기초체온이 높게 유지되며 미열이나 몸살 기운이 느껴질 수 있어요.',
+          '호르몬 급증으로 가슴이 붓고 예민해지며, 극심한 피로감과 졸음이 쏟아집니다.',
+          '이르면 5~6주부터 속 울렁거림(입덧)과 빈뇨 증상이 시작될 수 있어요.'
+        ],
+        lifestyle: [
+          '복부에 압박을 주거나 격한 운동, 무거운 물건 들기는 피하고 충분히 휴식하세요.',
+          '약물·한약·영양제는 반드시 산부인과 전문의와 상담 후 복용하세요.',
+          '사우나, 뜨거운 탕 목욕 등 중심 체온을 높이는 활동은 신경관 발달에 영향을 줄 수 있어 피해야 합니다.'
+        ],
+        nutrition: [
+          '태아 신경관 결손 예방을 위해 매일 엽산(400~800µg)을 꾸준히 챙겨 드세요.',
+          '술·담배·간접흡연은 절대 피하고, 카페인은 하루 200mg 이하(아메리카노 1잔 이내)로 줄이세요.',
+          '날생선(회), 덜 익힌 고기, 살균되지 않은 치즈 등 식중독 위험 음식은 주의하세요.'
+        ],
+        checkups: [
+          '산부인과 첫 방문: 초음파로 정상 자궁 내 임신(아기집) 및 6~7주차 심장 박동 확인',
+          '임신 확인서 발급 후 국민행복카드(임신·출산 바우처) 신청'
+        ],
+        redFlags: [
+          '생리량처럼 많거나 선홍색의 질 출혈이 지속될 때',
+          '한쪽 아랫배가 찢어질 듯 아프거나 참기 힘든 복통·어지럼증이 동반될 때 (자궁외임신 확인 필요)',
+          '38도 이상의 고열이 날 때'
+        ]
+      },
+      {
+        id: 'p2', label: '8~11주', trimester: '초기', minWeek: 8, maxWeek: 11,
+        highlight: '입덧으로 인한 탈수 예방과 초기 산전 혈액검사 챙기기',
+        bodyChanges: [
+          '입덧이 절정에 달하는 시기로 냄새에 극도로 예민해지고 구토가 잦아질 수 있어요.',
+          '자궁이 커지면서 방광을 눌러 화장실을 자주 가고, 변비나 속 쓰림이 생기기 쉽습니다.',
+          '감정 기복이 커지고 이유 없이 눈물이 나거나 불안해질 수 있어요.'
+        ],
+        lifestyle: [
+          '공복일 때 입덧이 심해지므로 조금씩 자주 먹고, 아침에 일어나기 전 크래커 등을 먹어보세요.',
+          '무리한 집안일이나 장거리 이동은 줄이고, 피곤할 때는 낮잠으로 체력을 보충하세요.',
+          '치과 치료나 X-ray 촬영이 필요할 경우 반드시 임신 사실을 미리 알리세요.'
+        ],
+        nutrition: [
+          '입덧이 심할 때는 영양 균형보다 먹을 수 있는 음식 위주로 섭취하고 수분을 자주 보충하세요.',
+          '엽산은 12주까지 꾸준히 복용하고, 비타민 B6가 풍부한 바나나·견과류가 입덧 완화에 도움이 됩니다.',
+          '수은 함량이 높은 대형 어류(참치·상어·황새치 등)는 피하세요.'
+        ],
+        checkups: [
+          '산전 기본 검사: 혈액형, 빈혈, B형간염, 풍진 항체, 매독·에이즈, 소변검사 등',
+          '보건소 임산부 등록 (엽산제 지원 및 임산부 배지 수령)'
+        ],
+        redFlags: [
+          '물조차 마시지 못해 소변이 거의 나오지 않거나 체중이 급격히 줄 때 (임신오조증 탈수 위험)',
+          '덩어리진 출혈이나 지속적인 하복부 통증이 있을 때'
+        ]
+      },
+      {
+        id: 'p3', label: '12~15주', trimester: '초기', minWeek: 12, maxWeek: 15,
+        highlight: '1차 기형아 검사 시기와 점진적인 생활 리듬 회복',
+        bodyChanges: [
+          '태반이 완성되면서 호르몬이 안정되고, 지독하던 입덧이 서서히 가라앉기 시작해요.',
+          '아랫배가 조금씩 단단해지고 볼록해지며, 자궁 인대가 늘어나 사타구니가 콕콕 쑤실 수 있어요.',
+          '혈액량이 늘어나면서 가벼운 어지럼증이나 코피, 잇몸 출혈이 생기기도 합니다.'
+        ],
+        lifestyle: [
+          '안정기에 접어들지만 급격히 일어서면 기립성 저혈압으로 어지러울 수 있으니 천천히 움직이세요.',
+          '배를 조이는 옷 대신 편안한 임부용 속옷과 넉넉한 하의로 바꾸기 시작하세요.',
+          '잇몸이 약해지므로 부드러운 칫솔로 꼼꼼히 양치하고 구강 위생을 챙기세요.'
+        ],
+        nutrition: [
+          '입덧이 줄면서 식욕이 돌아올 수 있으므로 급격한 체중 증가를 막기 위해 균형 잡힌 식단을 유지하세요.',
+          '단백질(살코기·두부·달걀)과 칼슘(우유·멸치·요거트) 섭취를 서서히 늘려주세요.',
+          '변비 예방을 위해 채소·과일·해조류와 하루 1.5~2L의 물을 챙겨 드세요.'
+        ],
+        checkups: [
+          '1차 기형아 검사 (11~13주): 목투명대 초음파 및 1차 혈액검사',
+          '필요 시 니프티(NIPT) 등 비침습적 산전 기형아 검사 상담'
+        ],
+        redFlags: [
+          '갑작스러운 질 출혈이나 맑은 물이 흐르는 느낌(양수 의심)이 있을 때',
+          '휴식을 취해도 가라앉지 않는 규칙적인 아랫배 뭉침과 통증'
+        ]
+      },
+      {
+        id: 'p4', label: '16~19주', trimester: '중기', minWeek: 16, maxWeek: 19,
+        highlight: '철분제 복용 시작과 가벼운 산전 운동으로 체력 기르기',
+        bodyChanges: [
+          '입덧이 대부분 사라지고 컨디션이 좋아지는 임신 중기 황금기가 시작돼요.',
+          '아랫배가 눈에 띄게 나오기 시작하고, 빠르면 18~19주에 첫 태동을 느낄 수 있어요.',
+          '피부 색소 침착(기미, 임신선)이 나타나고 분비물이 다소 늘어날 수 있습니다.'
+        ],
+        lifestyle: [
+          '주치의가 특별히 제한하지 않았다면 하루 20~30분 가벼운 산책이나 임산부 요가를 시작해 보세요.',
+          '피부가 건조하고 가려워질 수 있으니 샤워 후 보습제나 튼살 크림을 부드럽게 발라주세요.',
+          '자외선 차단제를 꼼꼼히 발라 기미·잡티를 예방하세요.'
+        ],
+        nutrition: [
+          '16주부터는 태아 혈액 생성과 산모 빈혈 예방을 위해 매일 철분제를 복용하세요.',
+          '철분제는 비타민 C(오렌지 주스 등)와 함께 먹으면 흡수가 잘 되고, 우유·칼슘제·카페인과는 2시간 간격을 두세요.',
+          '오메가3(EPA/DHA)는 태아 뇌·망막 발달에 도움이 되므로 주치의와 상의해 챙기세요.'
+        ],
+        checkups: [
+          '2차 기형아 검사 (16~18주): 쿼드 검사(혈액검사)',
+          '보건소 철분제 무료 지원 수령 (보통 16주부터 신청 가능)'
+        ],
+        redFlags: [
+          '소변을 볼 때 따갑거나 잔뇨감·열이 동반될 때 (방광염·신우신염 확인)',
+          '질 출혈이나 악취·가려움을 동반한 비정상적인 분비물 증가'
+        ]
+      },
+      {
+        id: 'p5', label: '20~23주', trimester: '중기', minWeek: 20, maxWeek: 23,
+        highlight: '정밀 초음파 검사와 허리·다리 부담 줄이는 바른 자세',
+        bodyChanges: [
+          '배가 본격적으로 불러오면서 무게중심이 앞으로 쏠려 허리와 골반 통증이 시작돼요.',
+          '자궁이 위를 누르기 시작해 소화불량이나 역류성 식도염이 생길 수 있습니다.',
+          '밤에 종아리에 쥐(근육 경련)가 나거나 손발이 붓는 증상이 나타날 수 있어요.'
+        ],
+        lifestyle: [
+          '오래 서 있거나 다리를 꼬고 앉는 자세를 피하고, 잘 때는 왼쪽으로 누워 자면 혈액순환에 좋습니다.',
+          '바디필로우나 베개를 다리 사이에 끼우고 자면 허리와 골반 부담이 크게 줄어들어요.',
+          '굽이 낮고 미끄럼 방지 기능이 있는 편안한 신발을 신으세요.'
+        ],
+        nutrition: [
+          '태아 뼈가 단단해지는 시기이므로 칼슘과 비타민 D를 충분히 섭취하세요.',
+          '짜고 매운 음식은 부종과 위산 역류를 악화시키므로 싱겁게 먹는 습관을 들이세요.',
+          '밤에 쥐가 자주 나면 마그네슘이 풍부한 견과류·시금치·바나나를 챙겨 드세요.'
+        ],
+        checkups: [
+          '정밀 초음파 검사 (20~24주): 태아의 심장, 뇌, 척추, 손발가락 등 주요 장기 정밀 확인',
+          '필요 시 입체 초음파 일정 예약'
+        ],
+        redFlags: [
+          '1시간에 4~5회 이상 규칙적으로 배가 단단하게 뭉치고 통증이 동반될 때 (조기진통 주의)',
+          '갑작스러운 질 출혈이나 맑은 액체가 흐를 때'
+        ]
+      },
+      {
+        id: 'p6', label: '24~27주', trimester: '중기', minWeek: 24, maxWeek: 27,
+        highlight: '임신성 당뇨 검사 대비와 체중·혈압 관리 시작',
+        bodyChanges: [
+          '자궁이 배꼽 위로 올라오면서 숨이 조금씩 차고 가슴 답답함이 느껴질 수 있어요.',
+          '임신 중기 후반으로 갈수록 체중이 빠르게 늘기 쉽고 손목·발목 관절이 시큰거릴 수 있어요.',
+          '태동이 매우 활발해져 겉으로도 배가 꿀렁이는 것을 볼 수 있습니다.'
+        ],
+        lifestyle: [
+          '식후 15~20분 가볍게 걸으면 혈당 조절과 소화에 큰 도움이 됩니다.',
+          '장시간 비행이나 장거리 자동차 이동 시에는 1시간마다 일어나 스트레칭해 혈전을 예방하세요.',
+          '스트레스를 줄이고 충분한 수면을 취해 혈압을 안정적으로 유지하세요.'
+        ],
+        nutrition: [
+          '단순당(과자, 탄산음료, 과일 주스, 흰 빵) 섭취를 줄이고 현미·잡곡·채소 위주로 드세요.',
+          '과일은 당분이 높으므로 한 번에 많이 먹기보다 하루 1~2회 적정량만 나누어 드세요.',
+          '철분제 복용으로 변비가 심해지면 수분과 식이섬유를 늘리거나 의사와 상의해 제형을 바꾸세요.'
+        ],
+        checkups: [
+          '임신성 당뇨 선별 검사 및 빈혈 검사 (24~28주)',
+          '입체 초음파 (24~28주 사이, 병원별 상이)'
+        ],
+        redFlags: [
+          '얼굴과 손발이 갑자기 심하게 붓고 두통이나 눈앞이 흐려지는 증상 (임신중독증 의심)',
+          '평소보다 태동이 현저히 줄어들거나 느껴지지 않을 때'
+        ]
+      },
+      {
+        id: 'p7', label: '28~31주', trimester: '후기', minWeek: 28, maxWeek: 31,
+        highlight: '백일해 예방접종과 매일 태동 체크 습관 들이기',
+        bodyChanges: [
+          '임신 후기에 접어들며 배가 크게 불러오고 횡격막을 눌러 숨이 더 자주 찰 수 있어요.',
+          '불규칙하게 배가 단단해졌다 풀리는 가진통(브랙스턴 힉스 수축)이 시작될 수 있습니다.',
+          '치질, 하지정맥류, 심한 속 쓰림과 불면증이 나타나기 쉬운 시기예요.'
+        ],
+        lifestyle: [
+          '똑바로 누우면 커진 자궁이 대정맥을 눌러 어지러울 수 있으니 옆으로 누워 자는 습관을 들이세요.',
+          '매일 같은 시간(식후 등)에 태동을 확인하고, 2시간 동안 10회 이상 움직이는지 살펴보세요.',
+          '백일해 예방접종은 아기에게 항체를 전달하므로 산모와 함께 육아할 가족도 맞는 것이 좋습니다.'
+        ],
+        nutrition: [
+          '위 공간이 좁아져 한 번에 많이 먹으면 속이 쓰리므로 하루 5~6회로 소량씩 나누어 드세요.',
+          '태아의 급속한 체중 증가와 뇌 발달을 위해 양질의 단백질과 철분을 꾸준히 챙기세요.',
+          '부종이 심하다면 나트륨 섭취를 줄이고 칼륨이 풍부한 채소·과일을 적당히 드세요.'
+        ],
+        checkups: [
+          '2주 간격 정기 산전 검진 시작 (28주~35주)',
+          '백일해(Tdap) 예방접종 (27~36주 권장), 계절에 따라 독감 예방접종'
+        ],
+        redFlags: [
+          '휴식을 취해도 멈추지 않고 간격이 점점 짧아지는 규칙적 배 뭉침 (조산 징후)',
+          '2시간 동안 태동이 10회 미만으로 뚜렷하게 감소했을 때',
+          '질 출혈 또는 속옷이 계속 젖을 정도로 맑은 물이 흐를 때'
+        ]
+      },
+      {
+        id: 'p8', label: '32~35주', trimester: '후기', minWeek: 32, maxWeek: 35,
+        highlight: '출산 가방 준비와 임신중독증·조산 증상 면밀히 관찰',
+        bodyChanges: [
+          '자궁이 갈비뼈 바로 아래까지 커져 앉아 있거나 돌아눕는 것조차 버거워질 수 있어요.',
+          '골반이 서서히 벌어지면서 치골 통증과 허리 통증이 심해지고 걸음걸이가 뒤뚱거리게 됩니다.',
+          '가슴에서 맑거나 노란 초유가 조금씩 비치기도 합니다.'
+        ],
+        lifestyle: [
+          '출산 가방을 미리 싸서 현관 근처에 두고, 비상 시 병원 연락처와 이동 경로를 가족과 공유하세요.',
+          '유두를 무리하게 자극하면 자궁 수축을 유발할 수 있으니 37주 전에는 유방 마사지를 피하세요.',
+          '높은 곳에 손을 뻗거나 미끄러운 욕실 바닥에서 넘어지지 않도록 각별히 주의하세요.'
+        ],
+        nutrition: [
+          '체중이 급격히 늘지 않도록(일주일에 500g 이내 권장) 야식과 고열량 간식을 줄이세요.',
+          '출산 시 출혈에 대비해 철분제를 거르지 말고 꾸준히 복용하세요.',
+          '오메가3는 출혈 경향을 높일 수 있어 보통 36주 전후 중단 여부를 주치의와 상의합니다.'
+        ],
+        checkups: [
+          '정기 초음파로 태아 위치(두위 여부)와 예상 체중, 양수량 확인',
+          '35~36주경 막달 검사(혈액·소변·심전도·흉부 X-ray 등) 및 GBS(B군 연쇄상구균) 검사 예정'
+        ],
+        redFlags: [
+          '혈압이 140/90 이상으로 오르거나 심한 두통, 명치 통증, 시야 흐림이 나타날 때',
+          '갑작스러운 양수 파수(따뜻한 물이 왈칵 쏟아지거나 계속 흘러나옴)',
+          '규칙적인 진통 또는 생리 같은 출혈'
+        ]
+      },
+      {
+        id: 'p9', label: '36~40주', trimester: '후기', minWeek: 36, maxWeek: 45,
+        highlight: '진진통·이슬·양수 파수 등 출산 징후 숙지와 체력 비축',
+        bodyChanges: [
+          '아기 머리가 골반으로 내려오면서 숨쉬기와 소화는 조금 편해지지만 방광 압박과 치골통이 심해져요.',
+          '자궁경부가 부드러워지며 점액에 피가 섞인 "이슬"이 비칠 수 있습니다.',
+          '가진통이 잦아지고 아랫배가 묵직하게 아래로 빠지는 느낌이 듭니다.'
+        ],
+        lifestyle: [
+          '외출 시 반드시 산모수첩과 신분증을 챙기고, 혼자 먼 곳으로 이동하는 것은 피하세요.',
+          '규칙적인 진진통(초산 5분 간격 / 경산 10분 간격)이 시작되면 진통 주기를 기록하고 병원에 연락하세요.',
+          '출산은 큰 체력이 필요하므로 무리한 운동보다 가벼운 산책과 충분한 수면으로 체력을 아끼세요.'
+        ],
+        nutrition: [
+          '언제 진통이 와도 소화에 부담이 없도록 기름진 음식 대신 소화가 잘되는 따뜻한 식사를 하세요.',
+          '수분을 충분히 섭취하되, 진통이 시작되어 병원에 가야 할 때는 금식 여부를 병원 안내에 따르세요.'
+        ],
+        checkups: [
+          '매주 1회 정기 검진: 태동 검사(NST), 내진(자궁경부 개대 확인), 양수량 및 태반 성숙도 확인',
+          '예정일이 지나면 유도분만 일정 등 담당 의사 선생님과 출산 계획 상의'
+        ],
+        redFlags: [
+          '양수가 터졌을 때 (진통이 없어도 감염 위험이 있으므로 씻지 말고 바로 병원 방문)',
+          '초산 5분 간격 / 경산 10분 간격으로 1시간 이상 규칙적이고 점점 강해지는 진통이 올 때',
+          '이슬이 아닌 선홍색의 많은 출혈이 있거나 태동이 갑자기 멈춘 느낌이 들 때'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. 기본 상태 및 로컬 스토리지 관리
+    // =========================================================================
+    const STORAGE_KEY = 'babylog_data_v1';
+
+    function getTodayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    // 초기 예시 출산 예정일 (오늘 기준 약 16주 3일)
+    function getDefaultEdcStr() {
+      const d = new Date();
+      d.setDate(d.getDate() + 165);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDefaultTasks() {
+      return [
+        // 임신 초기
+        { id: 't1', trimester: 'early', text: '엽산 매일 꾸준히 복용하기', done: true },
+        { id: 't2', trimester: 'early', text: '임신 확인서 발급 및 국민행복카드(바우처) 신청', done: true },
+        { id: 't3', trimester: 'early', text: '보건소 임산부 등록 및 엽산·임산부 배지 수령', done: false },
+        { id: 't4', trimester: 'early', text: '1차 기형아 검사 (목투명대 초음파) 받기', done: false },
+        { id: 't5', trimester: 'early', text: '분만 병원 및 산후조리원 알아보기', done: false },
+        // 임신 중기
+        { id: 't6', trimester: 'mid', text: '철분제 복용 시작하기 (16주 이후)', done: false },
+        { id: 't7', trimester: 'mid', text: '2차 기형아 검사 진행하기', done: false },
+        { id: 't8', trimester: 'mid', text: '정밀 초음파 검사 받기 (20~24주)', done: false },
+        { id: 't9', trimester: 'mid', text: '임신성 당뇨 검사 받기 (24~28주)', done: false },
+        { id: 't10', trimester: 'mid', text: '튼살 크림 바르기 및 가벼운 산책 시작', done: false },
+        // 임신 후기
+        { id: 't11', trimester: 'late', text: '백일해 예방접종 맞기 (27~36주, 가족 포함)', done: false },
+        { id: 't12', trimester: 'late', text: '출산 가방 리스트 점검 및 싸두기', done: false },
+        { id: 't13', trimester: 'late', text: '막달 검사 및 태동 검사(NST) 받기', done: false },
+        { id: 't14', trimester: 'late', text: '아기 옷 빨래 및 출산 용품 정리하기', done: false },
+        { id: 't15', trimester: 'late', text: '진통 시 병원 이동 경로 및 비상연락망 확인', done: false }
+      ];
+    }
+
+    function getInitialState() {
+      return {
+        nickname: '복덩이',
+        edc: getDefaultEdcStr(),
+        tasks: getDefaultTasks(),
+        diaries: [
+          {
+            id: 'd1',
+            date: getTodayStr(),
+            mood: '설렘',
+            weight: '',
+            content: '베이비로그에 첫 기록을 남겨요. 건강하게 자라고 있을 우리 아기를 생각하니 하루가 따뜻해집니다.',
+            photos: []
+          }
+        ]
+      };
+    }
+
+    let appData = loadData();
+    let currentTab = 'home'; // 'home' | 'fetal' | 'precautions' | 'tasks' | 'diary' | 'settings'
+    let selectedFetalWeek = null;
+    let selectedPrecautionId = null;
+    let selectedTrimester = null;
+    let editingDiaryId = null;
+    let pendingDiaryPhotos = []; // 작성/수정 중인 일기의 첨부 사진(base64 Data URL 배열, 최대 4장)
+    let isCompressingPhotos = false;
+    let lightboxPhotos = [];
+    let lightboxIndex = 0;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mommylog_data_v1');
+        if (!raw) return getInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.edc) parsed.edc = getDefaultEdcStr();
+        if (!Array.isArray(parsed.tasks)) parsed.tasks = getDefaultTasks();
+        if (!Array.isArray(parsed.diaries)) parsed.diaries = [];
+        parsed.diaries = parsed.diaries.map(d => ({
+          ...d,
+          photos: Array.isArray(d.photos) ? d.photos : []
+        }));
+        return parsed;
+      } catch (e) {
+        return getInitialState();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        return true;
+      } catch (e) {
+        if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+          showToast('저장 공간이 부족해요. 오래된 사진을 삭제하거나 JSON 백업 후 정리해 주세요.');
+        } else {
+          showToast('저장에 실패했습니다. 저장 공간을 확인해 주세요.');
+        }
+        return false;
+      }
+    }
+
+    // localStorage 대략적 사용량 계산 (KB / MB)
+    function getStorageUsageInfo() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify(appData);
+        // UTF-16 기준 바이트 근사치 (문자당 2바이트)
+        const bytes = raw.length * 2;
+        const maxBytes = 5 * 1024 * 1024; // 약 5MB
+        const percent = Math.min(100, Math.round((bytes / maxBytes) * 100));
+        const label = bytes >= 1024 * 1024
+          ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+          : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return { bytes, percent, label };
+      } catch (e) {
+        return { bytes: 0, percent: 0, label: '0 KB' };
+      }
+    }
+
+    // =========================================================================
+    // 4. 임신 주수 및 시기 계산 유틸리티
+    // =========================================================================
+    function calculatePregnancyInfo(edcStr, targetDateStr = getTodayStr()) {
+      const edc = new Date(edcStr + 'T00:00:00');
+      const target = new Date(targetDateStr + 'T00:00:00');
+      const msPerDay = 1000 * 60 * 60 * 24;
+
+      const dDay = Math.round((edc - target) / msPerDay);
+      const elapsedDays = 280 - dDay;
+      const clampedElapsed = Math.max(0, elapsedDays);
+      const weeks = Math.floor(clampedElapsed / 7);
+      const days = clampedElapsed % 7;
+      const progress = Math.min(100, Math.max(0, Math.round((elapsedDays / 280) * 100)));
+
+      let trimester = 'early';
+      let trimesterLabel = '임신 초기';
+      if (weeks >= 28) {
+        trimester = 'late';
+        trimesterLabel = '임신 후기';
+      } else if (weeks >= 14) {
+        trimester = 'mid';
+        trimesterLabel = '임신 중기';
+      }
+
+      return { dDay, elapsedDays, weeks, days, progress, trimester, trimesterLabel };
+    }
+
+    function getClampedFetalWeek(week) {
+      return Math.min(40, Math.max(4, week));
+    }
+
+    function getPrecautionByWeek(week) {
+      return MOM_PRECAUTIONS.find(p => week >= p.minWeek && week <= p.maxWeek) || MOM_PRECAUTIONS[0];
+    }
+
+    // =========================================================================
+    // 5. UI 공통 헬퍼 (토스트, 커스텀 확인 모달, XSS 이스케이프)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirmCancelBtn').onclick = close;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 6. 탭 전환 및 헤더 업데이트
+    // =========================================================================
+    function updateHeader() {
+      const info = calculatePregnancyInfo(appData.edc);
+      const badge = document.getElementById('headerInfoBadge');
+      const sub = document.getElementById('headerSubTitle');
+      const settingsBtn = document.getElementById('settingsBtn');
+
+      badge.textContent = `${appData.nickname || '아기'} · ${info.weeks}주 ${info.days}일`;
+
+      const subtitles = {
+        home: info.dDay > 0 ? `출산까지 D-${info.dDay} · ${info.trimesterLabel}` : info.dDay === 0 ? '오늘이 출산 예정일이에요!' : `예정일로부터 +${Math.abs(info.dDay)}일`,
+        fetal: '4~40주차 태아의 자세한 성장 가이드',
+        precautions: '시기별 산모 신체 변화와 주의사항',
+        tasks: '임신 시기별 추천 체크리스트',
+        diary: '소중한 하루하루의 임신 기록',
+        settings: '태명·예정일 설정 및 데이터 백업'
+      };
+      sub.textContent = subtitles[currentTab] || '';
+
+      if (currentTab === 'settings') {
+        settingsBtn.classList.add('bg-blush-500', 'text-white', 'border-blush-500');
+        settingsBtn.classList.remove('bg-white', 'text-cocoa-600', 'border-cocoa-100');
+      } else {
+        settingsBtn.classList.remove('bg-blush-500', 'text-white', 'border-blush-500');
+        settingsBtn.classList.add('bg-white', 'text-cocoa-600', 'border-cocoa-100');
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      editingDiaryId = null;
+      pendingDiaryPhotos = [];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-blush-500', 'bg-blush-50');
+        btn.classList.add('text-cocoa-400');
+      });
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-cocoa-400');
+        activeBtn.classList.add('text-blush-500', 'bg-blush-50');
+      }
+
+      updateHeader();
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSettings() {
+      switchTab(currentTab === 'settings' ? 'home' : 'settings');
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('mainContent');
+      if (currentTab === 'home') renderHome(container);
+      else if (currentTab === 'fetal') renderFetal(container);
+      else if (currentTab === 'precautions') renderPrecautions(container);
+      else if (currentTab === 'tasks') renderTasks(container);
+      else if (currentTab === 'diary') renderDiary(container);
+      else if (currentTab === 'settings') renderSettings(container);
+    }
+
+    // =========================================================================
+    // [탭 1] 홈 (임신 주수 대시보드, 이번 주 태아/주의사항/할 일/최근 일기 요약)
+    // =========================================================================
+    function renderHome(container) {
+      const info = calculatePregnancyInfo(appData.edc);
+      const clampedWeek = getClampedFetalWeek(info.weeks);
+      const fetal = FETAL_DATA[clampedWeek];
+      const precaution = getPrecautionByWeek(info.weeks);
+
+      const currentTasks = appData.tasks.filter(t => t.trimester === info.trimester);
+      const doneCurrentTasks = currentTasks.filter(t => t.done).length;
+      const previewTasks = [
+        ...currentTasks.filter(t => !t.done),
+        ...currentTasks.filter(t => t.done)
+      ].slice(0, 3);
+
+      const latestDiary = [...appData.diaries].sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+      const dDayBadge = info.dDay > 0
+        ? `D-${info.dDay}`
+        : info.dDay === 0
+          ? 'D-DAY'
+          : `D+${Math.abs(info.dDay)}`;
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <!-- 메인 임신 진행 현황 카드 -->
+          <section class="rounded-3xl p-5 bg-gradient-to-br from-blush-400 via-blush-500 to-blush-600 text-white shadow-soft relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+            <div class="absolute -left-4 -bottom-8 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></div>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-semibold backdrop-blur-xs">
+                  ${info.trimesterLabel}
+                </span>
+                <span class="px-3 py-1 rounded-full bg-white text-blush-600 text-xs font-bold shadow-xs">
+                  ${dDayBadge}
+                </span>
+              </div>
+
+              <p class="text-xs text-white/85 mb-0.5">${escapeHtml(appData.nickname || '우리 아기')}와 함께한 지</p>
+              <div class="flex items-baseline gap-2 mb-4">
+                <h2 class="text-3xl font-bold tracking-tight">${info.weeks}주 ${info.days}일</h2>
+                <span class="text-xs text-white/80">예정일 ${appData.edc}</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-[11px] text-white/90 font-medium">
+                  <span>임신 여정 ${info.progress}%</span>
+                  <span>${Math.max(0, info.elapsedDays)}일 / 280일</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-white/25 overflow-hidden">
+                  <div class="h-full rounded-full bg-white transition-all duration-500" style="width: ${info.progress}%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 이번 주 태아 성장 요약 카드 -->
+          <section onclick="selectedFetalWeek = ${clampedWeek}; switchTab('fetal')"
+            class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-blush-500">이번 주 태아 성장 (${clampedWeek}주차)</span>
+              <span class="text-xs font-semibold text-cocoa-400">자세히 ›</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-peach-50 border border-peach-100 flex items-center justify-center text-3xl shrink-0">
+                ${fetal.emoji}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-cocoa-800 mb-1">${fetal.compare} 크기예요</p>
+                <div class="flex items-center gap-2 text-[11px] text-cocoa-600 mb-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-cream border border-cocoa-100">키 ${fetal.length}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-cream border border-cocoa-100">몸무게 ${fetal.weight}</span>
+                </div>
+                <p class="text-xs text-cocoa-600 leading-relaxed line-clamp-2">${fetal.summary}</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 지금 시기 산모 주의 포인트 -->
+          <section onclick="selectedPrecautionId = '${precaution.id}'; switchTab('precautions')"
+            class="bg-peach-50 rounded-3xl p-4 border border-peach-200/70 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="inline-flex items-center gap-1 text-xs font-bold text-blush-600">
+                <span>🛡️</span>
+                <span>${precaution.label} 산모 핵심 포인트</span>
+              </span>
+              <span class="text-xs font-semibold text-cocoa-400">가이드 ›</span>
+            </div>
+            <p class="text-sm font-semibold text-cocoa-800 leading-snug">${precaution.highlight}</p>
+          </section>
+
+          <!-- 현재 시기 할 일 미리보기 -->
+          <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-cocoa-800">${info.trimesterLabel} 할 일</h3>
+                <p class="text-[11px] text-cocoa-400">${doneCurrentTasks} / ${currentTasks.length} 완료</p>
+              </div>
+              <button onclick="selectedTrimester = '${info.trimester}'; switchTab('tasks')"
+                class="text-xs font-semibold text-blush-500 hover:text-blush-600">
+                전체 보기 ›
+              </button>
+            </div>
+
+            ${previewTasks.length === 0 ? `
+              <p class="text-xs text-cocoa-400 py-3 text-center">등록된 할 일이 없어요.</p>
+            ` : `
+              <div class="space-y-2">
+                ${previewTasks.map(task => `
+                  <button type="button" onclick="toggleTask('${task.id}')"
+                    class="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-cream hover:bg-peach-50/70 text-left transition">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition ${
+                      task.done
+                        ? 'bg-blush-500 border-blush-500 text-white'
+                        : 'bg-white border-cocoa-200 text-transparent'
+                    }">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                    <span class="text-xs font-medium flex-1 ${task.done ? 'line-through text-cocoa-400' : 'text-cocoa-800'}">
+                      ${escapeHtml(task.text)}
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- 최근 일기 카드 -->
+          <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-cocoa-800">최근 임신 일기</h3>
+              <button onclick="switchTab('diary')" class="text-xs font-semibold text-blush-500 hover:text-blush-600">
+                기록하기 ›
+              </button>
+            </div>
+
+            ${latestDiary ? (() => {
+              const moodObj = MOOD_TAGS.find(m => m.label === latestDiary.mood) || { emoji: '📝', label: latestDiary.mood };
+              const photoCount = Array.isArray(latestDiary.photos) ? latestDiary.photos.length : 0;
+              return `
+                <div onclick="switchTab('diary')" class="p-3.5 rounded-2xl bg-cream border border-cocoa-100 cursor-pointer active:scale-[0.99] transition">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-cocoa-800">${latestDiary.date}</span>
+                    <div class="flex items-center gap-1.5">
+                      ${photoCount > 0 ? `<span class="text-[11px] text-cocoa-400">📷 ${photoCount}</span>` : ''}
+                      <span class="px-2 py-0.5 rounded-full bg-peach-50 text-cocoa-800 text-[11px] font-medium">
+                        ${moodObj.emoji} ${escapeHtml(moodObj.label)}
+                      </span>
+                    </div>
+                  </div>
+                  <p class="text-xs text-cocoa-600 leading-relaxed line-clamp-2 whitespace-pre-wrap">${escapeHtml(latestDiary.content)}</p>
+                </div>
+              `;
+            })() : `
+              <button onclick="switchTab('diary')" class="w-full py-4 rounded-2xl bg-cream border border-dashed border-cocoa-200 text-xs font-medium text-cocoa-400 hover:text-blush-500 transition">
+                오늘의 소중한 순간을 첫 일기로 남겨보세요 ✍️
+              </button>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // [탭 2] 태아 정보 (4~40주차 상세 성장 가이드)
+    // =========================================================================
+    function renderFetal(container) {
+      const info = calculatePregnancyInfo(appData.edc);
+      const myWeek = getClampedFetalWeek(info.weeks);
+      const activeWeek = selectedFetalWeek !== null ? getClampedFetalWeek(selectedFetalWeek) : myWeek;
+      const fetal = FETAL_DATA[activeWeek];
+      const weeksList = Object.keys(FETAL_DATA).map(Number).sort((a, b) => a - b);
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <!-- 주차 선택 컨트롤 -->
+          <section class="bg-white rounded-3xl p-4 border border-cocoa-100 shadow-soft space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="selectFetalWeek(${activeWeek - 1})" ${activeWeek <= 4 ? 'disabled' : ''}
+                  class="w-8 h-8 rounded-xl bg-cream border border-cocoa-100 text-cocoa-600 flex items-center justify-center text-sm font-bold disabled:opacity-35 active:scale-95 transition">
+                  ‹
+                </button>
+                <span class="px-3 text-sm font-bold text-cocoa-800">${activeWeek}주차</span>
+                <button type="button" onclick="selectFetalWeek(${activeWeek + 1})" ${activeWeek >= 40 ? 'disabled' : ''}
+                  class="w-8 h-8 rounded-xl bg-cream border border-cocoa-100 text-cocoa-600 flex items-center justify-center text-sm font-bold disabled:opacity-35 active:scale-95 transition">
+                  ›
+                </button>
+              </div>
+
+              ${activeWeek !== myWeek ? `
+                <button type="button" onclick="selectFetalWeek(${myWeek})"
+                  class="px-3 py-1.5 rounded-full bg-blush-50 text-blush-600 text-xs font-semibold active:scale-95 transition">
+                  내 주수(${myWeek}주)로
+                </button>
+              ` : `
+                <span class="px-3 py-1 rounded-full bg-peach-50 text-blush-600 text-[11px] font-semibold">
+                  현재 주수
+                </span>
+              `}
+            </div>
+
+            <!-- 가로 스크롤 주차 칩 -->
+            <div id="fetalWeekStrip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${weeksList.map(w => `
+                <button type="button" id="fetal-pill-${w}" onclick="selectFetalWeek(${w})"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition ${
+                    w === activeWeek
+                      ? 'bg-blush-500 text-white border-blush-500 shadow-xs'
+                      : w === myWeek
+                        ? 'bg-peach-50 text-blush-600 border-blush-200'
+                        : 'bg-cream text-cocoa-600 border-cocoa-100'
+                  }">
+                  ${w}주
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 태아 크기 및 요약 히어로 카드 -->
+          <section class="bg-white rounded-3xl p-6 border border-cocoa-100 shadow-soft text-center">
+            <div class="w-24 h-24 mx-auto mb-3 rounded-3xl bg-gradient-to-br from-peach-50 to-blush-50 border border-blush-100 flex items-center justify-center text-5xl shadow-xs">
+              ${fetal.emoji}
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-blush-50 text-blush-600 text-xs font-bold mb-2">
+              ${activeWeek}주차 · ${fetal.compare} 크기
+            </span>
+            <p class="text-sm font-medium text-cocoa-800 leading-relaxed mb-4">
+              ${fetal.summary}
+            </p>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-2xl bg-cream border border-cocoa-100">
+                <p class="text-[11px] text-cocoa-400 mb-0.5">예상 키 (길이)</p>
+                <p class="text-sm font-bold text-cocoa-800">${fetal.length}</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-cream border border-cocoa-100">
+                <p class="text-[11px] text-cocoa-400 mb-0.5">예상 몸무게</p>
+                <p class="text-sm font-bold text-cocoa-800">${fetal.weight}</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 상세 발달 정보 3종 -->
+          <section class="space-y-3">
+            <div class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+              <h3 class="text-xs font-bold text-blush-600 mb-2 flex items-center gap-1.5">
+                <span>🧬</span><span>신체 및 기관 발달</span>
+              </h3>
+              <p class="text-sm text-cocoa-800 leading-relaxed">${fetal.physical}</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+              <h3 class="text-xs font-bold text-blush-600 mb-2 flex items-center gap-1.5">
+                <span>👂</span><span>감각 및 움직임</span>
+              </h3>
+              <p class="text-sm text-cocoa-800 leading-relaxed">${fetal.senses}</p>
+            </div>
+
+            <div class="bg-peach-50 rounded-3xl p-5 border border-peach-200/70">
+              <h3 class="text-xs font-bold text-blush-600 mb-2 flex items-center gap-1.5">
+                <span>✨</span><span>이번 주 성장 포인트</span>
+              </h3>
+              <p class="text-sm text-cocoa-800 leading-relaxed">${fetal.milestone}</p>
+            </div>
+          </section>
+        </div>
+      `;
+
+      const activePill = document.getElementById(`fetal-pill-${activeWeek}`);
+      if (activePill) {
+        activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function selectFetalWeek(week) {
+      selectedFetalWeek = getClampedFetalWeek(week);
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // [탭 3] 산모 주의 (시기별 신체 변화, 생활·영양 수칙, 검사, 응급 증상)
+    // =========================================================================
+    function renderPrecautions(container) {
+      const info = calculatePregnancyInfo(appData.edc);
+      const myPrecaution = getPrecautionByWeek(info.weeks);
+      const active = MOM_PRECAUTIONS.find(p => p.id === selectedPrecautionId) || myPrecaution;
+
+      const renderBulletList = (items, dotClass = 'bg-blush-400') => items.map(text => `
+        <li class="flex items-start gap-2.5 text-sm text-cocoa-800 leading-relaxed">
+          <span class="w-1.5 h-1.5 rounded-full ${dotClass} mt-2 shrink-0"></span>
+          <span>${escapeHtml(text)}</span>
+        </li>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <!-- 시기 선택 바 -->
+          <section class="bg-white rounded-3xl p-4 border border-cocoa-100 shadow-soft space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-cocoa-800">시기별 산모 가이드</span>
+              ${active.id !== myPrecaution.id ? `
+                <button type="button" onclick="selectPrecaution('${myPrecaution.id}')"
+                  class="px-2.5 py-1 rounded-full bg-blush-50 text-blush-600 text-[11px] font-semibold active:scale-95 transition">
+                  내 시기(${myPrecaution.label})로
+                </button>
+              ` : `
+                <span class="px-2.5 py-1 rounded-full bg-peach-50 text-blush-600 text-[11px] font-semibold">
+                  현재 시기
+                </span>
+              `}
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${MOM_PRECAUTIONS.map(p => `
+                <button type="button" id="precaution-pill-${p.id}" onclick="selectPrecaution('${p.id}')"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition ${
+                    p.id === active.id
+                      ? 'bg-blush-500 text-white border-blush-500 shadow-xs'
+                      : p.id === myPrecaution.id
+                        ? 'bg-peach-50 text-blush-600 border-blush-200'
+                        : 'bg-cream text-cocoa-600 border-cocoa-100'
+                  }">
+                  ${p.label}
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 핵심 요약 배너 -->
+          <section class="rounded-3xl p-5 bg-gradient-to-br from-peach-50 to-blush-50 border border-blush-100">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white text-blush-600 text-[11px] font-bold mb-2">
+              임신 ${active.trimester} · ${active.label}
+            </span>
+            <h2 class="text-base font-bold text-cocoa-800 leading-snug">
+              ${escapeHtml(active.highlight)}
+            </h2>
+          </section>
+
+          <!-- 항목별 상세 카드 -->
+          <section class="space-y-3">
+            <div class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+              <h3 class="text-xs font-bold text-blush-600 mb-3 flex items-center gap-1.5">
+                <span>🤰</span><span>산모 신체 변화</span>
+              </h3>
+              <ul class="space-y-2">${renderBulletList(active.bodyChanges)}</ul>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+              <h3 class="text-xs font-bold text-blush-600 mb-3 flex items-center gap-1.5">
+                <span>🌿</span><span>생활 주의사항</span>
+              </h3>
+              <ul class="space-y-2">${renderBulletList(active.lifestyle)}</ul>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+              <h3 class="text-xs font-bold text-blush-600 mb-3 flex items-center gap-1.5">
+                <span>🥗</span><span>영양 및 식단 관리</span>
+              </h3>
+              <ul class="space-y-2">${renderBulletList(active.nutrition)}</ul>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+              <h3 class="text-xs font-bold text-blush-600 mb-3 flex items-center gap-1.5">
+                <span>🏥</span><span>이 시기 주요 검사 · 행정</span>
+              </h3>
+              <ul class="space-y-2">${renderBulletList(active.checkups)}</ul>
+            </div>
+
+            <div class="bg-blush-50 rounded-3xl p-5 border border-blush-200">
+              <h3 class="text-xs font-bold text-blush-600 mb-3 flex items-center gap-1.5">
+                <span>🚨</span><span>즉시 병원에 연락해야 할 증상</span>
+              </h3>
+              <ul class="space-y-2">${renderBulletList(active.redFlags, 'bg-blush-600')}</ul>
+            </div>
+          </section>
+        </div>
+      `;
+
+      const activePill = document.getElementById(`precaution-pill-${active.id}`);
+      if (activePill) {
+        activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function selectPrecaution(id) {
+      selectedPrecautionId = id;
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // [탭 4] 할 일 (임신 초기/중기/후기 체크리스트)
+    // =========================================================================
+    const TRIMESTER_META = [
+      { key: 'early', label: '초기', sub: '1~13주' },
+      { key: 'mid',   label: '중기', sub: '14~27주' },
+      { key: 'late',  label: '후기', sub: '28~40주' }
+    ];
+
+    function renderTasks(container) {
+      const info = calculatePregnancyInfo(appData.edc);
+      const activeTrimester = selectedTrimester || info.trimester;
+
+      const totalCount = appData.tasks.length;
+      const doneTotalCount = appData.tasks.filter(t => t.done).length;
+      const totalPercent = totalCount > 0 ? Math.round((doneTotalCount / totalCount) * 100) : 0;
+
+      const filteredTasks = appData.tasks.filter(t => t.trimester === activeTrimester);
+      const doneFilteredCount = filteredTasks.filter(t => t.done).length;
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <!-- 전체 달성률 카드 -->
+          <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-cocoa-800">전체 임신 체크리스트</span>
+              <span class="text-xs font-bold text-blush-600">${doneTotalCount} / ${totalCount} (${totalPercent}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-cocoa-100 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-blush-400 to-blush-500 transition-all duration-300" style="width: ${totalPercent}%"></div>
+            </div>
+          </section>
+
+          <!-- 초기 / 중기 / 후기 필터 탭 -->
+          <div class="grid grid-cols-3 gap-2">
+            ${TRIMESTER_META.map(tri => {
+              const triTasks = appData.tasks.filter(t => t.trimester === tri.key);
+              const triDone = triTasks.filter(t => t.done).length;
+              const isActive = tri.key === activeTrimester;
+              return `
+                <button type="button" onclick="selectTrimester('${tri.key}')"
+                  class="py-2.5 px-2 rounded-2xl border text-center transition active:scale-95 ${
+                    isActive
+                      ? 'bg-blush-500 text-white border-blush-500 shadow-xs'
+                      : 'bg-white text-cocoa-600 border-cocoa-100'
+                  }">
+                  <div class="text-xs font-bold">${tri.label} ${tri.key === info.trimester ? '· 현재' : ''}</div>
+                  <div class="text-[10px] mt-0.5 ${isActive ? 'text-white/85' : 'text-cocoa-400'}">
+                    ${triDone}/${triTasks.length} 완료
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 새 할 일 추가 폼 -->
+          <form onsubmit="addTask(event)" class="flex gap-2">
+            <input id="newTaskInput" type="text" placeholder="새로운 할 일을 입력해 보세요" required
+              class="flex-1 px-4 py-3 rounded-2xl bg-white border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+            <button type="submit" class="px-4 py-3 rounded-2xl bg-blush-500 text-white text-sm font-semibold shrink-0 shadow-xs active:scale-95 transition">
+              추가
+            </button>
+          </form>
+
+          <!-- 선택된 시기 할 일 목록 -->
+          <section class="bg-white rounded-3xl p-4 border border-cocoa-100 shadow-soft space-y-2">
+            <div class="flex items-center justify-between px-1 pb-1">
+              <h3 class="text-xs font-bold text-cocoa-800">
+                임신 ${TRIMESTER_META.find(t => t.key === activeTrimester).label} 목록
+              </h3>
+              <span class="text-[11px] font-medium text-cocoa-400">${doneFilteredCount} / ${filteredTasks.length}</span>
+            </div>
+
+            ${filteredTasks.length === 0 ? `
+              <div class="py-8 text-center">
+                <p class="text-xs text-cocoa-400">이 시기에 등록된 할 일이 없어요.<br/>위에서 직접 추가해 보세요!</p>
+              </div>
+            ` : filteredTasks.map(task => `
+              <div class="flex items-center gap-3 p-3 rounded-2xl bg-cream border border-cocoa-100/80">
+                <button type="button" onclick="toggleTask('${task.id}')" aria-label="완료 상태 전환"
+                  class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition ${
+                    task.done
+                      ? 'bg-blush-500 border-blush-500 text-white'
+                      : 'bg-white border-cocoa-200 text-transparent'
+                  }">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+                <button type="button" onclick="toggleTask('${task.id}')"
+                  class="flex-1 text-left text-sm leading-snug ${task.done ? 'line-through text-cocoa-400' : 'text-cocoa-800 font-medium'}">
+                  ${escapeHtml(task.text)}
+                </button>
+                <button type="button" onclick="confirmDeleteTask('${task.id}')" aria-label="할 일 삭제"
+                  class="w-7 h-7 rounded-xl text-cocoa-400 hover:text-blush-500 hover:bg-blush-50 flex items-center justify-center text-xs transition shrink-0">
+                  ✕
+                </button>
+              </div>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function selectTrimester(tri) {
+      selectedTrimester = tri;
+      renderCurrentTab();
+    }
+
+    function toggleTask(id) {
+      const target = appData.tasks.find(t => t.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      if (!saveData()) {
+        target.done = !target.done;
+        return;
+      }
+      renderCurrentTab();
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('newTaskInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const info = calculatePregnancyInfo(appData.edc);
+      const trimester = selectedTrimester || info.trimester;
+      const newTask = { id: 't_' + Date.now(), trimester, text, done: false };
+      appData.tasks.push(newTask);
+
+      if (!saveData()) {
+        appData.tasks.pop();
+        return;
+      }
+
+      showToast('할 일이 추가되었습니다.');
+      renderCurrentTab();
+    }
+
+    function confirmDeleteTask(id) {
+      showConfirm('할 일 삭제', '이 할 일을 목록에서 삭제할까요?', () => {
+        appData.tasks = appData.tasks.filter(t => t.id !== id);
+        saveData();
+        showToast('할 일을 삭제했습니다.');
+        renderCurrentTab();
+      });
+    }
+
+    // =========================================================================
+    // [탭 5] 일기 (임신 기록 + 사진 첨부/압축/라이트박스)
+    // =========================================================================
+    const MOOD_TAGS = [
+      { label: '행복', emoji: '😊' },
+      { label: '설렘', emoji: '💓' },
+      { label: '평온', emoji: '🌿' },
+      { label: '감사', emoji: '🙏' },
+      { label: '피곤', emoji: '🥱' },
+      { label: '입덧', emoji: '🤢' }
+    ];
+
+    const MAX_DIARY_PHOTOS = 4;
+
+    // HTML5 Canvas를 이용한 이미지 리사이징(최대 800px) 및 JPEG 압축(품질 0.72)
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('파일을 읽을 수 없습니다.'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('이미지를 불러올 수 없습니다.'));
+          img.onload = () => {
+            try {
+              const maxDim = 800;
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                if (width >= height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              resolve(dataUrl);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleDiaryPhotoSelect(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (files.length === 0) return;
+
+      const remaining = MAX_DIARY_PHOTOS - pendingDiaryPhotos.length;
+      if (remaining <= 0) {
+        showToast(`사진은 일기당 최대 ${MAX_DIARY_PHOTOS}장까지 첨부할 수 있어요.`);
+        return;
+      }
+
+      const targetFiles = files.slice(0, remaining);
+      if (files.length > remaining) {
+        showToast(`최대 ${MAX_DIARY_PHOTOS}장까지만 추가되어 ${remaining}장만 선택했어요.`);
+      }
+
+      isCompressingPhotos = true;
+      updatePhotoPreviewUI();
+
+      try {
+        for (const file of targetFiles) {
+          if (!file.type.startsWith('image/')) continue;
+          const compressed = await compressImageFile(file);
+          pendingDiaryPhotos.push(compressed);
+        }
+      } catch (err) {
+        showToast('일부 사진을 처리하는 중 오류가 발생했습니다.');
+      } finally {
+        isCompressingPhotos = false;
+        updatePhotoPreviewUI();
+      }
+    }
+
+    function removePendingPhoto(index) {
+      pendingDiaryPhotos.splice(index, 1);
+      updatePhotoPreviewUI();
+    }
+
+    function updatePhotoPreviewUI() {
+      const previewEl = document.getElementById('diaryPhotoPreview');
+      const countEl = document.getElementById('diaryPhotoCount');
+      const loadingEl = document.getElementById('diaryPhotoLoading');
+      const addBtnEl = document.getElementById('diaryPhotoAddLabel');
+
+      if (!previewEl) return;
+
+      if (countEl) {
+        countEl.textContent = `${pendingDiaryPhotos.length} / ${MAX_DIARY_PHOTOS}`;
+      }
+      if (loadingEl) {
+        loadingEl.classList.toggle('hidden', !isCompressingPhotos);
+      }
+      if (addBtnEl) {
+        const isFull = pendingDiaryPhotos.length >= MAX_DIARY_PHOTOS || isCompressingPhotos;
+        addBtnEl.classList.toggle('opacity-50', isFull);
+        addBtnEl.classList.toggle('pointer-events-none', isFull);
+      }
+
+      if (pendingDiaryPhotos.length === 0) {
+        previewEl.innerHTML = '';
+        previewEl.classList.add('hidden');
+        return;
+      }
+
+      previewEl.classList.remove('hidden');
+      previewEl.innerHTML = pendingDiaryPhotos.map((src, idx) => `
+        <div class="relative aspect-square rounded-2xl overflow-hidden border border-cocoa-100 bg-cream">
+          <img src="${src}" alt="첨부 사진 ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removePendingPhoto(${idx})" aria-label="사진 삭제"
+            class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center hover:bg-blush-500 active:scale-95 transition">
+            ✕
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openLightbox(diaryId, photoIdx) {
+      const diary = appData.diaries.find(d => d.id === diaryId);
+      if (!diary || !Array.isArray(diary.photos) || diary.photos.length === 0) return;
+      lightboxPhotos = diary.photos;
+      lightboxIndex = Math.min(Math.max(0, photoIdx), lightboxPhotos.length - 1);
+      renderLightbox();
+
+      const modal = document.getElementById('photoLightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderLightbox() {
+      const img = document.getElementById('lightboxImg');
+      const counter = document.getElementById('lightboxCounter');
+      const prevBtn = document.getElementById('lightboxPrevBtn');
+      const nextBtn = document.getElementById('lightboxNextBtn');
+
+      img.src = lightboxPhotos[lightboxIndex] || '';
+      counter.textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+
+      const hasMulti = lightboxPhotos.length > 1;
+      prevBtn.classList.toggle('hidden', !hasMulti);
+      nextBtn.classList.toggle('hidden', !hasMulti);
+    }
+
+    function navigateLightbox(step, event) {
+      if (event) event.stopPropagation();
+      if (lightboxPhotos.length <= 1) return;
+      lightboxIndex = (lightboxIndex + step + lightboxPhotos.length) % lightboxPhotos.length;
+      renderLightbox();
+    }
+
+    function closeLightbox(event) {
+      if (event && event.target && event.target.id !== 'photoLightbox') return;
+      const modal = document.getElementById('photoLightbox');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderDiaryPhotosGrid(diaryId, photos) {
+      if (!Array.isArray(photos) || photos.length === 0) return '';
+      if (photos.length === 1) {
+        return `
+          <div class="mt-3">
+            <button type="button" onclick="openLightbox('${diaryId}', 0)" class="block w-full rounded-2xl overflow-hidden border border-cocoa-100 bg-cream focus:outline-none">
+              <img src="${photos[0]}" alt="일기 사진" class="w-full h-56 object-cover hover:scale-[1.01] transition" />
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="mt-3 grid grid-cols-2 gap-1.5">
+          ${photos.map((src, idx) => `
+            <button type="button" onclick="openLightbox('${diaryId}', ${idx})"
+              class="block aspect-square rounded-2xl overflow-hidden border border-cocoa-100 bg-cream focus:outline-none ${photos.length === 3 && idx === 0 ? 'col-span-2 aspect-[2/1]' : ''}">
+              <img src="${src}" alt="일기 사진 ${idx + 1}" class="w-full h-full object-cover hover:scale-[1.02] transition" />
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderDiary(container) {
+      const editingItem = editingDiaryId ? appData.diaries.find(d => d.id === editingDiaryId) : null;
+      const formDate = editingItem ? editingItem.date : getTodayStr();
+      const formMood = editingItem ? editingItem.mood : '행복';
+      const formWeight = editingItem ? (editingItem.weight || '') : '';
+      const formContent = editingItem ? editingItem.content : '';
+
+      const sortedDiaries = [...appData.diaries].sort((a, b) => b.date.localeCompare(a.date));
+
+      container.innerHTML = `
+        <div class="space-y-5 fade-in">
+          <!-- 일기 작성/수정 폼 -->
+          <form onsubmit="saveDiary(event)" class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-cocoa-800">${editingItem ? '일기 수정하기' : '오늘의 임신 일기'}</h3>
+              ${editingItem ? `<button type="button" onclick="cancelEditDiary()" class="text-xs text-cocoa-400 underline">취소</button>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-cocoa-600 mb-1">날짜</label>
+                <input id="diaryDate" type="date" value="${formDate}" required
+                  class="w-full px-3 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-cocoa-600 mb-1">체중 (선택, kg)</label>
+                <input id="diaryWeight" type="number" step="0.1" min="30" max="150" placeholder="예: 56.5" value="${escapeHtml(formWeight)}"
+                  class="w-full px-3 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-cocoa-600 mb-1.5">오늘의 기분 · 컨디션</label>
+              <input type="hidden" id="diaryMood" value="${escapeHtml(formMood)}" />
+              <div class="flex flex-wrap gap-1.5">
+                ${MOOD_TAGS.map(m => `
+                  <button type="button" onclick="selectMood('${m.label}')" data-mood="${m.label}"
+                    class="mood-btn px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                      formMood === m.label
+                        ? 'bg-blush-500 text-white border-blush-500'
+                        : 'bg-cream text-cocoa-600 border-cocoa-200'
+                    }">
+                    ${m.emoji} ${m.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-cocoa-600 mb-1">기록 내용</label>
+              <textarea id="diaryContent" rows="3" required placeholder="오늘의 컨디션이나 아기에게 하고 싶은 말을 남겨보세요."
+                class="w-full px-3.5 py-3 rounded-2xl bg-cream border border-cocoa-200 text-sm leading-relaxed focus:outline-none focus:border-blush-400 resize-none">${escapeHtml(formContent)}</textarea>
+            </div>
+
+            <!-- 사진 첨부 영역 -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label id="diaryPhotoAddLabel" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-peach-50 border border-blush-100 text-blush-600 text-xs font-bold cursor-pointer hover:bg-peach-100 active:scale-95 transition">
+                  <span>📷</span>
+                  <span>사진 추가</span>
+                  <input type="file" accept="image/*" multiple onchange="handleDiaryPhotoSelect(event)" class="hidden" />
+                </label>
+                <div class="flex items-center gap-2">
+                  <span id="diaryPhotoLoading" class="hidden text-[11px] font-semibold text-blush-500 animate-pulse">사진 최적화 중...</span>
+                  <span id="diaryPhotoCount" class="text-[11px] font-medium text-cocoa-400">0 / ${MAX_DIARY_PHOTOS}</span>
+                </div>
+              </div>
+              <div id="diaryPhotoPreview" class="hidden grid grid-cols-4 gap-2"></div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl bg-blush-500 text-white text-sm font-semibold shadow-xs active:scale-[0.98] transition">
+              ${editingItem ? '수정 완료' : '일기 저장하기'}
+            </button>
+          </form>
+
+          <!-- 저장된 일기 목록 -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-bold text-cocoa-800 px-1">지난 기록 (${sortedDiaries.length})</h3>
+
+            ${sortedDiaries.length === 0 ? `
+              <div class="bg-white rounded-3xl p-8 text-center border border-cocoa-100">
+                <p class="text-sm text-cocoa-400">아직 작성된 일기가 없어요.<br/>첫 번째 기록을 남겨보세요!</p>
+              </div>
+            ` : sortedDiaries.map(item => {
+              const pInfo = calculatePregnancyInfo(appData.edc, item.date);
+              const moodObj = MOOD_TAGS.find(m => m.label === item.mood) || { emoji: '📝', label: item.mood };
+              return `
+                <article class="bg-white rounded-3xl p-4 border border-cocoa-100 shadow-soft">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-cocoa-800">${item.date}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-blush-50 text-blush-600 text-[11px] font-semibold">
+                        ${pInfo.weeks}주 ${pInfo.days}일
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="startEditDiary('${item.id}')" class="px-2 py-1 text-xs text-cocoa-400 hover:text-blush-500 rounded-lg">수정</button>
+                      <button onclick="confirmDeleteDiary('${item.id}')" class="px-2 py-1 text-xs text-cocoa-400 hover:text-blush-500 rounded-lg">삭제</button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2 mb-2.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-peach-50 text-cocoa-800 text-xs font-medium">
+                      ${moodObj.emoji} ${escapeHtml(moodObj.label)}
+                    </span>
+                    ${item.weight ? `
+                      <span class="px-2.5 py-0.5 rounded-full bg-cocoa-100 text-cocoa-600 text-xs font-medium">
+                        ⚖️ ${escapeHtml(item.weight)} kg
+                      </span>
+                    ` : ''}
+                  </div>
+
+                  <p class="text-sm text-cocoa-800 leading-relaxed whitespace-pre-wrap">${escapeHtml(item.content)}</p>
+                  ${renderDiaryPhotosGrid(item.id, item.photos)}
+                </article>
+              `;
+            }).join('')}
+          </section>
+        </div>
+      `;
+
+      updatePhotoPreviewUI();
+    }
+
+    function selectMood(moodLabel) {
+      document.getElementById('diaryMood').value = moodLabel;
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.className = btn.dataset.mood === moodLabel
+          ? 'mood-btn px-3 py-1.5 rounded-full text-xs font-medium border transition bg-blush-500 text-white border-blush-500'
+          : 'mood-btn px-3 py-1.5 rounded-full text-xs font-medium border transition bg-cream text-cocoa-600 border-cocoa-200';
+      });
+    }
+
+    function saveDiary(e) {
+      e.preventDefault();
+      if (isCompressingPhotos) {
+        showToast('사진을 처리 중입니다. 잠시만 기다려 주세요.');
+        return;
+      }
+      const date = document.getElementById('diaryDate').value;
+      const weight = document.getElementById('diaryWeight').value.trim();
+      const mood = document.getElementById('diaryMood').value;
+      const content = document.getElementById('diaryContent').value.trim();
+      if (!date || !content) return;
+
+      const photosToSave = [...pendingDiaryPhotos];
+      const prevDiaries = [...appData.diaries];
+
+      if (editingDiaryId) {
+        const idx = appData.diaries.findIndex(d => d.id === editingDiaryId);
+        if (idx !== -1) {
+          appData.diaries[idx] = { ...appData.diaries[idx], date, weight, mood, content, photos: photosToSave };
+        }
+      } else {
+        appData.diaries.unshift({ id: 'd_' + Date.now(), date, weight, mood, content, photos: photosToSave });
+      }
+
+      if (!saveData()) {
+        // 용량 초과 등으로 저장 실패 시 이전 상태로 롤백
+        appData.diaries = prevDiaries;
+        return;
+      }
+
+      showToast(editingDiaryId ? '일기가 수정되었습니다.' : '일기가 저장되었습니다.');
+      editingDiaryId = null;
+      pendingDiaryPhotos = [];
+      renderCurrentTab();
+    }
+
+    function startEditDiary(id) {
+      const target = appData.diaries.find(d => d.id === id);
+      editingDiaryId = id;
+      pendingDiaryPhotos = target && Array.isArray(target.photos) ? [...target.photos] : [];
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditDiary() {
+      editingDiaryId = null;
+      pendingDiaryPhotos = [];
+      renderCurrentTab();
+    }
+
+    function confirmDeleteDiary(id) {
+      showConfirm('일기 삭제', '이 일기를 정말 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.', () => {
+        appData.diaries = appData.diaries.filter(d => d.id !== id);
+        if (editingDiaryId === id) {
+          editingDiaryId = null;
+          pendingDiaryPhotos = [];
+        }
+        saveData();
+        showToast('일기를 삭제했습니다.');
+        renderCurrentTab();
+      });
+    }
+
+    // =========================================================================
+    // [설정 화면] 태명·예정일·LMP 계산·저장소 사용량·JSON 백업/복원·초기화
+    // =========================================================================
+    function renderSettings(container) {
+      const usage = getStorageUsageInfo();
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <!-- 아기 및 출산 예정일 설정 -->
+          <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft space-y-4">
+            <h3 class="text-sm font-bold text-cocoa-800">아기 및 예정일 설정</h3>
+
+            <div>
+              <label class="block text-xs font-medium text-cocoa-600 mb-1">태명 (아기 애칭)</label>
+              <input id="settingNickname" type="text" value="${escapeHtml(appData.nickname)}" placeholder="예: 복덩이, 튼튼이"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-cocoa-600 mb-1">출산 예정일 (EDC)</label>
+              <input id="settingEdc" type="date" value="${appData.edc}"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+            </div>
+
+            <!-- 마지막 생리 시작일(LMP) 자동 계산 -->
+            <div class="p-3.5 rounded-2xl bg-peach-50 space-y-2">
+              <label class="block text-xs font-semibold text-cocoa-800">마지막 생리 시작일(LMP)로 예정일 계산</label>
+              <div class="flex gap-2">
+                <input id="settingLmp" type="date"
+                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-cocoa-200 text-xs focus:outline-none focus:border-blush-400" />
+                <button type="button" onclick="calcEdcFromLmp()" class="px-3.5 py-2 rounded-xl bg-blush-400 text-white text-xs font-semibold shrink-0 active:scale-95 transition">
+                  계산 적용
+                </button>
+              </div>
+              <p class="text-[11px] text-cocoa-600">마지막 생리 시작일 + 280일 기준으로 출산 예정일을 자동 입력합니다.</p>
+            </div>
+
+            <button onclick="saveSettings()" class="w-full py-3 rounded-2xl bg-blush-500 text-white text-sm font-semibold shadow-xs active:scale-[0.98] transition">
+              설정 저장하기
+            </button>
+          </section>
+
+          <!-- JSON 백업 및 복원 -->
+          <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft space-y-3">
+            <h3 class="text-sm font-bold text-cocoa-800">데이터 백업 및 복원</h3>
+            <p class="text-xs text-cocoa-600 leading-relaxed">
+              모든 기록과 일기 사진은 현재 기기 브라우저에 자동 저장됩니다. 기기 변경이나 캐시 삭제에 대비해 JSON 파일로 안전하게 백업해 두세요.
+            </p>
+
+            <!-- localStorage 사용량 표시기 -->
+            <div class="p-3 rounded-2xl bg-cream border border-cocoa-100">
+              <div class="flex justify-between items-center text-xs mb-1.5">
+                <span class="font-medium text-cocoa-600">브라우저 저장 공간 사용량</span>
+                <span class="font-bold ${usage.percent >= 80 ? 'text-blush-600' : 'text-cocoa-800'}">${usage.label} / 약 5 MB (${usage.percent}%)</span>
+              </div>
+              <div class="w-full h-2 bg-cocoa-100 rounded-full overflow-hidden">
+                <div class="h-full ${usage.percent >= 80 ? 'bg-blush-500' : 'bg-blush-400'} rounded-full transition-all" style="width: ${usage.percent}%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button onclick="exportJson()" class="py-3 px-3 rounded-2xl bg-peach-50 text-blush-600 text-xs font-bold border border-blush-100 active:scale-95 transition">
+                📥 백업 내보내기
+              </button>
+              <label class="py-3 px-3 rounded-2xl bg-cocoa-100 text-cocoa-800 text-xs font-bold text-center cursor-pointer active:scale-95 transition">
+                📤 백업 불러오기
+                <input type="file" accept=".json,application/json" onchange="importJson(event)" class="hidden" />
+              </label>
+            </div>
+          </section>
+
+          <!-- 전체 초기화 -->
+          <section class="bg-white rounded-3xl p-5 border border-cocoa-100 shadow-soft">
+            <button onclick="confirmResetAll()" class="w-full py-2.5 rounded-2xl border border-blush-200 text-blush-600 text-xs font-semibold hover:bg-blush-50 transition">
+              전체 데이터 초기화
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    function calcEdcFromLmp() {
+      const lmpVal = document.getElementById('settingLmp').value;
+      if (!lmpVal) {
+        showToast('마지막 생리 시작일을 먼저 선택해 주세요.');
+        return;
+      }
+      const date = new Date(lmpVal + 'T00:00:00');
+      date.setDate(date.getDate() + 280);
+      document.getElementById('settingEdc').value =
+        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      showToast('출산 예정일이 계산되었습니다. 저장 버튼을 눌러주세요.');
+    }
+
+    function saveSettings() {
+      const nickname = document.getElementById('settingNickname').value.trim() || '우리 아기';
+      const edc = document.getElementById('settingEdc').value;
+      if (!edc) {
+        showToast('출산 예정일을 입력해 주세요.');
+        return;
+      }
+      appData.nickname = nickname;
+      appData.edc = edc;
+      selectedFetalWeek = null;
+      selectedPrecautionId = null;
+      selectedTrimester = null;
+      saveData();
+      updateHeader();
+      showToast('설정이 저장되었습니다.');
+    }
+
+    function exportJson() {
+      try {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `babylog_backup_${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('백업 파일이 다운로드되었습니다.');
+      } catch (e) {
+        showToast('백업 파일 생성에 실패했습니다.');
+      }
+    }
+
+    function importJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (!parsed.edc || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.diaries)) {
+            throw new Error('Invalid format');
+          }
+          parsed.diaries = parsed.diaries.map(d => ({
+            ...d,
+            photos: Array.isArray(d.photos) ? d.photos : []
+          }));
+          appData = parsed;
+          selectedFetalWeek = null;
+          selectedPrecautionId = null;
+          selectedTrimester = null;
+          if (!saveData()) return;
+          updateHeader();
+          showToast('백업 데이터를 성공적으로 복원했습니다.');
+          renderCurrentTab();
+        } catch (err) {
+          showToast('올바른 베이비로그 백업 파일(.json)이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function confirmResetAll() {
+      showConfirm('전체 초기화', '모든 일기와 할 일 기록이 삭제되고 초기 상태로 돌아갑니다. 계속할까요?', () => {
+        appData = getInitialState();
+        selectedFetalWeek = null;
+        selectedPrecautionId = null;
+        selectedTrimester = null;
+        saveData();
+        showToast('모든 데이터가 초기화되었습니다.');
+        switchTab('home');
+      });
+    }
+
+    // 앱 초기 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
