@@ -127,11 +127,17 @@
         </button>
 
         <button onclick="openSettings()" id="settingsBtn" aria-label="설정"
-          class="w-9 h-9 rounded-2xl bg-white border border-cocoa-100 text-cocoa-600 flex items-center justify-center shadow-xs hover:text-blush-500 active:scale-95 transition shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="h-9 w-9 rounded-2xl bg-white border border-cocoa-100 text-cocoa-600 flex items-center justify-center gap-1 shadow-xs hover:text-blush-500 active:scale-95 transition shrink-0">
+          <svg id="settingsGearIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
+          <span id="settingsCloseContent" class="hidden items-center gap-1 text-xs font-bold leading-none">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>닫기</span>
+          </span>
         </button>
       </div>
     </header>
@@ -676,7 +682,7 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
-    const APP_VERSION = 'v1.4.0';
+    const APP_VERSION = 'v1.4.1';
     const APP_UPDATED_DATE = '2026-12-04';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
@@ -1380,12 +1386,27 @@
       };
       sub.textContent = subtitles[currentTab] || '';
 
+      const gearIcon = document.getElementById('settingsGearIcon');
+      const closeContent = document.getElementById('settingsCloseContent');
+
       if (currentTab === 'settings') {
-        settingsBtn.classList.add('bg-blush-500', 'text-white', 'border-blush-500');
-        settingsBtn.classList.remove('bg-white', 'text-cocoa-600', 'border-cocoa-100');
+        settingsBtn.setAttribute('aria-label', '설정 닫기');
+        settingsBtn.classList.add('px-3', 'bg-blush-500', 'text-white', 'border-blush-500', 'hover:bg-blush-600');
+        settingsBtn.classList.remove('w-9', 'bg-white', 'text-cocoa-600', 'border-cocoa-100', 'hover:text-blush-500');
+        if (gearIcon) gearIcon.classList.add('hidden');
+        if (closeContent) {
+          closeContent.classList.remove('hidden');
+          closeContent.classList.add('inline-flex');
+        }
       } else {
-        settingsBtn.classList.remove('bg-blush-500', 'text-white', 'border-blush-500');
-        settingsBtn.classList.add('bg-white', 'text-cocoa-600', 'border-cocoa-100');
+        settingsBtn.setAttribute('aria-label', '설정');
+        settingsBtn.classList.remove('px-3', 'bg-blush-500', 'text-white', 'border-blush-500', 'hover:bg-blush-600');
+        settingsBtn.classList.add('w-9', 'bg-white', 'text-cocoa-600', 'border-cocoa-100', 'hover:text-blush-500');
+        if (gearIcon) gearIcon.classList.remove('hidden');
+        if (closeContent) {
+          closeContent.classList.add('hidden');
+          closeContent.classList.remove('inline-flex');
+        }
       }
     }
 
