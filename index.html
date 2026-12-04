@@ -80,6 +80,16 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-blush-100 selection:text-blush-600">
@@ -98,7 +108,7 @@
             <div class="flex items-center gap-1.5">
               <h1 class="text-base font-bold text-cocoa-800 tracking-tight truncate">베이비로그</h1>
               <span id="headerInfoBadge" class="px-2 py-0.5 rounded-full bg-blush-50 border border-blush-100 text-[11px] font-semibold text-blush-600 whitespace-nowrap">
-                복덩이 · 16주
+                루미
               </span>
             </div>
             <p id="headerSubTitle" class="text-[11px] text-cocoa-400 truncate">오늘도 건강한 하루 보내세요</p>
@@ -663,11 +673,9 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
-    // 초기 예시 출산 예정일 (오늘 기준 약 16주 3일)
+    // 기본 출산 예정일 (2027년 6월 19일)
     function getDefaultEdcStr() {
-      const d = new Date();
-      d.setDate(d.getDate() + 165);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return '2027-06-19';
     }
 
     function getDefaultTasks() {
@@ -695,7 +703,7 @@
 
     function getInitialState() {
       return {
-        nickname: '복덩이',
+        nickname: '루미',
         edc: getDefaultEdcStr(),
         tasks: getDefaultTasks(),
         diaries: [
@@ -1728,16 +1736,16 @@
               ${editingItem ? `<button type="button" onclick="cancelEditDiary()" class="text-xs text-cocoa-400 underline">취소</button>` : ''}
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-              <div>
+            <div class="grid grid-cols-1 min-[380px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3">
+              <div class="min-w-0">
                 <label class="block text-xs font-medium text-cocoa-600 mb-1">날짜</label>
                 <input id="diaryDate" type="date" value="${formDate}" required
-                  class="w-full px-3 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+                  class="block w-full min-w-0 max-w-full min-h-[42px] px-3 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm leading-5 box-border appearance-none focus:outline-none focus:border-blush-400" />
               </div>
-              <div>
+              <div class="min-w-0">
                 <label class="block text-xs font-medium text-cocoa-600 mb-1">체중 (선택, kg)</label>
                 <input id="diaryWeight" type="number" step="0.1" min="30" max="150" placeholder="예: 56.5" value="${escapeHtml(formWeight)}"
-                  class="w-full px-3 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+                  class="block w-full min-w-0 max-w-full min-h-[42px] px-3 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm leading-5 box-border appearance-none focus:outline-none focus:border-blush-400" />
               </div>
             </div>
 
@@ -1920,23 +1928,23 @@
 
             <div>
               <label class="block text-xs font-medium text-cocoa-600 mb-1">태명 (아기 애칭)</label>
-              <input id="settingNickname" type="text" value="${escapeHtml(appData.nickname)}" placeholder="예: 복덩이, 튼튼이"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+              <input id="settingNickname" type="text" value="${escapeHtml(appData.nickname)}" placeholder="예: 루미, 튼튼이"
+                class="block w-full min-h-[42px] px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm leading-5 box-border focus:outline-none focus:border-blush-400" />
             </div>
 
             <div>
               <label class="block text-xs font-medium text-cocoa-600 mb-1">출산 예정일 (EDC)</label>
               <input id="settingEdc" type="date" value="${appData.edc}"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm focus:outline-none focus:border-blush-400" />
+                class="block w-full min-w-0 max-w-full min-h-[42px] px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm leading-5 box-border appearance-none focus:outline-none focus:border-blush-400" />
             </div>
 
             <!-- 마지막 생리 시작일(LMP) 자동 계산 -->
             <div class="p-3.5 rounded-2xl bg-peach-50 space-y-2">
               <label class="block text-xs font-semibold text-cocoa-800">마지막 생리 시작일(LMP)로 예정일 계산</label>
-              <div class="flex gap-2">
+              <div class="flex gap-2 items-center">
                 <input id="settingLmp" type="date"
-                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-cocoa-200 text-xs focus:outline-none focus:border-blush-400" />
-                <button type="button" onclick="calcEdcFromLmp()" class="px-3.5 py-2 rounded-xl bg-blush-400 text-white text-xs font-semibold shrink-0 active:scale-95 transition">
+                  class="flex-1 min-w-0 max-w-full min-h-[38px] px-3 py-2 rounded-xl bg-white border border-cocoa-200 text-xs leading-4 box-border appearance-none focus:outline-none focus:border-blush-400" />
+                <button type="button" onclick="calcEdcFromLmp()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-blush-400 text-white text-xs font-semibold shrink-0 active:scale-95 transition">
                   계산 적용
                 </button>
               </div>
