@@ -13,6 +13,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="베이비로그" />
   <meta name="theme-color" content="#FFFBF7" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self';" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans KR & Inter -->
@@ -238,7 +240,7 @@
         <div id="lightboxVideoError" class="hidden absolute inset-0 rounded-2xl bg-cocoa-800/95 flex flex-col items-center justify-center gap-3 text-white px-5 text-center">
           <span class="text-2xl">🎬</span>
           <p id="lightboxVideoErrorText" class="text-xs text-white/90 leading-relaxed">이 기기에서 영상을 재생할 수 없습니다.</p>
-          <a id="lightboxVideoDriveLink" href="#" target="_blank" rel="noopener"
+          <a id="lightboxVideoDriveLink" href="#" target="_blank" rel="noopener noreferrer"
             class="hidden px-4 py-2 rounded-full bg-blush-500 text-white text-xs font-semibold hover:bg-blush-600 transition">
             구글 드라이브에서 보기 ↗
           </a>
@@ -702,10 +704,12 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
-    const APP_VERSION = 'v1.6.0';
+    const APP_VERSION = 'v1.6.1';
     const APP_UPDATED_DATE = '2026-12-04';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
+    const MAX_DIARY_PHOTOS = 4;
+    const ALLOWED_VIDEO_MIMES = ['video/mp4', 'video/quicktime', 'video/webm', 'video/3gpp', 'video/ogg', 'video/x-m4v'];
 
     function getTodayStr() {
       const now = new Date();
@@ -715,6 +719,102 @@
     // 기본 출산 예정일 (2027년 6월 19일)
     function getDefaultEdcStr() {
       return '2027-06-19';
+    }
+
+    function sanitizeEntityId(rawId, prefix = 'item') {
+      const cleaned = String(rawId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+      if (cleaned) return cleaned;
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function sanitizeDriveFileId(rawId) {
+      const s = String(rawId || '').trim();
+      return /^[a-zA-Z0-9_-]{3,128}$/.test(s) ? s : '';
+    }
+
+    function sanitizeLocalMediaId(rawId) {
+      const s = String(rawId || '').trim();
+      return /^[a-zA-Z0-9_-]{3,64}$/.test(s) ? s : '';
+    }
+
+    function sanitizeDateStr(rawDate, fallback) {
+      const s = String(rawDate || '').trim();
+      return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : fallback;
+    }
+
+    function sanitizeTrimesterKey(rawTri) {
+      return (rawTri === 'early' || rawTri === 'mid' || rawTri === 'late') ? rawTri : 'early';
+    }
+
+    function sanitizeImageDataUrl(rawUrl) {
+      if (typeof rawUrl !== 'string') return '';
+      const trimmed = rawUrl.trim();
+      if (!trimmed || trimmed.length > 5 * 1024 * 1024) return '';
+      return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed) ? trimmed : '';
+    }
+
+    function sanitizeVideoMimeType(rawMime) {
+      let mime = String(rawMime || '').trim().toLowerCase();
+      const semiIdx = mime.indexOf(';');
+      if (semiIdx !== -1) mime = mime.slice(0, semiIdx).trim();
+      return ALLOWED_VIDEO_MIMES.includes(mime) ? mime : 'video/mp4';
+    }
+
+    function sanitizeDiaryMediaItem(item) {
+      if (typeof item === 'string') {
+        const safeUrl = sanitizeImageDataUrl(item);
+        return safeUrl || null;
+      }
+      if (!item || typeof item !== 'object') return null;
+
+      if (item.type === 'video') {
+        const driveId = sanitizeDriveFileId(item.driveId);
+        const localId = sanitizeLocalMediaId(item.localId);
+        if (!driveId && !localId) return null;
+        const out = {
+          type: 'video',
+          name: String(item.name || '').slice(0, 120),
+          mimeType: sanitizeVideoMimeType(item.mimeType),
+          size: Math.max(0, Number(item.size) || 0),
+          duration: Math.max(0, Number(item.duration) || 0),
+          poster: sanitizeImageDataUrl(item.poster)
+        };
+        if (driveId) out.driveId = driveId;
+        if (localId && !driveId) out.localId = localId;
+        return out;
+      }
+
+      const driveId = sanitizeDriveFileId(item.driveId);
+      if (!driveId) return null;
+      return {
+        driveId,
+        name: String(item.name || '').slice(0, 120)
+      };
+    }
+
+    function isValidGasWebAppUrl(rawUrl) {
+      try {
+        const u = new URL(String(rawUrl || '').trim());
+        return (
+          u.protocol === 'https:' &&
+          u.hostname === 'script.google.com' &&
+          /^\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(u.pathname) &&
+          !u.username &&
+          !u.password
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function sanitizeSafeFolderUrl(rawUrl) {
+      try {
+        const u = new URL(String(rawUrl || '').trim());
+        if (u.protocol === 'https:' && (u.hostname === 'drive.google.com' || u.hostname === 'docs.google.com')) {
+          return u.toString();
+        }
+      } catch (e) {}
+      return '';
     }
 
     function getDefaultTasks() {
@@ -765,33 +865,39 @@
     }
 
     function normalizeAppData(raw) {
-      const d = raw || {};
-      const meta = d.meta || {};
+      const d = raw && typeof raw === 'object' ? raw : {};
+      const meta = d.meta && typeof d.meta === 'object' ? d.meta : {};
       return {
-        nickname: typeof d.nickname === 'string' && d.nickname.trim() ? d.nickname : '루미',
-        edc: typeof d.edc === 'string' && d.edc ? d.edc : getDefaultEdcStr(),
+        nickname: typeof d.nickname === 'string' && d.nickname.trim() ? d.nickname.trim().slice(0, 40) : '루미',
+        edc: sanitizeDateStr(d.edc, getDefaultEdcStr()),
         meta: {
-          nicknameUpdatedAt: Number(meta.nicknameUpdatedAt) || 0,
-          edcUpdatedAt: Number(meta.edcUpdatedAt) || 0
+          nicknameUpdatedAt: Math.max(0, Number(meta.nicknameUpdatedAt) || 0),
+          edcUpdatedAt: Math.max(0, Number(meta.edcUpdatedAt) || 0)
         },
-        tasks: Array.isArray(d.tasks) ? d.tasks.map(t => ({
-          id: String(t.id),
-          trimester: t.trimester || 'early',
-          text: String(t.text || ''),
+        tasks: Array.isArray(d.tasks) ? d.tasks.filter(t => t && typeof t === 'object').map(t => ({
+          id: sanitizeEntityId(t.id, 't'),
+          trimester: sanitizeTrimesterKey(t.trimester),
+          text: String(t.text || '').slice(0, 300),
           done: Boolean(t.done),
           deleted: Boolean(t.deleted),
-          updatedAt: Number(t.updatedAt) || 0
+          updatedAt: Math.max(0, Number(t.updatedAt) || 0)
         })) : getDefaultTasks(),
-        diaries: Array.isArray(d.diaries) ? d.diaries.map(item => ({
-          id: String(item.id),
-          date: String(item.date || getTodayStr()),
-          mood: String(item.mood || '행복'),
-          weight: item.weight !== undefined && item.weight !== null ? String(item.weight) : '',
-          content: String(item.content || ''),
-          photos: Array.isArray(item.photos) ? item.photos : [],
-          deleted: Boolean(item.deleted),
-          updatedAt: Number(item.updatedAt) || 0
-        })) : []
+        diaries: Array.isArray(d.diaries) ? d.diaries.filter(item => item && typeof item === 'object').map(item => {
+          const rawWeight = item.weight !== undefined && item.weight !== null ? String(item.weight).trim() : '';
+          const safeWeight = /^\d{1,3}(\.\d{1,2})?$/.test(rawWeight) ? rawWeight : '';
+          return {
+            id: sanitizeEntityId(item.id, 'd'),
+            date: sanitizeDateStr(item.date, getTodayStr()),
+            mood: String(item.mood || '행복').slice(0, 20),
+            weight: safeWeight,
+            content: String(item.content || '').slice(0, 10000),
+            photos: Array.isArray(item.photos)
+              ? item.photos.map(sanitizeDiaryMediaItem).filter(Boolean).slice(0, MAX_DIARY_PHOTOS)
+              : [],
+            deleted: Boolean(item.deleted),
+            updatedAt: Math.max(0, Number(item.updatedAt) || 0)
+          };
+        }) : []
       };
     }
 
@@ -916,7 +1022,35 @@
         return dbPromise;
       }
 
-      return { open, PHOTO_STORE, VIDEO_STORE };
+      async function clearAll() {
+        photoMemoryCache.clear();
+        videoBlobMemoryCache.clear();
+        videoObjectUrlCache.forEach((url) => {
+          try { URL.revokeObjectURL(url); } catch (e) {}
+        });
+        videoObjectUrlCache.clear();
+        const db = await open();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const stores = [];
+            if (db.objectStoreNames.contains(PHOTO_STORE)) stores.push(PHOTO_STORE);
+            if (db.objectStoreNames.contains(VIDEO_STORE)) stores.push(VIDEO_STORE);
+            if (stores.length === 0) {
+              resolve();
+              return;
+            }
+            const tx = db.transaction(stores, 'readwrite');
+            stores.forEach((name) => tx.objectStore(name).clear());
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      return { open, clearAll, PHOTO_STORE, VIDEO_STORE };
     })();
 
     const PhotoCache = (() => {
@@ -930,7 +1064,7 @@
             const tx = db.transaction(MediaDb.PHOTO_STORE, 'readonly');
             const req = tx.objectStore(MediaDb.PHOTO_STORE).get(key);
             req.onsuccess = () => {
-              const val = req.result || null;
+              const val = sanitizeImageDataUrl(req.result) || null;
               if (val) photoMemoryCache.set(key, val);
               resolve(val);
             };
@@ -942,14 +1076,15 @@
       }
 
       async function set(key, dataUrl) {
-        if (!key || !dataUrl) return;
-        photoMemoryCache.set(key, dataUrl);
+        const safeUrl = sanitizeImageDataUrl(dataUrl);
+        if (!key || !safeUrl) return;
+        photoMemoryCache.set(key, safeUrl);
         const db = await MediaDb.open();
         if (!db) return;
         return new Promise((resolve) => {
           try {
             const tx = db.transaction(MediaDb.PHOTO_STORE, 'readwrite');
-            tx.objectStore(MediaDb.PHOTO_STORE).put(dataUrl, key);
+            tx.objectStore(MediaDb.PHOTO_STORE).put(safeUrl, key);
             tx.oncomplete = () => resolve();
             tx.onerror = () => resolve();
           } catch (e) {
@@ -1047,19 +1182,19 @@
     }
 
     function getPhotoDriveId(photo) {
-      return photo && typeof photo === 'object' && photo.driveId ? photo.driveId : null;
+      return photo && typeof photo === 'object' && photo.driveId ? sanitizeDriveFileId(photo.driveId) || null : null;
     }
 
     function getMediaLocalId(item) {
-      return item && typeof item === 'object' && item.localId ? item.localId : null;
+      return item && typeof item === 'object' && item.localId ? sanitizeLocalMediaId(item.localId) || null : null;
     }
 
     function getPhotoImmediateSrc(photo) {
-      if (typeof photo === 'string') return photo;
-      if (isVideoItem(photo)) return photo.poster || '';
+      if (typeof photo === 'string') return sanitizeImageDataUrl(photo);
+      if (isVideoItem(photo)) return sanitizeImageDataUrl(photo.poster);
       const driveId = getPhotoDriveId(photo);
       if (driveId && photoMemoryCache.has(driveId)) {
-        return photoMemoryCache.get(driveId);
+        return sanitizeImageDataUrl(photoMemoryCache.get(driveId));
       }
       return '';
     }
@@ -1172,13 +1307,16 @@
         const raw = localStorage.getItem(SYNC_CONFIG_KEY);
         if (!raw) return { url: '', pin: '', enabled: false, lastSyncAt: 0, folderName: '', folderUrl: '' };
         const parsed = JSON.parse(raw);
+        const url = String(parsed.url || '').trim();
+        const pin = String(parsed.pin || '').trim();
+        const urlValid = isValidGasWebAppUrl(url);
         return {
-          url: String(parsed.url || '').trim(),
-          pin: String(parsed.pin || '').trim(),
-          enabled: Boolean(parsed.enabled && parsed.url && parsed.pin),
+          url: urlValid ? url : '',
+          pin,
+          enabled: Boolean(parsed.enabled && urlValid && pin),
           lastSyncAt: Number(parsed.lastSyncAt) || 0,
           folderName: String(parsed.folderName || ''),
-          folderUrl: String(parsed.folderUrl || '')
+          folderUrl: sanitizeSafeFolderUrl(parsed.folderUrl)
         };
       } catch (e) {
         return { url: '', pin: '', enabled: false, lastSyncAt: 0, folderName: '', folderUrl: '' };
@@ -1186,13 +1324,16 @@
     }
 
     function saveSyncConfig(cfg) {
+      const rawUrl = String(cfg.url || '').trim();
+      const url = isValidGasWebAppUrl(rawUrl) ? rawUrl : '';
+      const pin = String(cfg.pin || '').trim();
       syncConfig = {
-        url: String(cfg.url || '').trim(),
-        pin: String(cfg.pin || '').trim(),
-        enabled: Boolean(cfg.enabled && cfg.url && cfg.pin),
+        url,
+        pin,
+        enabled: Boolean(cfg.enabled && url && pin),
         lastSyncAt: Number(cfg.lastSyncAt) || 0,
         folderName: String(cfg.folderName || ''),
-        folderUrl: String(cfg.folderUrl || '')
+        folderUrl: sanitizeSafeFolderUrl(cfg.folderUrl)
       };
       try {
         localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
@@ -1201,13 +1342,16 @@
     }
 
     function isCloudSyncEnabled() {
-      return Boolean(syncConfig && syncConfig.enabled && syncConfig.url && syncConfig.pin);
+      return Boolean(syncConfig && syncConfig.enabled && isValidGasWebAppUrl(syncConfig.url) && syncConfig.pin);
     }
 
     async function callGasApi(payload, customConfig = null) {
       const cfg = customConfig || syncConfig;
       if (!cfg || !cfg.url || !cfg.pin) {
         throw new Error('구글 드라이브 동기화 설정이 필요합니다.');
+      }
+      if (!isValidGasWebAppUrl(cfg.url)) {
+        throw new Error('허용되지 않은 동기화 서버 URL입니다. Google Apps Script 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 사용해 주세요.');
       }
       const res = await fetch(cfg.url, {
         method: 'POST',
@@ -1242,21 +1386,23 @@
         let diaryChanged = false;
         for (let i = 0; i < diary.photos.length; i++) {
           const item = diary.photos[i];
-          if (typeof item === 'string' && item.startsWith('data:image/')) {
+          if (typeof item === 'string' && sanitizeImageDataUrl(item)) {
             const filename = `${diary.date || getTodayStr()}_${diary.id}_${i + 1}.jpg`;
             const res = await callGasApi({
               action: 'uploadPhoto',
               filename,
               dataUrl: item
             }, cfg);
-            await PhotoCache.set(res.driveId, item);
-            diary.photos[i] = { driveId: res.driveId, name: res.name || filename };
+            const safeDriveId = sanitizeDriveFileId(res.driveId);
+            if (!safeDriveId) throw new Error('서버에서 유효하지 않은 파일 ID를 반환했습니다.');
+            await PhotoCache.set(safeDriveId, item);
+            diary.photos[i] = { driveId: safeDriveId, name: String(res.name || filename).slice(0, 120) };
             diaryChanged = true;
             uploadedCount++;
           } else if (isVideoItem(item) && !item.driveId && item.localId) {
             const blob = await VideoCache.getBlob(item.localId);
             if (!blob) continue;
-            const mimeType = item.mimeType || blob.type || guessVideoMimeType(item.name);
+            const mimeType = sanitizeVideoMimeType(item.mimeType || blob.type || guessVideoMimeType(item.name));
             const ext = guessVideoExtension(mimeType, item.name);
             const filename = `${diary.date || getTodayStr()}_${diary.id}_${i + 1}.${ext}`;
             const base64 = await blobToBase64(blob);
@@ -1267,16 +1413,18 @@
               mimeType,
               base64
             }, cfg);
-            await VideoCache.setBlob(res.driveId, blob);
+            const safeDriveId = sanitizeDriveFileId(res.driveId);
+            if (!safeDriveId) throw new Error('서버에서 유효하지 않은 파일 ID를 반환했습니다.');
+            await VideoCache.setBlob(safeDriveId, blob);
             const prevLocalId = item.localId;
             diary.photos[i] = {
               type: 'video',
-              driveId: res.driveId,
-              name: res.name || filename,
-              mimeType: res.mimeType || mimeType,
-              size: res.size || item.size || blob.size || 0,
-              duration: item.duration || 0,
-              poster: item.poster || ''
+              driveId: safeDriveId,
+              name: String(res.name || filename).slice(0, 120),
+              mimeType: sanitizeVideoMimeType(res.mimeType || mimeType),
+              size: Math.max(0, Number(res.size || item.size || blob.size) || 0),
+              duration: Math.max(0, Number(item.duration) || 0),
+              poster: sanitizeImageDataUrl(item.poster)
             };
             const stillReferenced = pendingDiaryPhotos.some(p => isVideoItem(p) && p.localId === prevLocalId);
             if (!stillReferenced) {
@@ -1296,7 +1444,8 @@
       return uploadedCount;
     }
 
-    async function ensureDrivePhotoLoaded(driveId) {
+    async function ensureDrivePhotoLoaded(rawDriveId) {
+      const driveId = sanitizeDriveFileId(rawDriveId);
       if (!driveId) return '';
       const cached = await PhotoCache.get(driveId);
       if (cached) return cached;
@@ -1309,9 +1458,10 @@
       const promise = (async () => {
         try {
           const res = await callGasApi({ action: 'getPhoto', fileId: driveId });
-          if (res && res.dataUrl) {
-            await PhotoCache.set(driveId, res.dataUrl);
-            return res.dataUrl;
+          const safeDataUrl = res && res.dataUrl ? sanitizeImageDataUrl(res.dataUrl) : '';
+          if (safeDataUrl) {
+            await PhotoCache.set(driveId, safeDataUrl);
+            return safeDataUrl;
           }
           return '';
         } catch (e) {
@@ -1325,7 +1475,8 @@
       return promise;
     }
 
-    async function ensureDriveVideoLoaded(driveId, fallbackMimeType = 'video/mp4') {
+    async function ensureDriveVideoLoaded(rawDriveId, fallbackMimeType = 'video/mp4') {
+      const driveId = sanitizeDriveFileId(rawDriveId);
       if (!driveId) return '';
       const cachedUrl = await VideoCache.getObjectUrl(driveId);
       if (cachedUrl) return cachedUrl;
@@ -1338,8 +1489,8 @@
       const promise = (async () => {
         try {
           const res = await callGasApi({ action: 'getMedia', fileId: driveId });
-          if (res && res.base64) {
-            const mimeType = res.mimeType || fallbackMimeType || 'video/mp4';
+          if (res && typeof res.base64 === 'string' && res.base64) {
+            const mimeType = sanitizeVideoMimeType(res.mimeType || fallbackMimeType);
             const blob = base64ToBlob(res.base64, mimeType);
             await VideoCache.setBlob(driveId, blob);
             return await VideoCache.getObjectUrl(driveId);
@@ -1357,18 +1508,19 @@
     function hydrateDrivePhotos() {
       const imgs = document.querySelectorAll('img[data-drive-id]');
       imgs.forEach((img) => {
-        const driveId = img.getAttribute('data-drive-id');
+        const driveId = sanitizeDriveFileId(img.getAttribute('data-drive-id'));
         if (!driveId) return;
         if (photoMemoryCache.has(driveId)) {
-          const src = photoMemoryCache.get(driveId);
-          if (img.src !== src) img.src = src;
-          img.classList.remove('opacity-0');
+          const src = sanitizeImageDataUrl(photoMemoryCache.get(driveId));
+          if (src && img.src !== src) img.src = src;
+          if (src) img.classList.remove('opacity-0');
           return;
         }
         ensureDrivePhotoLoaded(driveId).then((dataUrl) => {
-          if (!dataUrl) return;
+          const safeUrl = sanitizeImageDataUrl(dataUrl);
+          if (!safeUrl) return;
           document.querySelectorAll(`img[data-drive-id="${CSS.escape(driveId)}"]`).forEach((el) => {
-            el.src = dataUrl;
+            el.src = safeUrl;
             el.classList.remove('opacity-0');
           });
         });
@@ -1752,7 +1904,7 @@
               <p class="text-xs text-white/85 mb-0.5">${escapeHtml(appData.nickname || '우리 아기')}와 함께한 지</p>
               <div class="flex items-baseline gap-2 mb-4">
                 <h2 class="text-3xl font-bold tracking-tight">${info.weeks}주 ${info.days}일</h2>
-                <span class="text-xs text-white/80">예정일 ${appData.edc}</span>
+                <span class="text-xs text-white/80">예정일 ${escapeHtml(appData.edc)}</span>
               </div>
 
               <div class="space-y-1.5">
@@ -1821,7 +1973,7 @@
             ` : `
               <div class="space-y-2">
                 ${previewTasks.map(task => `
-                  <button type="button" onclick="toggleTask('${task.id}')"
+                  <button type="button" onclick="toggleTask('${escapeHtml(task.id)}')"
                     class="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-cream hover:bg-peach-50/70 text-left transition">
                     <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition ${
                       task.done
@@ -1858,7 +2010,7 @@
               return `
                 <div onclick="switchTab('diary')" class="p-3.5 rounded-2xl bg-cream border border-cocoa-100 cursor-pointer active:scale-[0.99] transition">
                   <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-bold text-cocoa-800">${latestDiary.date}</span>
+                    <span class="text-xs font-bold text-cocoa-800">${escapeHtml(latestDiary.date)}</span>
                     <div class="flex items-center gap-1.5">
                       ${photoCount > 0 ? `<span class="text-[11px] text-cocoa-400">📷 ${photoCount}</span>` : ''}
                       ${videoCount > 0 ? `<span class="text-[11px] text-cocoa-400">🎬 ${videoCount}</span>` : ''}
@@ -2200,7 +2352,7 @@
               </div>
             ` : filteredTasks.map(task => `
               <div class="flex items-center gap-3 p-3 rounded-2xl bg-cream border border-cocoa-100/80">
-                <button type="button" onclick="toggleTask('${task.id}')" aria-label="완료 상태 전환"
+                <button type="button" onclick="toggleTask('${escapeHtml(task.id)}')" aria-label="완료 상태 전환"
                   class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition ${
                     task.done
                       ? 'bg-blush-500 border-blush-500 text-white'
@@ -2210,11 +2362,11 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </button>
-                <button type="button" onclick="toggleTask('${task.id}')"
+                <button type="button" onclick="toggleTask('${escapeHtml(task.id)}')"
                   class="flex-1 text-left text-sm leading-snug ${task.done ? 'line-through text-cocoa-400' : 'text-cocoa-800 font-medium'}">
                   ${escapeHtml(task.text)}
                 </button>
-                <button type="button" onclick="confirmDeleteTask('${task.id}')" aria-label="할 일 삭제"
+                <button type="button" onclick="confirmDeleteTask('${escapeHtml(task.id)}')" aria-label="할 일 삭제"
                   class="w-7 h-7 rounded-xl text-cocoa-400 hover:text-blush-500 hover:bg-blush-50 flex items-center justify-center text-xs transition shrink-0">
                   ✕
                 </button>
@@ -2297,8 +2449,6 @@
       { label: '피곤', emoji: '🥱' },
       { label: '입덧', emoji: '🤢' }
     ];
-
-    const MAX_DIARY_PHOTOS = 4;
 
     // HTML5 Canvas를 이용한 이미지 리사이징(최대 800px) 및 JPEG 압축(품질 0.72)
     function compressImageFile(file) {
@@ -2522,12 +2672,12 @@
     }
 
     function renderPhotoImgTag(photo, altText, className) {
-      const immediateSrc = getPhotoImmediateSrc(photo);
+      const immediateSrc = sanitizeImageDataUrl(getPhotoImmediateSrc(photo));
       const driveId = getPhotoDriveId(photo);
       if (driveId) {
-        return `<img src="${immediateSrc || ''}" data-drive-id="${escapeHtml(driveId)}" alt="${escapeHtml(altText)}" class="${className} ${immediateSrc ? '' : 'opacity-0'} transition-opacity duration-200" />`;
+        return `<img src="${escapeHtml(immediateSrc)}" data-drive-id="${escapeHtml(driveId)}" alt="${escapeHtml(altText)}" class="${className} ${immediateSrc ? '' : 'opacity-0'} transition-opacity duration-200" />`;
       }
-      return `<img src="${immediateSrc}" alt="${escapeHtml(altText)}" class="${className}" />`;
+      return `<img src="${escapeHtml(immediateSrc)}" alt="${escapeHtml(altText)}" class="${className}" />`;
     }
 
     function renderMediaTile(media, altText, className, options = {}) {
@@ -2541,9 +2691,10 @@
       const pendingUpload = !media.driveId && Boolean(media.localId) && isCloudSyncEnabled() && !compact;
       const playSizeClass = compact ? 'w-7 h-7' : 'w-11 h-11';
       const iconSizeClass = compact ? 'w-3.5 h-3.5' : 'w-5 h-5';
+      const safePoster = sanitizeImageDataUrl(media.poster);
 
-      const bgHtml = media.poster
-        ? `<img src="${media.poster}" alt="${escapeHtml(altText)}" class="${className}" />`
+      const bgHtml = safePoster
+        ? `<img src="${escapeHtml(safePoster)}" alt="${escapeHtml(altText)}" class="${className}" />`
         : `<div class="${className} bg-gradient-to-br from-cocoa-800 via-cocoa-600 to-cocoa-800 flex items-center justify-center"></div>`;
 
       return `
@@ -2708,11 +2859,12 @@
       const errorEl = document.getElementById('lightboxVideoError');
       const errorTextEl = document.getElementById('lightboxVideoErrorText');
       const driveLinkEl = document.getElementById('lightboxVideoDriveLink');
+      const safeDriveId = sanitizeDriveFileId(driveId);
       if (loadingEl) loadingEl.classList.add('hidden');
       if (errorTextEl) errorTextEl.textContent = message;
       if (driveLinkEl) {
-        if (driveId) {
-          driveLinkEl.href = `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/view`;
+        if (safeDriveId) {
+          driveLinkEl.href = `https://drive.google.com/file/d/${encodeURIComponent(safeDriveId)}/view`;
           driveLinkEl.classList.remove('hidden');
         } else {
           driveLinkEl.classList.add('hidden');
@@ -2742,8 +2894,9 @@
         img.classList.add('hidden');
         img.src = '';
         videoWrap.classList.remove('hidden');
-        if (item.poster) {
-          video.poster = item.poster;
+        const safePoster = sanitizeImageDataUrl(item.poster);
+        if (safePoster) {
+          video.poster = safePoster;
         }
 
         const isStillActive = () => (
@@ -2814,16 +2967,20 @@
         videoWrap.classList.add('hidden');
         img.classList.remove('hidden');
 
-        const resolvedSrc = typeof item === 'string'
+        const rawCandidate = typeof item === 'string'
           ? item
           : (item.src || (item.driveId && photoMemoryCache.get(item.driveId)) || '');
+        const resolvedSrc = (typeof rawCandidate === 'string' && rawCandidate.startsWith('images/'))
+          ? rawCandidate
+          : sanitizeImageDataUrl(rawCandidate);
 
         img.src = resolvedSrc;
         if (!resolvedSrc && item.driveId) {
           ensureDrivePhotoLoaded(item.driveId).then((dataUrl) => {
-            if (dataUrl && lightboxIndex === expectedIdx && lightboxPhotos[expectedIdx] === item) {
-              item.src = dataUrl;
-              img.src = dataUrl;
+            const safeUrl = sanitizeImageDataUrl(dataUrl);
+            if (safeUrl && lightboxIndex === expectedIdx && lightboxPhotos[expectedIdx] === item) {
+              item.src = safeUrl;
+              img.src = safeUrl;
             }
           });
         }
@@ -2864,12 +3021,13 @@
 
     function renderDiaryPhotosGrid(diaryId, photos) {
       if (!Array.isArray(photos) || photos.length === 0) return '';
+      const safeDiaryId = escapeHtml(diaryId);
       if (photos.length === 1) {
         const media = photos[0];
         const alt = isVideoItem(media) ? '일기 영상' : '일기 사진';
         return `
           <div class="mt-3">
-            <button type="button" onclick="openLightbox('${diaryId}', 0)" class="block w-full h-56 rounded-2xl overflow-hidden border border-cocoa-100 bg-cream focus:outline-none">
+            <button type="button" onclick="openLightbox('${safeDiaryId}', 0)" class="block w-full h-56 rounded-2xl overflow-hidden border border-cocoa-100 bg-cream focus:outline-none">
               ${renderMediaTile(media, alt, 'w-full h-full object-cover hover:scale-[1.01] transition')}
             </button>
           </div>
@@ -2878,7 +3036,7 @@
       return `
         <div class="mt-3 grid grid-cols-2 gap-1.5">
           ${photos.map((media, idx) => `
-            <button type="button" onclick="openLightbox('${diaryId}', ${idx})"
+            <button type="button" onclick="openLightbox('${safeDiaryId}', ${idx})"
               class="block aspect-square rounded-2xl overflow-hidden border border-cocoa-100 bg-cream focus:outline-none ${photos.length === 3 && idx === 0 ? 'col-span-2 aspect-[2/1]' : ''}">
               ${renderMediaTile(media, isVideoItem(media) ? `일기 영상 ${idx + 1}` : `일기 사진 ${idx + 1}`, 'w-full h-full object-cover hover:scale-[1.02] transition')}
             </button>
@@ -2909,7 +3067,7 @@
             <div class="grid grid-cols-1 min-[380px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3">
               <div class="min-w-0">
                 <label class="block text-xs font-medium text-cocoa-600 mb-1">날짜</label>
-                <input id="diaryDate" type="date" value="${formDate}" required
+                <input id="diaryDate" type="date" value="${escapeHtml(formDate)}" required
                   class="block w-full min-w-0 max-w-full min-h-[42px] px-3 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm leading-5 box-border appearance-none focus:outline-none focus:border-blush-400" />
               </div>
               <div class="min-w-0">
@@ -2982,18 +3140,19 @@
             ` : sortedDiaries.map(item => {
               const pInfo = calculatePregnancyInfo(appData.edc, item.date);
               const moodObj = MOOD_TAGS.find(m => m.label === item.mood) || { emoji: '📝', label: item.mood };
+              const safeId = escapeHtml(item.id);
               return `
                 <article class="bg-white rounded-3xl p-4 border border-cocoa-100 shadow-soft">
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2">
-                      <span class="text-xs font-bold text-cocoa-800">${item.date}</span>
+                      <span class="text-xs font-bold text-cocoa-800">${escapeHtml(item.date)}</span>
                       <span class="px-2 py-0.5 rounded-full bg-blush-50 text-blush-600 text-[11px] font-semibold">
                         ${pInfo.weeks}주 ${pInfo.days}일
                       </span>
                     </div>
                     <div class="flex items-center gap-1">
-                      <button onclick="startEditDiary('${item.id}')" class="px-2 py-1 text-xs text-cocoa-400 hover:text-blush-500 rounded-lg">수정</button>
-                      <button onclick="confirmDeleteDiary('${item.id}')" class="px-2 py-1 text-xs text-cocoa-400 hover:text-blush-500 rounded-lg">삭제</button>
+                      <button onclick="startEditDiary('${safeId}')" class="px-2 py-1 text-xs text-cocoa-400 hover:text-blush-500 rounded-lg">수정</button>
+                      <button onclick="confirmDeleteDiary('${safeId}')" class="px-2 py-1 text-xs text-cocoa-400 hover:text-blush-500 rounded-lg">삭제</button>
                     </div>
                   </div>
 
@@ -3161,7 +3320,7 @@
 
             <div>
               <label class="block text-xs font-medium text-cocoa-600 mb-1">출산 예정일 (EDC)</label>
-              <input id="settingEdc" type="date" value="${appData.edc}"
+              <input id="settingEdc" type="date" value="${escapeHtml(appData.edc)}"
                 class="block w-full min-w-0 max-w-full min-h-[42px] px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm leading-5 box-border appearance-none focus:outline-none focus:border-blush-400" />
             </div>
 
@@ -3203,8 +3362,8 @@
                 ${syncConfig.folderName ? `
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-cocoa-400">저장 폴더</span>
-                    ${syncConfig.folderUrl
-                      ? `<a href="${escapeHtml(syncConfig.folderUrl)}" target="_blank" rel="noopener" class="font-semibold text-blush-600 underline truncate">${escapeHtml(syncConfig.folderName)} 열기 ↗</a>`
+                    ${sanitizeSafeFolderUrl(syncConfig.folderUrl)
+                      ? `<a href="${escapeHtml(sanitizeSafeFolderUrl(syncConfig.folderUrl))}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blush-600 underline truncate">${escapeHtml(syncConfig.folderName)} 열기 ↗</a>`
                       : `<span class="font-semibold text-cocoa-800 truncate">${escapeHtml(syncConfig.folderName)}</span>`
                     }
                   </div>
@@ -3246,8 +3405,8 @@
             <details class="rounded-2xl bg-peach-50/70 border border-peach-100 p-3 text-xs text-cocoa-600">
               <summary class="font-bold text-cocoa-800 cursor-pointer select-none">📘 처음 연결하는 방법 (3분 설정)</summary>
               <ol class="mt-2.5 space-y-1.5 list-decimal list-inside leading-relaxed text-[11px]">
-                <li><a href="https://script.google.com" target="_blank" rel="noopener" class="text-blush-600 font-semibold underline">Google Apps Script</a>에서 새 프로젝트를 만듭니다.</li>
-                <li>저장소의 <a href="https://github.com/beom403/babylog/blob/main/gas/Code.gs" target="_blank" rel="noopener" class="text-blush-600 font-semibold underline">gas/Code.gs</a> 코드를 복사해 붙여넣고 <code class="px-1 py-0.5 rounded bg-white">FAMILY_PIN</code>(공유 암호)을 원하는 값으로 바꿉니다.</li>
+                <li><a href="https://script.google.com" target="_blank" rel="noopener noreferrer" class="text-blush-600 font-semibold underline">Google Apps Script</a>에서 새 프로젝트를 만듭니다.</li>
+                <li>저장소의 <a href="https://github.com/beom403/babylog/blob/main/gas/Code.gs" target="_blank" rel="noopener noreferrer" class="text-blush-600 font-semibold underline">gas/Code.gs</a> 코드를 복사해 붙여넣고 <code class="px-1 py-0.5 rounded bg-white">FAMILY_PIN</code>(공유 암호)을 원하는 값으로 바꿉니다.</li>
                 <li>상단 <strong>배포 → 새 배포 → 웹 앱</strong> (실행: <strong>나</strong>, 액세스: <strong>모든 사용자</strong>)으로 배포 후 발급된 URL을 위에 입력합니다.</li>
                 <li>연결 후 <strong>가족 초대 링크 복사</strong>를 눌러 배우자에게 보내면 한 번의 터치로 자동 연결됩니다.</li>
               </ol>
@@ -3335,12 +3494,16 @@
       const url = (document.getElementById('syncUrlInput').value || '').trim();
       const pin = (document.getElementById('syncPinInput').value || '').trim();
 
-      if (!url || !url.startsWith('https://')) {
-        showToast('올바른 Apps Script 웹 앱 URL(https://...)을 입력해 주세요.');
+      if (!isValidGasWebAppUrl(url)) {
+        showToast('올바른 Google Apps Script 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 입력해 주세요.');
         return;
       }
-      if (!pin) {
-        showToast('가족 공유 암호(PIN)를 입력해 주세요.');
+      if (!pin || pin.length < 4) {
+        showToast('가족 공유 암호(PIN)를 4자 이상 입력해 주세요.');
+        return;
+      }
+      if (['babylog1234', '1234', '0000', 'password'].includes(pin)) {
+        showToast('보안을 위해 기본 PIN 대신 직접 설정한 가족 전용 암호를 입력해 주세요.');
         return;
       }
 
@@ -3428,18 +3591,27 @@
 
       try {
         const payload = decodeInvitePayload(encoded);
-        if (!payload || !payload.u || !payload.p) return false;
+        const inviteUrl = payload && typeof payload.u === 'string' ? payload.u.trim() : '';
+        const invitePin = payload && typeof payload.p === 'string' ? payload.p.trim() : '';
+        if (!inviteUrl || !invitePin || !isValidGasWebAppUrl(inviteUrl)) {
+          showToast('유효하지 않은 가족 초대 링크입니다.');
+          return false;
+        }
+        const parsedInvite = new URL(inviteUrl);
+        const scriptMatch = /^\/macros\/s\/([a-zA-Z0-9_-]+)\/exec$/.exec(parsedInvite.pathname);
+        const scriptTail = scriptMatch ? scriptMatch[1].slice(-8) : 'AppsScript';
+
         showConfirm(
           '가족 공유 동기화 연결',
-          '가족 초대 링크가 감지되었습니다. 구글 드라이브 공유 폴더와 이 기기를 지금 연결할까요?',
+          `가족 초대 링크가 감지되었습니다. 구글 드라이브 공유 폴더와 이 기기를 지금 연결할까요? (연결 스크립트: ...${scriptTail})`,
           async () => {
             showToast('가족 기록을 불러오는 중...');
             const ok = await syncWithCloud({
               silent: false,
               preferRemoteIfUntouched: true,
               customConfig: {
-                url: String(payload.u).trim(),
-                pin: String(payload.p).trim(),
+                url: inviteUrl,
+                pin: invitePin,
                 enabled: true,
                 lastSyncAt: 0,
                 folderName: '',
@@ -3547,15 +3719,25 @@
 
     function confirmResetAll() {
       const msg = isCloudSyncEnabled()
-        ? '이 기기의 로컬 캐시만 초기 상태로 되돌립니다. 구글 드라이브 공유 데이터는 유지되며, 다음 동기화 시 다시 불러옵니다.'
-        : '모든 일기와 할 일 기록이 삭제되고 초기 상태로 돌아갑니다. 계속할까요?';
-      showConfirm('이 기기 데이터 초기화', msg, () => {
+        ? '이 기기에 저장된 기록, 캐시된 사진·영상, 구글 드라이브 동기화 연결 정보(URL·암호)를 모두 삭제합니다. 구글 드라이브 공유 폴더의 원본 데이터는 유지됩니다.'
+        : '이 기기에 저장된 모든 일기, 할 일, 캐시된 사진·영상이 삭제되고 초기 상태로 돌아갑니다. 계속할까요?';
+      showConfirm('이 기기 데이터 초기화', msg, async () => {
         appData = getInitialState();
         selectedFetalWeek = null;
         selectedPrecautionId = null;
         selectedTrimester = null;
+        editingDiaryId = null;
+        pendingDiaryPhotos = [];
+        try {
+          localStorage.removeItem('mommylog_data_v1');
+          localStorage.removeItem(SYNC_CONFIG_KEY);
+        } catch (e) {}
+        syncConfig = { url: '', pin: '', enabled: false, lastSyncAt: 0, folderName: '', folderUrl: '' };
+        syncState = { status: 'idle', lastError: '' };
+        updateSyncHeaderUI();
+        await MediaDb.clearAll();
         saveData({ skipCloudSync: true });
-        showToast('이 기기의 데이터가 초기화되었습니다.');
+        showToast('이 기기의 데이터와 캐시가 모두 초기화되었습니다.');
         switchTab('home');
       });
     }

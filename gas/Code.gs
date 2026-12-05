@@ -14,7 +14,7 @@
  */
 
 const CONFIG = {
-  // 가족만 아는 공유 암호 (반드시 원하는 값으로 변경해 주세요!)
+  // 가족만 아는 공유 암호 (반드시 원하는 값으로 변경해 주세요! 기본값 babylog1234는 보안상 차단됩니다)
   FAMILY_PIN: 'babylog1234',
 
   // (선택) 기존 구글 드라이브 공유 폴더 ID (URL의 /folders/ 뒤 문자열)
@@ -26,6 +26,67 @@ const CONFIG = {
   PHOTOS_FOLDER_NAME: 'photos',
   VIDEOS_FOLDER_NAME: 'videos'
 };
+
+const INSECURE_DEFAULT_PINS = ['babylog1234', '1234', '0000', 'password'];
+const MAX_MEDIA_BYTES = 25 * 1024 * 1024; // 25MB
+const MAX_BASE64_LENGTH = Math.ceil((MAX_MEDIA_BYTES * 4) / 3) + 1024;
+const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+const ALLOWED_VIDEO_MIMES = ['video/mp4', 'video/quicktime', 'video/webm', 'video/3gpp', 'video/ogg', 'video/x-m4v'];
+const PIN_LOCKOUT_MAX_FAILS = 5;
+const PIN_LOCKOUT_SECONDS = 600; // 10분
+const PIN_FAIL_CACHE_KEY = 'babylog_pin_fails';
+
+function getConfiguredPin() {
+  try {
+    if (typeof PropertiesService !== 'undefined' && PropertiesService.getScriptProperties) {
+      const propPin = PropertiesService.getScriptProperties().getProperty('FAMILY_PIN');
+      if (propPin && String(propPin).trim()) {
+        return String(propPin).trim();
+      }
+    }
+  } catch (e) {}
+  return String(CONFIG.FAMILY_PIN || '').trim();
+}
+
+function constantTimeEquals(a, b) {
+  const strA = String(a || '');
+  const strB = String(b || '');
+  const maxLen = Math.max(strA.length, strB.length);
+  let diff = strA.length ^ strB.length;
+  for (let i = 0; i < maxLen; i++) {
+    const codeA = i < strA.length ? strA.charCodeAt(i) : 0;
+    const codeB = i < strB.length ? strB.charCodeAt(i) : 0;
+    diff |= (codeA ^ codeB);
+  }
+  return diff === 0;
+}
+
+function getScriptCacheSafe() {
+  try {
+    if (typeof CacheService !== 'undefined' && CacheService.getScriptCache) {
+      return CacheService.getScriptCache();
+    }
+  } catch (e) {}
+  return null;
+}
+
+function isPinLockedOut(cache) {
+  if (!cache) return false;
+  const raw = cache.get(PIN_FAIL_CACHE_KEY);
+  return (Number(raw) || 0) >= PIN_LOCKOUT_MAX_FAILS;
+}
+
+function recordPinAttempt(cache, isValid) {
+  if (!cache) return;
+  if (isValid) {
+    if (cache.get(PIN_FAIL_CACHE_KEY)) {
+      cache.remove(PIN_FAIL_CACHE_KEY);
+    }
+    return;
+  }
+  const prev = Number(cache.get(PIN_FAIL_CACHE_KEY)) || 0;
+  cache.put(PIN_FAIL_CACHE_KEY, String(prev + 1), PIN_LOCKOUT_SECONDS);
+}
 
 /**
  * 간단한 상태 확인용 GET 핸들러
@@ -49,8 +110,28 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: '요청 본문이 비어 있습니다.' });
     }
 
+    const configuredPin = getConfiguredPin();
+    if (!configuredPin || configuredPin.length < 4 || INSECURE_DEFAULT_PINS.indexOf(configuredPin) !== -1) {
+      return jsonResponse({
+        ok: false,
+        error: '보안을 위해 Code.gs의 FAMILY_PIN 기본값(babylog1234)을 가족 전용 암호로 먼저 변경해 주세요.'
+      });
+    }
+
+    const cache = getScriptCacheSafe();
+    if (isPinLockedOut(cache)) {
+      return jsonResponse({
+        ok: false,
+        error: '암호 입력 오류가 반복되어 10분간 잠금되었습니다. 잠시 후 다시 시도해 주세요.'
+      });
+    }
+
     const req = JSON.parse(e.postData.contents);
-    if (!req || req.pin !== CONFIG.FAMILY_PIN) {
+    const providedPin = req && typeof req.pin === 'string' ? req.pin : '';
+    const isValidPin = Boolean(providedPin) && constantTimeEquals(providedPin, configuredPin);
+    recordPinAttempt(cache, isValidPin);
+
+    if (!isValidPin) {
       return jsonResponse({ ok: false, error: '가족 공유 암호(PIN)가 올바르지 않습니다.' });
     }
 
@@ -87,9 +168,12 @@ function doPost(e) {
 
     return jsonResponse({ ok: false, error: '알 수 없는 요청입니다: ' + action });
   } catch (err) {
+    if (typeof console !== 'undefined' && console.error) {
+      console.error('BabyLog GAS Error:', err);
+    }
     return jsonResponse({
       ok: false,
-      error: err && err.message ? err.message : String(err)
+      error: '서버 요청 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'
     });
   }
 }
@@ -263,10 +347,18 @@ function handleUploadMedia(req) {
     mimeType = mimeType.slice(0, semiIdx).trim();
   }
 
-  const isImage = mimeType.indexOf('image/') === 0;
-  const isVideo = mimeType.indexOf('video/') === 0;
+  const isImage = ALLOWED_IMAGE_MIMES.indexOf(mimeType) !== -1;
+  const isVideo = ALLOWED_VIDEO_MIMES.indexOf(mimeType) !== -1;
   if ((!isImage && !isVideo) || !base64Data) {
-    return jsonResponse({ ok: false, error: '지원되는 이미지 또는 영상 데이터 형식이 아닙니다.' });
+    return jsonResponse({ ok: false, error: '허용된 이미지(JPG/PNG/WebP/GIF) 또는 영상(MP4/MOV/WebM/3GP/OGG) 형식이 아닙니다.' });
+  }
+
+  if (base64Data.length > MAX_BASE64_LENGTH) {
+    return jsonResponse({ ok: false, error: '파일 크기는 최대 25MB까지 업로드할 수 있습니다.' });
+  }
+
+  if (mimeType === 'image/jpg') {
+    mimeType = 'image/jpeg';
   }
 
   const ext = resolveMediaExtension(mimeType, req.filename);
@@ -274,10 +366,14 @@ function handleUploadMedia(req) {
   const lowerSafe = safeName.toLowerCase();
   const finalName = lowerSafe.endsWith('.' + ext) ? safeName : (safeName + '.' + ext);
 
+  const bytes = Utilities.base64Decode(base64Data);
+  if (!bytes || bytes.length === 0 || bytes.length > MAX_MEDIA_BYTES) {
+    return jsonResponse({ ok: false, error: '파일 크기는 최대 25MB까지 업로드할 수 있습니다.' });
+  }
+
   const rootFolder = getOrCreateRootFolder();
   const targetFolder = isVideo ? getOrCreateVideosFolder(rootFolder) : getOrCreatePhotosFolder(rootFolder);
 
-  const bytes = Utilities.base64Decode(base64Data);
   const blob = Utilities.newBlob(bytes, mimeType, finalName);
   const file = targetFolder.createFile(blob);
 
@@ -327,8 +423,8 @@ function handleGetMedia(req) {
 
 function loadAllowedDriveMedia(rawFileId) {
   const fileId = String(rawFileId || '').trim();
-  if (!fileId) {
-    return { ok: false, error: 'fileId가 필요합니다.' };
+  if (!fileId || !/^[a-zA-Z0-9_-]{3,128}$/.test(fileId)) {
+    return { ok: false, error: '유효한 fileId가 필요합니다.' };
   }
 
   const file = DriveApp.getFileById(fileId);
@@ -368,39 +464,120 @@ function isFileInAllowedFolders(file, allowedIds) {
   return false;
 }
 
+function sanitizeIdOrEmpty(val) {
+  return String(val || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+}
+
+function sanitizeId(val, fallbackPrefix) {
+  const cleaned = sanitizeIdOrEmpty(val);
+  if (cleaned) return cleaned;
+  return (fallbackPrefix || 'item') + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+}
+
+function sanitizeDriveId(val) {
+  const s = String(val || '').trim();
+  return /^[a-zA-Z0-9_-]{3,128}$/.test(s) ? s : '';
+}
+
+function sanitizeDateStr(val, fallback) {
+  const s = String(val || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : fallback;
+}
+
+function sanitizeTrimester(val) {
+  return (val === 'early' || val === 'mid' || val === 'late') ? val : 'early';
+}
+
+function sanitizeSafeImageDataUrl(val) {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.length > 2 * 1024 * 1024) return '';
+  return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed) ? trimmed : '';
+}
+
+function sanitizeAllowedVideoMime(val) {
+  let mime = String(val || '').trim().toLowerCase();
+  const semiIdx = mime.indexOf(';');
+  if (semiIdx !== -1) mime = mime.slice(0, semiIdx).trim();
+  return ALLOWED_VIDEO_MIMES.indexOf(mime) !== -1 ? mime : 'video/mp4';
+}
+
+function sanitizeMediaEntry(entry) {
+  if (typeof entry === 'string') {
+    const safeUrl = sanitizeSafeImageDataUrl(entry);
+    return safeUrl || null;
+  }
+  if (!entry || typeof entry !== 'object') return null;
+
+  if (entry.type === 'video') {
+    const driveId = sanitizeDriveId(entry.driveId);
+    const localId = sanitizeIdOrEmpty(entry.localId);
+    if (!driveId && !localId) return null;
+    const out = {
+      type: 'video',
+      name: String(entry.name || '').slice(0, 120),
+      mimeType: sanitizeAllowedVideoMime(entry.mimeType),
+      size: Math.max(0, Number(entry.size) || 0),
+      duration: Math.max(0, Number(entry.duration) || 0),
+      poster: sanitizeSafeImageDataUrl(entry.poster)
+    };
+    if (driveId) {
+      out.driveId = driveId;
+    } else if (localId) {
+      out.localId = localId;
+    }
+    return out;
+  }
+
+  const driveId = sanitizeDriveId(entry.driveId);
+  if (!driveId) return null;
+  return {
+    driveId: driveId,
+    name: String(entry.name || '').slice(0, 120)
+  };
+}
+
 /**
  * 데이터 구조 정규화 및 타임스탬프 기반 항목별 병합 (동시 수정 충돌 방지)
  */
 function normalizeData(raw) {
-  const d = raw || {};
-  const meta = d.meta || {};
+  const d = raw && typeof raw === 'object' ? raw : {};
+  const meta = d.meta && typeof d.meta === 'object' ? d.meta : {};
   return {
-    nickname: typeof d.nickname === 'string' ? d.nickname : '루미',
-    edc: typeof d.edc === 'string' ? d.edc : '2027-06-19',
+    nickname: typeof d.nickname === 'string' && d.nickname.trim() ? d.nickname.trim().slice(0, 40) : '루미',
+    edc: sanitizeDateStr(d.edc, '2027-06-19'),
     meta: {
-      nicknameUpdatedAt: Number(meta.nicknameUpdatedAt) || 0,
-      edcUpdatedAt: Number(meta.edcUpdatedAt) || 0
+      nicknameUpdatedAt: Math.max(0, Number(meta.nicknameUpdatedAt) || 0),
+      edcUpdatedAt: Math.max(0, Number(meta.edcUpdatedAt) || 0)
     },
-    tasks: Array.isArray(d.tasks) ? d.tasks.map(function (t) {
+    tasks: Array.isArray(d.tasks) ? d.tasks.filter(function (t) {
+      return t && typeof t === 'object';
+    }).map(function (t) {
       return {
-        id: String(t.id),
-        trimester: t.trimester || 'early',
-        text: String(t.text || ''),
+        id: sanitizeId(t.id, 't'),
+        trimester: sanitizeTrimester(t.trimester),
+        text: String(t.text || '').slice(0, 300),
         done: Boolean(t.done),
         deleted: Boolean(t.deleted),
-        updatedAt: Number(t.updatedAt) || 0
+        updatedAt: Math.max(0, Number(t.updatedAt) || 0)
       };
     }) : [],
-    diaries: Array.isArray(d.diaries) ? d.diaries.map(function (item) {
+    diaries: Array.isArray(d.diaries) ? d.diaries.filter(function (item) {
+      return item && typeof item === 'object';
+    }).map(function (item) {
+      const rawWeight = item.weight !== undefined && item.weight !== null ? String(item.weight).trim() : '';
+      const safeWeight = /^\d{1,3}(\.\d{1,2})?$/.test(rawWeight) ? rawWeight : '';
       return {
-        id: String(item.id),
-        date: String(item.date || ''),
-        mood: String(item.mood || '행복'),
-        weight: item.weight !== undefined && item.weight !== null ? String(item.weight) : '',
-        content: String(item.content || ''),
-        photos: Array.isArray(item.photos) ? item.photos : [],
+        id: sanitizeId(item.id, 'd'),
+        date: sanitizeDateStr(item.date, ''),
+        mood: String(item.mood || '행복').slice(0, 20),
+        weight: safeWeight,
+        content: String(item.content || '').slice(0, 10000),
+        photos: Array.isArray(item.photos)
+          ? item.photos.map(sanitizeMediaEntry).filter(function (p) { return p !== null; }).slice(0, 4)
+          : [],
         deleted: Boolean(item.deleted),
-        updatedAt: Number(item.updatedAt) || 0
+        updatedAt: Math.max(0, Number(item.updatedAt) || 0)
       };
     }) : []
   };

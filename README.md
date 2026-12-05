@@ -19,7 +19,7 @@
 1. [Google Apps Script](https://script.google.com)에 접속해 **새 프로젝트**를 만듭니다.
 2. 편집기에 이 저장소의 [`gas/Code.gs`](gas/Code.gs) 내용을 모두 복사해 붙여넣습니다.
 3. 상단 `CONFIG`에서 다음 값을 수정하고 저장(`Ctrl+S` / `Cmd+S`)합니다.
-   - `FAMILY_PIN`: 가족만 아는 공유 암호 (예: `'lumi0619'`)
+   - `FAMILY_PIN`: 가족만 아는 공유 암호 (예: `'lumi2027safe!'`, **기본값 `'babylog1234'`는 보안상 차단되므로 반드시 변경하세요**)
    - `FOLDER_ID`: 1단계에서 복사한 공유 폴더 ID *(비워두면 자동 생성)*
 4. 우측 상단 **배포 → 새 배포**를 클릭합니다.
    - **유형 선택**: `웹 앱`
