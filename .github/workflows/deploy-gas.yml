@@ -1,0 +1,47 @@
+name: Deploy Google Apps Script
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'gas/**'
+      - '.github/scripts/deploy-gas.mjs'
+      - '.github/workflows/deploy-gas.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-gas-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Update Apps Script & Web App Deployment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate syntax & manifest
+        run: |
+          node -e "const fs = require('node:fs'), vm = require('node:vm'); new vm.Script(fs.readFileSync('gas/Code.gs', 'utf8'), { filename: 'Code.gs' }); JSON.parse(fs.readFileSync('gas/appsscript.json', 'utf8'));"
+          node --check .github/scripts/deploy-gas.mjs
+
+      - name: Deploy to Google Apps Script
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          GAS_FAMILY_PIN: ${{ secrets.GAS_FAMILY_PIN }}
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+          GAS_FOLDER_ID: ${{ secrets.GAS_FOLDER_ID }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: node .github/scripts/deploy-gas.mjs

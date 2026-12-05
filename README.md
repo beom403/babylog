@@ -36,6 +36,47 @@
 
 ---
 
+## Google Apps Script 자동 배포 설정 (선택 · 최초 1회)
+
+GitHub Actions 워크플로우([`.github/workflows/deploy-gas.yml`](.github/workflows/deploy-gas.yml))를 연결해 두면, 앞으로 `main` 브랜치에서 [`gas/Code.gs`](gas/Code.gs)가 변경될 때마다 **기존 웹 앱 URL을 그대로 유지한 채** 새 버전을 자동으로 배포합니다.
+
+> **사전 조건**: 최초 1회는 Google Apps Script 편집기에서 웹 앱 배포 및 Google Drive 권한 허용을 완료해 두셔야 합니다.
+
+### 1. Google Apps Script API 켜기
+1. [Google Apps Script 사용자 설정](https://script.google.com/home/usersettings)에 접속합니다.
+2. **Google Apps Script API** 항목을 **사용**으로 켭니다.
+
+### 2. Google OAuth 인증 파일(`.clasprc.json`) 발급 (PC에서 1회)
+1. Node.js가 설치된 PC 터미널에서 아래 명령을 실행하고 Google 계정 로그인을 허용합니다.
+   ```bash
+   npx @google/clasp login
+   ```
+2. 생성된 `.clasprc.json` 파일의 **전체 내용(JSON)** 을 복사합니다.
+   - **macOS / Linux**: `cat ~/.clasprc.json`
+   - **Windows PowerShell**: `Get-Content "$env:USERPROFILE\.clasprc.json"`
+3. 보안을 위해 복사가 끝난 뒤 내 PC의 `~/.clasprc.json` 파일은 삭제하셔도 됩니다.
+
+### 3. Apps Script 스크립트 ID 확인
+1. Google Apps Script 프로젝트 화면 좌측 **프로젝트 설정(⚙️) → ID → 스크립트 ID** 값을 복사합니다. *(또는 편집 화면 주소 `https://script.google.com/home/projects/<여기가_스크립트_ID>/edit` 전체를 그대로 입력해도 자동 인식됩니다.)*
+2. 주의: `/macros/s/AKfycb.../exec` 웹 앱 URL은 스크립트 ID가 아닙니다.
+
+### 4. GitHub Repository Secrets 등록
+GitHub 저장소 상단 **Settings → Secrets and variables → Actions → New repository secret** 에서 아래 항목을 추가합니다.
+
+| 시크릿 이름 | 필수 여부 | 입력 값 설명 |
+|---|---|---|
+| `CLASPRC_JSON` | **필수** | 2단계에서 복사한 `.clasprc.json` 전체 JSON 문자열 |
+| `GAS_SCRIPT_ID` | **필수** | 3단계에서 복사한 **스크립트 ID** 또는 프로젝트 편집 URL |
+| `GAS_FAMILY_PIN` | 선택 *(권장)* | 가족 공유 암호(PIN). 비워두면 Apps Script에 이미 설정된 기존 `FAMILY_PIN`을 자동으로 유지합니다. |
+| `GAS_DEPLOYMENT_ID` | 선택 | 업데이트할 기존 **웹 앱 URL**(`https://script.google.com/macros/s/AKfycb.../exec`) 또는 배포 ID(`AKfycb...`). 비워두면 활성 웹 앱 배포를 자동 탐색해 기존 URL을 유지합니다. |
+| `GAS_FOLDER_ID` | 선택 | 구글 드라이브 공유 폴더 ID 또는 폴더 URL. 비워두면 Apps Script에 이미 설정된 기존 `FOLDER_ID`를 유지합니다. |
+
+### 5. 첫 자동 배포 실행
+1. GitHub 저장소 상단 **Actions → Deploy Google Apps Script → Run workflow** 를 눌러 첫 업데이트를 실행합니다.
+2. 이후 [`gas/`](gas/) 파일이 업데이트되면 자동으로 새 버전이 반영되며, 앱에 이미 입력한 웹 앱 URL은 바뀌지 않습니다.
+
+---
+
 ### 주요 동작 방식
 - **로컬 우선(Local-first) + 백그라운드 동기화**: 앱을 열 때 로컬 캐시로 즉시 화면을 표시하고, 백그라운드에서 구글 드라이브와 자동 병합합니다.
 - **동시 수정 충돌 방지**: 할 일·일기·설정 각각에 ID와 수정 시각(`updatedAt`)을 기록하며, 서버(`LockService`)와 앱 양쪽에서 항목 단위로 병합합니다.
