@@ -23,7 +23,8 @@ const CONFIG = {
   DEFAULT_FOLDER_NAME: 'BabyLog_Shared',
 
   DATA_FILE_NAME: 'babylog_data.json',
-  PHOTOS_FOLDER_NAME: 'photos'
+  PHOTOS_FOLDER_NAME: 'photos',
+  VIDEOS_FOLDER_NAME: 'videos'
 };
 
 /**
@@ -33,7 +34,8 @@ function doGet() {
   return jsonResponse({
     ok: true,
     service: 'BabyLog Drive Sync',
-    version: 1
+    version: 2,
+    features: ['photo', 'video']
   });
 }
 
@@ -73,6 +75,14 @@ function doPost(e) {
 
     if (action === 'getPhoto') {
       return handleGetPhoto(req);
+    }
+
+    if (action === 'uploadMedia') {
+      return handleUploadMedia(req);
+    }
+
+    if (action === 'getMedia') {
+      return handleGetMedia(req);
     }
 
     return jsonResponse({ ok: false, error: '알 수 없는 요청입니다: ' + action });
@@ -116,6 +126,17 @@ function getOrCreatePhotosFolder(rootFolder) {
     return it.next();
   }
   return rootFolder.createFolder(CONFIG.PHOTOS_FOLDER_NAME);
+}
+
+/**
+ * 영상 하위 폴더(videos) 조회 또는 생성
+ */
+function getOrCreateVideosFolder(rootFolder) {
+  const it = rootFolder.getFoldersByName(CONFIG.VIDEOS_FOLDER_NAME);
+  if (it.hasNext()) {
+    return it.next();
+  }
+  return rootFolder.createFolder(CONFIG.VIDEOS_FOLDER_NAME);
 }
 
 /**
@@ -187,33 +208,86 @@ function handleSync(clientData) {
 }
 
 /**
- * 일기 첨부 사진(base64 Data URL)을 드라이브 photos 폴더에 실제 JPEG 파일로 저장
+ * MIME 타입에 맞는 안전한 파일 확장자 결정
+ */
+function resolveMediaExtension(mimeType, filename) {
+  const lowerMime = String(mimeType || '').toLowerCase();
+  if (lowerMime.indexOf('png') !== -1) return 'png';
+  if (lowerMime.indexOf('webp') !== -1) return 'webp';
+  if (lowerMime.indexOf('gif') !== -1) return 'gif';
+  if (lowerMime.indexOf('image/') === 0) return 'jpg';
+
+  if (lowerMime.indexOf('quicktime') !== -1) return 'mov';
+  if (lowerMime.indexOf('webm') !== -1) return 'webm';
+  if (lowerMime.indexOf('3gpp') !== -1) return '3gp';
+  if (lowerMime.indexOf('ogg') !== -1) return 'ogv';
+  if (lowerMime.indexOf('x-m4v') !== -1 || lowerMime.indexOf('m4v') !== -1) return 'm4v';
+
+  const extMatch = /\.([a-zA-Z0-9]{2,5})$/.exec(String(filename || ''));
+  if (extMatch) {
+    const ext = extMatch[1].toLowerCase();
+    if (['mp4', 'mov', 'webm', 'm4v', '3gp', 'ogv'].indexOf(ext) !== -1) {
+      return ext;
+    }
+  }
+  return 'mp4';
+}
+
+/**
+ * 일기 첨부 사진(base64 Data URL)을 드라이브 photos 폴더에 저장 (하위 호환)
  */
 function handleUploadPhoto(req) {
-  const dataUrl = req.dataUrl || '';
-  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
-  if (!match) {
-    return jsonResponse({ ok: false, error: '올바른 이미지 데이터 형식이 아닙니다.' });
+  return handleUploadMedia(req);
+}
+
+/**
+ * 일기 첨부 사진/영상(base64 또는 Data URL)을 드라이브 photos / videos 폴더에 저장
+ */
+function handleUploadMedia(req) {
+  let mimeType = String(req.mimeType || '').trim().toLowerCase();
+  let base64Data = typeof req.base64 === 'string' ? req.base64 : '';
+
+  if (!base64Data && typeof req.dataUrl === 'string' && req.dataUrl) {
+    const marker = ';base64,';
+    const markerIdx = req.dataUrl.indexOf(marker);
+    if (req.dataUrl.indexOf('data:') !== 0 || markerIdx === -1) {
+      return jsonResponse({ ok: false, error: '올바른 미디어 데이터 형식이 아닙니다.' });
+    }
+    mimeType = req.dataUrl.slice(5, markerIdx).trim().toLowerCase();
+    base64Data = req.dataUrl.slice(markerIdx + marker.length);
   }
 
-  const mimeType = match[1];
-  const base64Data = match[2];
-  const ext = mimeType.indexOf('png') !== -1 ? 'png' : 'jpg';
+  // MIME 파라미터(예: video/webm;codecs=vp8) 제거
+  const semiIdx = mimeType.indexOf(';');
+  if (semiIdx !== -1) {
+    mimeType = mimeType.slice(0, semiIdx).trim();
+  }
+
+  const isImage = mimeType.indexOf('image/') === 0;
+  const isVideo = mimeType.indexOf('video/') === 0;
+  if ((!isImage && !isVideo) || !base64Data) {
+    return jsonResponse({ ok: false, error: '지원되는 이미지 또는 영상 데이터 형식이 아닙니다.' });
+  }
+
+  const ext = resolveMediaExtension(mimeType, req.filename);
   const safeName = (req.filename || ('babylog_' + Date.now())).replace(/[^a-zA-Z0-9._-]/g, '_');
-  const finalName = safeName.endsWith('.' + ext) ? safeName : (safeName + '.' + ext);
+  const lowerSafe = safeName.toLowerCase();
+  const finalName = lowerSafe.endsWith('.' + ext) ? safeName : (safeName + '.' + ext);
 
   const rootFolder = getOrCreateRootFolder();
-  const photosFolder = getOrCreatePhotosFolder(rootFolder);
+  const targetFolder = isVideo ? getOrCreateVideosFolder(rootFolder) : getOrCreatePhotosFolder(rootFolder);
 
   const bytes = Utilities.base64Decode(base64Data);
   const blob = Utilities.newBlob(bytes, mimeType, finalName);
-  const file = photosFolder.createFile(blob);
+  const file = targetFolder.createFile(blob);
 
   return jsonResponse({
     ok: true,
     driveId: file.getId(),
     name: file.getName(),
-    size: file.getSize()
+    size: file.getSize(),
+    mimeType: mimeType,
+    mediaType: isVideo ? 'video' : 'image'
   });
 }
 
@@ -221,32 +295,66 @@ function handleUploadPhoto(req) {
  * 드라이브 사진 파일을 base64 Data URL로 반환 (공유 폴더 비공개 권한 유지, iOS Safari 호환)
  */
 function handleGetPhoto(req) {
-  const fileId = (req.fileId || '').trim();
+  const loaded = loadAllowedDriveMedia(req.fileId);
+  if (!loaded.ok) {
+    return jsonResponse(loaded);
+  }
+
+  return jsonResponse({
+    ok: true,
+    fileId: loaded.fileId,
+    dataUrl: 'data:' + loaded.mimeType + ';base64,' + loaded.base64
+  });
+}
+
+/**
+ * 드라이브 사진/영상 파일을 base64 + mimeType 형태로 반환
+ */
+function handleGetMedia(req) {
+  const loaded = loadAllowedDriveMedia(req.fileId);
+  if (!loaded.ok) {
+    return jsonResponse(loaded);
+  }
+
+  return jsonResponse({
+    ok: true,
+    fileId: loaded.fileId,
+    mimeType: loaded.mimeType,
+    base64: loaded.base64,
+    size: loaded.size
+  });
+}
+
+function loadAllowedDriveMedia(rawFileId) {
+  const fileId = String(rawFileId || '').trim();
   if (!fileId) {
-    return jsonResponse({ ok: false, error: 'fileId가 필요합니다.' });
+    return { ok: false, error: 'fileId가 필요합니다.' };
   }
 
   const file = DriveApp.getFileById(fileId);
   if (file.isTrashed()) {
-    return jsonResponse({ ok: false, error: '삭제된 사진입니다.' });
+    return { ok: false, error: '삭제된 파일입니다.' };
   }
 
-  // 보안 확인: 요청한 파일이 BabyLog 루트 또는 photos 폴더 안에 있는지 검증
+  // 보안 확인: 요청한 파일이 BabyLog 루트, photos 또는 videos 폴더 안에 있는지 검증
   const rootFolder = getOrCreateRootFolder();
   const photosFolder = getOrCreatePhotosFolder(rootFolder);
-  if (!isFileInAllowedFolders(file, [rootFolder.getId(), photosFolder.getId()])) {
-    return jsonResponse({ ok: false, error: '접근이 허용되지 않은 파일입니다.' });
+  const videosFolder = getOrCreateVideosFolder(rootFolder);
+  if (!isFileInAllowedFolders(file, [rootFolder.getId(), photosFolder.getId(), videosFolder.getId()])) {
+    return { ok: false, error: '접근이 허용되지 않은 파일입니다.' };
   }
 
   const blob = file.getBlob();
-  const mimeType = blob.getContentType() || 'image/jpeg';
+  const mimeType = blob.getContentType() || 'application/octet-stream';
   const base64 = Utilities.base64Encode(blob.getBytes());
 
-  return jsonResponse({
+  return {
     ok: true,
     fileId: fileId,
-    dataUrl: 'data:' + mimeType + ';base64,' + base64
-  });
+    mimeType: mimeType,
+    base64: base64,
+    size: file.getSize()
+  };
 }
 
 function isFileInAllowedFolders(file, allowedIds) {
