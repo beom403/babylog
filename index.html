@@ -112,6 +112,11 @@
       }
     }
     @media (min-width: 768px) {
+      #appNav {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        transform: none;
+      }
       .safe-bottom-nav {
         padding-bottom: 1.25rem;
         padding-left: max(0.5rem, env(safe-area-inset-left));
@@ -147,6 +152,33 @@
         padding-left: 1.5rem;
         padding-right: max(1.5rem, env(safe-area-inset-right));
         padding-bottom: max(2rem, calc(1rem + env(safe-area-inset-bottom)));
+      }
+    }
+    @media (max-height: 500px) {
+      header.safe-header {
+        padding-top: max(0.5rem, env(safe-area-inset-top));
+        padding-bottom: 0.5rem;
+      }
+    }
+    @media (min-width: 768px) and (max-height: 500px) {
+      #appNav.safe-bottom-nav {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+      #appNavInner {
+        top: calc(4rem + env(safe-area-inset-top));
+        max-height: calc(100dvh - 4.25rem - env(safe-area-inset-top));
+        overflow-y: auto;
+        gap: 0.25rem;
+      }
+      #appNav .nav-btn {
+        padding-top: 0.375rem;
+        padding-bottom: 0.375rem;
+      }
+    }
+    @media (max-height: 540px) {
+      .fold-sticky-pane {
+        position: static !important;
       }
     }
     #toast {
@@ -232,7 +264,7 @@
   <div id="appShell" class="app-shell mx-auto w-full max-w-md fold:max-w-4xl lg:max-w-5xl bg-cream shadow-xl relative flex flex-col">
 
     <!-- 상단 고정 헤더 -->
-    <header class="safe-header sticky top-0 z-30 bg-cream/95 backdrop-blur-md pb-3 border-b border-cocoa-100 flex items-center justify-between gap-2">
+    <header class="safe-header sticky top-0 z-40 bg-cream/95 backdrop-blur-md pb-3 border-b border-cocoa-100 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <button onclick="switchTab('home')" class="flex items-center gap-2 text-left focus:outline-none min-w-0">
           <span class="w-8 h-8 rounded-2xl bg-gradient-to-br from-blush-400 to-blush-500 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
@@ -279,8 +311,8 @@
     <!-- 내비게이션 + 메인 콘텐츠 영역 (폴드 펼침/가로에서는 좌측 레일 + 우측 콘텐츠) -->
     <div class="flex-1 flex flex-col md:flex-row min-w-0">
       <!-- 적응형 내비게이션 바 / 좌측 사이드 레일 (5개 탭) -->
-      <nav id="appNav" aria-label="주요 메뉴" class="safe-bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md fold:w-[calc(100%-2rem)] fold:max-w-lg fold:rounded-3xl fold:border fold:border-cocoa-200/80 bg-white/95 backdrop-blur-md border-t border-cocoa-100 shadow-nav z-30 pt-2 md:static md:left-auto md:translate-x-0 md:w-20 lg:w-52 md:max-w-none md:rounded-none md:border-0 md:border-r md:border-cocoa-100 md:bg-cream/80 md:shadow-none md:pt-5 md:shrink-0">
-        <div class="grid grid-cols-5 gap-0.5 md:flex md:flex-col md:gap-1.5 md:sticky md:top-20">
+      <nav id="appNav" aria-label="주요 메뉴" class="safe-bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md fold:w-[calc(100%-2rem)] fold:max-w-lg fold:rounded-3xl fold:border fold:border-cocoa-200/80 bg-white/95 backdrop-blur-md border-t border-cocoa-100 shadow-nav z-30 pt-2 md:static md:left-auto md:transform-none md:z-auto md:backdrop-blur-none md:w-20 lg:w-52 md:max-w-none md:rounded-none md:border-0 md:border-r md:border-cocoa-100 md:bg-cream/80 md:shadow-none md:pt-5 md:shrink-0">
+        <div id="appNavInner" class="grid grid-cols-5 gap-0.5 md:flex md:flex-col md:gap-1.5 md:sticky md:top-20 no-scrollbar">
           <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 lg:px-3.5 rounded-2xl transition-colors">
             <svg class="w-5 h-5 mb-0.5 lg:mb-0 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
@@ -892,7 +924,7 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
-    const APP_VERSION = 'v1.8.0';
+    const APP_VERSION = 'v1.8.1';
     const APP_UPDATED_DATE = '2026-12-05';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
@@ -2305,7 +2337,7 @@
 
           <div class="grid grid-cols-1 fold:grid-cols-12 gap-4 items-start fold-grid-gap">
             <!-- 태아 실제 모습 일러스트 및 크기 요약 히어로 카드 -->
-            <section class="fold:col-span-5 fold:sticky fold:top-20 min-w-0 bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-soft text-center">
+            <section class="fold:col-span-5 fold:sticky fold:top-20 fold-sticky-pane min-w-0 bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-soft text-center">
               <button type="button" onclick="openFetalLightbox(${activeWeek})"
                 class="group relative w-full max-w-[240px] sm:max-w-[264px] aspect-square mx-auto mb-3 rounded-3xl bg-cream border border-peach-200/80 overflow-hidden shadow-xs block focus:outline-none active:scale-[0.99] transition">
                 <img src="${fetalVisual.image}" alt="${fetalVisual.label}"
@@ -2511,7 +2543,7 @@
 
       container.innerHTML = `
         <div class="grid grid-cols-1 fold:grid-cols-12 gap-4 items-start fold-grid-gap fade-in">
-          <div class="fold:col-span-5 space-y-4 min-w-0 fold:sticky fold:top-20">
+          <div class="fold:col-span-5 space-y-4 min-w-0 fold:sticky fold:top-20 fold-sticky-pane">
             <!-- 전체 달성률 카드 -->
             <section class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-soft">
               <div class="flex items-center justify-between gap-2 mb-2">
@@ -4160,7 +4192,7 @@
       container.innerHTML = `
         <div class="grid grid-cols-1 fold:grid-cols-2 gap-5 items-start fold-grid-gap fade-in">
           <!-- 일기 작성/수정 폼 -->
-          <form onsubmit="saveDiary(event)" class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-soft space-y-4 min-w-0 fold:sticky fold:top-20">
+          <form onsubmit="saveDiary(event)" class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-soft space-y-4 min-w-0 fold:sticky fold:top-20 fold-sticky-pane">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-cocoa-800">${editingItem ? '일기 수정하기' : '오늘의 임신 일기'}</h3>
               ${editingItem ? `<button type="button" onclick="cancelEditDiary()" class="text-xs text-cocoa-400 underline">취소</button>` : ''}
