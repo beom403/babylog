@@ -72,6 +72,12 @@
   </script>
 
   <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
     body {
       background-color: #F4ECE6;
       color: #3B2F2A;
@@ -82,30 +88,30 @@
       min-height: 100dvh;
     }
     .safe-header {
-      padding-top: max(0.875rem, env(safe-area-inset-top));
-      padding-left: max(1rem, env(safe-area-inset-left));
-      padding-right: max(1rem, env(safe-area-inset-right));
+      padding-top: max(0.875rem, var(--safe-top));
+      padding-left: max(1rem, calc(0.5rem + var(--safe-left)));
+      padding-right: max(1rem, calc(0.5rem + var(--safe-right)));
     }
     @media (max-width: 359px) {
       .safe-header {
-        padding-left: max(0.75rem, env(safe-area-inset-left));
-        padding-right: max(0.75rem, env(safe-area-inset-right));
+        padding-left: max(0.75rem, calc(0.5rem + var(--safe-left)));
+        padding-right: max(0.75rem, calc(0.5rem + var(--safe-right)));
       }
     }
     @media (min-width: 580px) {
       .safe-header {
-        padding-left: max(1.5rem, env(safe-area-inset-left));
-        padding-right: max(1.5rem, env(safe-area-inset-right));
+        padding-left: max(1.5rem, calc(0.75rem + var(--safe-left)));
+        padding-right: max(1.5rem, calc(0.75rem + var(--safe-right)));
       }
     }
     .safe-bottom-nav {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-      padding-left: max(0.375rem, env(safe-area-inset-left));
-      padding-right: max(0.375rem, env(safe-area-inset-right));
+      padding-bottom: max(0.5rem, var(--safe-bottom));
+      padding-left: max(0.375rem, var(--safe-left));
+      padding-right: max(0.375rem, var(--safe-right));
     }
     @media (min-width: 580px) and (max-width: 767px) {
       #appNav.safe-bottom-nav {
-        bottom: max(0.75rem, env(safe-area-inset-bottom));
+        bottom: max(0.75rem, var(--safe-bottom));
         padding-bottom: 0.5rem;
         padding-left: 0.5rem;
         padding-right: 0.5rem;
@@ -113,50 +119,54 @@
     }
     @media (min-width: 768px) {
       #appNav {
+        width: calc(5.5rem + var(--safe-left));
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         transform: none;
       }
       .safe-bottom-nav {
         padding-bottom: 1.25rem;
-        padding-left: max(0.5rem, env(safe-area-inset-left));
+        padding-left: calc(0.5rem + var(--safe-left));
         padding-right: 0.5rem;
       }
     }
     @media (min-width: 1024px) {
+      #appNav {
+        width: calc(13rem + var(--safe-left));
+      }
       .safe-bottom-nav {
-        padding-left: max(0.75rem, env(safe-area-inset-left));
+        padding-left: calc(0.75rem + var(--safe-left));
         padding-right: 0.75rem;
       }
     }
     .safe-main-pad {
-      padding-left: max(1rem, env(safe-area-inset-left));
-      padding-right: max(1rem, env(safe-area-inset-right));
-      padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
+      padding-left: max(1rem, calc(0.5rem + var(--safe-left)));
+      padding-right: max(1rem, calc(0.5rem + var(--safe-right)));
+      padding-bottom: calc(6.75rem + var(--safe-bottom));
     }
     @media (max-width: 359px) {
       .safe-main-pad {
-        padding-left: max(0.75rem, env(safe-area-inset-left));
-        padding-right: max(0.75rem, env(safe-area-inset-right));
+        padding-left: max(0.75rem, calc(0.5rem + var(--safe-left)));
+        padding-right: max(0.75rem, calc(0.5rem + var(--safe-right)));
       }
     }
     @media (min-width: 580px) and (max-width: 767px) {
       .safe-main-pad {
-        padding-left: max(1.25rem, env(safe-area-inset-left));
-        padding-right: max(1.25rem, env(safe-area-inset-right));
-        padding-bottom: calc(7.25rem + env(safe-area-inset-bottom));
+        padding-left: max(1.25rem, calc(0.75rem + var(--safe-left)));
+        padding-right: max(1.25rem, calc(0.75rem + var(--safe-right)));
+        padding-bottom: calc(7.25rem + var(--safe-bottom));
       }
     }
     @media (min-width: 768px) {
       .safe-main-pad {
         padding-left: 1.5rem;
-        padding-right: max(1.5rem, env(safe-area-inset-right));
-        padding-bottom: max(2rem, calc(1rem + env(safe-area-inset-bottom)));
+        padding-right: max(1.5rem, calc(0.75rem + var(--safe-right)));
+        padding-bottom: max(2rem, calc(1rem + var(--safe-bottom)));
       }
     }
     @media (max-height: 500px) {
       header.safe-header {
-        padding-top: max(0.5rem, env(safe-area-inset-top));
+        padding-top: max(0.5rem, var(--safe-top));
         padding-bottom: 0.5rem;
       }
     }
@@ -166,9 +176,10 @@
         padding-bottom: 0.5rem;
       }
       #appNavInner {
-        top: calc(4rem + env(safe-area-inset-top));
-        max-height: calc(100dvh - 4.25rem - env(safe-area-inset-top));
+        top: calc(4rem + var(--safe-top));
+        max-height: calc(100dvh - 4.25rem - var(--safe-top));
         overflow-y: auto;
+        overflow-x: hidden;
         gap: 0.25rem;
       }
       #appNav .nav-btn {
@@ -182,7 +193,7 @@
       }
     }
     #toast {
-      top: max(1.25rem, calc(env(safe-area-inset-top) + 0.5rem));
+      top: max(1.25rem, calc(var(--safe-top) + 0.5rem));
       max-width: calc(100vw - 1.5rem);
     }
     @media (horizontal-viewport-segments: 2) {
@@ -311,37 +322,37 @@
     <!-- 내비게이션 + 메인 콘텐츠 영역 (폴드 펼침/가로에서는 좌측 레일 + 우측 콘텐츠) -->
     <div class="flex-1 flex flex-col md:flex-row min-w-0">
       <!-- 적응형 내비게이션 바 / 좌측 사이드 레일 (5개 탭) -->
-      <nav id="appNav" aria-label="주요 메뉴" class="safe-bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md fold:w-[calc(100%-2rem)] fold:max-w-lg fold:rounded-3xl fold:border fold:border-cocoa-200/80 bg-white/95 backdrop-blur-md border-t border-cocoa-100 shadow-nav z-30 pt-2 md:static md:left-auto md:transform-none md:z-auto md:backdrop-blur-none md:w-20 lg:w-52 md:max-w-none md:rounded-none md:border-0 md:border-r md:border-cocoa-100 md:bg-cream/80 md:shadow-none md:pt-5 md:shrink-0">
-        <div id="appNavInner" class="grid grid-cols-5 gap-0.5 md:flex md:flex-col md:gap-1.5 md:sticky md:top-20 no-scrollbar">
-          <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 lg:px-3.5 rounded-2xl transition-colors">
+      <nav id="appNav" aria-label="주요 메뉴" class="safe-bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md fold:w-[calc(100%-2rem)] fold:max-w-lg fold:rounded-3xl fold:border fold:border-cocoa-200/80 bg-white/95 backdrop-blur-md border-t border-cocoa-100 shadow-nav z-30 pt-2 md:static md:left-auto md:transform-none md:z-auto md:backdrop-blur-none md:w-[5.5rem] lg:w-52 md:max-w-none md:rounded-none md:border-0 md:border-r md:border-cocoa-100 md:bg-cream/80 md:shadow-none md:pt-5 md:shrink-0">
+        <div id="appNavInner" class="w-full min-w-0 grid grid-cols-5 gap-0.5 md:flex md:flex-col md:gap-1.5 md:sticky md:top-20 no-scrollbar">
+          <button onclick="switchTab('home')" id="nav-home" class="nav-btn w-full min-w-0 flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 px-1 lg:px-3.5 rounded-2xl transition-colors">
             <svg class="w-5 h-5 mb-0.5 lg:mb-0 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
             </svg>
             <span class="text-[10px] fold:text-[11px] lg:text-xs font-semibold whitespace-nowrap tracking-tight">홈</span>
           </button>
 
-          <button onclick="switchTab('fetal')" id="nav-fetal" class="nav-btn flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 lg:px-3.5 rounded-2xl transition-colors">
+          <button onclick="switchTab('fetal')" id="nav-fetal" class="nav-btn w-full min-w-0 flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 px-1 lg:px-3.5 rounded-2xl transition-colors">
             <svg class="w-5 h-5 mb-0.5 lg:mb-0 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
             <span class="text-[10px] fold:text-[11px] lg:text-xs font-semibold whitespace-nowrap tracking-tight">태아 정보</span>
           </button>
 
-          <button onclick="switchTab('precautions')" id="nav-precautions" class="nav-btn flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 lg:px-3.5 rounded-2xl transition-colors">
+          <button onclick="switchTab('precautions')" id="nav-precautions" class="nav-btn w-full min-w-0 flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 px-1 lg:px-3.5 rounded-2xl transition-colors">
             <svg class="w-5 h-5 mb-0.5 lg:mb-0 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
             <span class="text-[10px] fold:text-[11px] lg:text-xs font-semibold whitespace-nowrap tracking-tight">산모 주의</span>
           </button>
 
-          <button onclick="switchTab('tasks')" id="nav-tasks" class="nav-btn flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 lg:px-3.5 rounded-2xl transition-colors">
+          <button onclick="switchTab('tasks')" id="nav-tasks" class="nav-btn w-full min-w-0 flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 px-1 lg:px-3.5 rounded-2xl transition-colors">
             <svg class="w-5 h-5 mb-0.5 lg:mb-0 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
             </svg>
             <span class="text-[10px] fold:text-[11px] lg:text-xs font-semibold whitespace-nowrap tracking-tight">할 일</span>
           </button>
 
-          <button onclick="switchTab('diary')" id="nav-diary" class="nav-btn flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 lg:px-3.5 rounded-2xl transition-colors">
+          <button onclick="switchTab('diary')" id="nav-diary" class="nav-btn w-full min-w-0 flex flex-col lg:flex-row items-center justify-center lg:justify-start lg:gap-3 py-1.5 md:py-2.5 px-1 lg:px-3.5 rounded-2xl transition-colors">
             <svg class="w-5 h-5 mb-0.5 lg:mb-0 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
@@ -924,7 +935,7 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
-    const APP_VERSION = 'v1.8.1';
+    const APP_VERSION = 'v1.8.2';
     const APP_UPDATED_DATE = '2026-12-05';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
