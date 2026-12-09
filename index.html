@@ -192,6 +192,10 @@
         position: static !important;
       }
     }
+    /* 화면보다 높은 sticky 패널(예: 영상 첨부 후 일기 작성 폼)은 하단 버튼이 가려지지 않도록 일반 스크롤로 전환 */
+    .fold-sticky-pane.sticky-unfit {
+      position: static !important;
+    }
     #toast {
       top: max(1.25rem, calc(var(--safe-top) + 0.5rem));
       max-width: calc(100vw - 1.5rem);
@@ -935,7 +939,7 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
-    const APP_VERSION = 'v1.8.2';
+    const APP_VERSION = 'v1.8.3';
     const APP_UPDATED_DATE = '2026-12-05';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
@@ -4891,9 +4895,52 @@
       }
     });
 
+    // 폴더블 가로모드 등에서 sticky 패널이 화면보다 높아지면 하단(저장 버튼)이 가려지고
+    // 스크롤해도 패널이 따라 고정되어 도달할 수 없으므로, 높이가 넘치면 sticky를 해제한다.
+    function updateStickyPaneFit() {
+      const main = document.getElementById('mainContent');
+      const bottomReserve = main ? (parseFloat(getComputedStyle(main).paddingBottom) || 0) : 0;
+      document.querySelectorAll('.fold-sticky-pane').forEach(pane => {
+        pane.classList.remove('sticky-unfit');
+        const style = getComputedStyle(pane);
+        if (style.position !== 'sticky') return;
+        const top = parseFloat(style.top) || 0;
+        const available = window.innerHeight - top - bottomReserve;
+        pane.classList.toggle('sticky-unfit', pane.offsetHeight > available);
+      });
+    }
+
+    function initStickyPaneFitWatcher() {
+      let rafId = 0;
+      const schedule = () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          updateStickyPaneFit();
+        });
+      };
+      const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+      const observePanes = () => {
+        if (resizeObserver) {
+          resizeObserver.disconnect();
+          document.querySelectorAll('.fold-sticky-pane').forEach(pane => resizeObserver.observe(pane));
+        }
+        schedule();
+      };
+      const main = document.getElementById('mainContent');
+      if (main && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(observePanes).observe(main, { childList: true });
+      }
+      window.addEventListener('resize', schedule);
+      window.addEventListener('orientationchange', schedule);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
+      observePanes();
+    }
+
     // 앱 초기 실행
     window.addEventListener('DOMContentLoaded', () => {
       initLightboxInteractions();
+      initStickyPaneFitWatcher();
       updateSyncHeaderUI();
       switchTab('home');
       const hasInvite = checkInviteLinkOnStartup();
