@@ -282,7 +282,7 @@
     <header class="safe-header sticky top-0 z-40 bg-cream/95 backdrop-blur-md pb-3 border-b border-cocoa-100 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <button onclick="switchTab('home')" class="flex items-center gap-2 text-left focus:outline-none min-w-0">
-          <span class="w-8 h-8 rounded-2xl bg-gradient-to-br from-blush-400 to-blush-500 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
+          <span id="logoEggBtn" class="w-8 h-8 rounded-2xl bg-gradient-to-br from-blush-400 to-blush-500 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
             👶
           </span>
           <div class="min-w-0">
@@ -491,6 +491,7 @@
     </div>
   </div>
 
+  <script src="room-game.js?v=1.9.0"></script>
   <script>
     // =========================================================================
     // 1. 4~40주차 상세 태아 발달 데이터베이스
@@ -939,8 +940,8 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
-    const APP_VERSION = 'v1.8.3';
-    const APP_UPDATED_DATE = '2026-12-05';
+    const APP_VERSION = 'v1.9.0';
+    const APP_UPDATED_DATE = '2026-12-28';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
     const MAX_DIARY_PHOTOS = 4;
@@ -2102,6 +2103,22 @@
       renderCurrentTab();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    (function setupLogoEasterEgg() {
+      const el = document.getElementById('logoEggBtn');
+      if (!el) return;
+      let n = 0;
+      let last = 0;
+      el.addEventListener('click', () => {
+        const t = Date.now();
+        n = (t - last < 1200) ? n + 1 : 1;
+        last = t;
+        if (n >= 7) {
+          n = 0;
+          if (window.RoomGame) window.RoomGame.open(appData.nickname || '아기');
+        }
+      });
+    })();
 
     function openSettings() {
       switchTab(currentTab === 'settings' ? 'home' : 'settings');

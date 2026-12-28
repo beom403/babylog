@@ -1,0 +1,1627 @@
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // 1. Pure Game Engine (no DOM access; exported for Node testing)
+  // =========================================================================
+  function createRng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const STAGES = [
+    {
+      id: 0,
+      name: '신생아방',
+      label: '1단계',
+      slots: 5,
+      overlap: false,
+      overlapX: 7,
+      overlapY: 6,
+      preview: false,
+      timeLimit: null,
+      bg: '#FFF5EE',
+      accent: '#F6D7C3',
+      decor: ['🛏️', '🧺', '🌙'],
+      items: [
+        { id: 'diaper', emoji: '🩲', label: '기저귀' },
+        { id: 'bottle', emoji: '🍼', label: '젖병' },
+        { id: 'sock', emoji: '🧦', label: '양말' },
+        { id: 'shirt', emoji: '👕', label: '배냇저고리' },
+        { id: 'wipe', emoji: '🧻', label: '물티슈' }
+      ],
+      orders: [
+        [{ item: 'diaper', count: 3 }, { item: 'shirt', count: 2 }],
+        [{ item: 'bottle', count: 3 }, { item: 'sock', count: 2 }],
+        [{ item: 'wipe', count: 3 }, { item: 'diaper', count: 2 }]
+      ]
+    },
+    {
+      id: 1,
+      name: '영아방',
+      label: '2단계',
+      slots: 5,
+      overlap: true,
+      overlapX: 7,
+      overlapY: 6,
+      preview: false,
+      timeLimit: null,
+      bg: '#FFF8EE',
+      accent: '#F2DFC4',
+      decor: ['🧸', '🪟', '🌼'],
+      items: [
+        { id: 'sock', emoji: '🧦', label: '양말' },
+        { id: 'hat', emoji: '🧢', label: '모자' },
+        { id: 'duck', emoji: '🦆', label: '고무오리' },
+        { id: 'spoon', emoji: '🥄', label: '숟가락' },
+        { id: 'cracker', emoji: '🍪', label: '쌀과자' },
+        { id: 'bear', emoji: '🧸', label: '곰인형' }
+      ],
+      orders: [
+        [{ item: 'sock', count: 3 }, { item: 'hat', count: 3 }],
+        [{ item: 'duck', count: 4 }, { item: 'spoon', count: 2 }],
+        [{ item: 'cracker', count: 4 }, { item: 'bear', count: 2 }],
+        [{ item: 'sock', count: 2 }, { item: 'hat', count: 2 }, { item: 'duck', count: 2 }]
+      ]
+    },
+    {
+      id: 2,
+      name: '유아방',
+      label: '3단계',
+      slots: 5,
+      overlap: true,
+      overlapX: 7,
+      overlapY: 6,
+      preview: true,
+      timeLimit: null,
+      bg: '#F4F9FF',
+      accent: '#CFE2F7',
+      decor: ['🏠', '🌈', '🪁'],
+      items: [
+        { id: 'block', emoji: '🧱', label: '블록' },
+        { id: 'car', emoji: '🚗', label: '자동차' },
+        { id: 'crayon', emoji: '🖍️', label: '크레파스' },
+        { id: 'candy', emoji: '🍭', label: '사탕' },
+        { id: 'balloon', emoji: '🎈', label: '풍선' },
+        { id: 'dino', emoji: '🦖', label: '공룡' }
+      ],
+      orders: [
+        [{ item: 'block', count: 4 }, { item: 'car', count: 2 }],
+        [{ item: 'crayon', count: 3 }, { item: 'candy', count: 3 }],
+        [{ item: 'balloon', count: 4 }, { item: 'dino', count: 2 }],
+        [{ item: 'block', count: 2 }, { item: 'crayon', count: 2 }, { item: 'car', count: 2 }],
+        [{ item: 'candy', count: 3 }, { item: 'dino', count: 3 }]
+      ]
+    },
+    {
+      id: 3,
+      name: '어린이방',
+      label: '4단계',
+      slots: 5,
+      overlap: true,
+      overlapX: 8,
+      overlapY: 7,
+      preview: true,
+      timeLimit: null,
+      bg: '#F2FAF5',
+      accent: '#C9E7D4',
+      decor: ['🖼️', '🪴', '⭐'],
+      items: [
+        { id: 'book', emoji: '📕', label: '동화책' },
+        { id: 'ball', emoji: '⚽', label: '공' },
+        { id: 'robot', emoji: '🤖', label: '로봇' },
+        { id: 'paint', emoji: '🎨', label: '물감' },
+        { id: 'milk', emoji: '🥛', label: '우유' },
+        { id: 'puzzle', emoji: '🧩', label: '퍼즐' },
+        { id: 'riceball', emoji: '🍙', label: '주먹밥' }
+      ],
+      orders: [
+        [{ item: 'book', count: 3 }, { item: 'ball', count: 3 }],
+        [{ item: 'robot', count: 2 }, { item: 'paint', count: 4 }],
+        [{ item: 'milk', count: 3 }, { item: 'puzzle', count: 3 }],
+        [{ item: 'riceball', count: 4 }, { item: 'book', count: 2 }],
+        [{ item: 'ball', count: 2 }, { item: 'robot', count: 2 }, { item: 'puzzle', count: 2 }],
+        [{ item: 'paint', count: 2 }, { item: 'milk', count: 2 }, { item: 'riceball', count: 2 }]
+      ]
+    },
+    {
+      id: 4,
+      name: '학생방',
+      label: '5단계',
+      slots: 4,
+      overlap: true,
+      overlapX: 7,
+      overlapY: 6,
+      preview: true,
+      timeLimit: 150,
+      bg: '#F6F3FF',
+      accent: '#DBD1F7',
+      decor: ['🖥️', '📅', '🪴'],
+      items: [
+        { id: 'text', emoji: '📚', label: '교과서' },
+        { id: 'pencil', emoji: '✏️', label: '연필' },
+        { id: 'console', emoji: '🎮', label: '게임기' },
+        { id: 'ramen', emoji: '🍜', label: '컵라면' },
+        { id: 'tissue', emoji: '🧻', label: '휴지' },
+        { id: 'headset', emoji: '🎧', label: '헤드폰' },
+        { id: 'phone', emoji: '📱', label: '휴대폰' },
+        { id: 'drink', emoji: '🥤', label: '음료수' }
+      ],
+      orders: [
+        [{ item: 'text', count: 3 }, { item: 'pencil', count: 3 }],
+        [{ item: 'ramen', count: 3 }, { item: 'tissue', count: 3 }],
+        [{ item: 'console', count: 2 }, { item: 'headset', count: 2 }, { item: 'drink', count: 2 }],
+        [{ item: 'phone', count: 2 }, { item: 'pencil', count: 4 }],
+        [{ item: 'text', count: 3 }, { item: 'tissue', count: 3 }],
+        [{ item: 'ramen', count: 3 }, { item: 'drink', count: 3 }],
+        [{ item: 'console', count: 2 }, { item: 'headset', count: 2 }, { item: 'phone', count: 2 }]
+      ]
+    }
+  ];
+
+  function getItemMeta(stage, itemId) {
+    return stage.items.find(function (it) { return it.id === itemId; }) || { id: itemId, emoji: '❓', label: itemId };
+  }
+
+  function getOrderTotals(stage) {
+    const totals = {};
+    for (let i = 0; i < stage.orders.length; i++) {
+      const order = stage.orders[i];
+      for (let j = 0; j < order.length; j++) {
+        const req = order[j];
+        totals[req.item] = (totals[req.item] || 0) + req.count;
+      }
+    }
+    return totals;
+  }
+
+  function getStageTotalCount(stage) {
+    const totals = getOrderTotals(stage);
+    let sum = 0;
+    const keys = Object.keys(totals);
+    for (let i = 0; i < keys.length; i++) sum += totals[keys[i]];
+    return sum;
+  }
+
+  function buildLayout(stageIdx, seed) {
+    const stage = STAGES[stageIdx];
+    const rng = createRng(seed);
+    const numOrders = stage.orders.length;
+    const objects = [];
+    let oid = 1;
+
+    for (let orderIdx = 0; orderIdx < numOrders; orderIdx++) {
+      const order = stage.orders[orderIdx];
+      for (let j = 0; j < order.length; j++) {
+        const req = order[j];
+        for (let c = 0; c < req.count; c++) {
+          let x = 10 + rng() * 78; // 10..88%
+          let y = 10 + rng() * 74; // 10..84%
+          if (!stage.overlap) {
+            for (let attempt = 0; attempt < 60; attempt++) {
+              const tx = 10 + rng() * 78;
+              const ty = 10 + rng() * 74;
+              let tooClose = false;
+              for (let p = 0; p < objects.length; p++) {
+                if (Math.abs(objects[p].x - tx) < 15 && Math.abs(objects[p].y - ty) < 10) {
+                  tooClose = true;
+                  break;
+                }
+              }
+              x = tx;
+              y = ty;
+              if (!tooClose) break;
+            }
+          } else {
+            x = 6 + rng() * 82; // 6..88%
+            y = 8 + rng() * 77; // 8..85%
+          }
+          const rot = rng() * 50 - 25; // -25..25 deg
+          const z = stage.overlap
+            ? (numOrders - orderIdx) * 10 + rng() * 15
+            : rng() * 100;
+          objects.push({
+            oid: oid++,
+            item: req.item,
+            x: Math.round(x * 100) / 100,
+            y: Math.round(y * 100) / 100,
+            rot: Math.round(rot * 10) / 10,
+            z: Math.round(z * 100) / 100
+          });
+        }
+      }
+    }
+    return objects;
+  }
+
+  function isFree(obj, remainingObjects, stage) {
+    if (!stage || !stage.overlap) return true;
+    const dxLimit = stage.overlapX || 7;
+    const dyLimit = stage.overlapY || 6;
+    for (let i = 0; i < remainingObjects.length; i++) {
+      const b = remainingObjects[i];
+      if (b.oid === obj.oid) continue;
+      if (b.z > obj.z && Math.abs(b.x - obj.x) < dxLimit && Math.abs(b.y - obj.y) < dyLimit) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function isOrderComplete(state, stage) {
+    if (state.orderIdx >= stage.orders.length) return true;
+    const order = stage.orders[state.orderIdx];
+    for (let i = 0; i < order.length; i++) {
+      const req = order[i];
+      if ((state.progress[req.item] || 0) < req.count) return false;
+    }
+    return true;
+  }
+
+  function advanceIfComplete(state) {
+    const stage = STAGES[state.stageIdx];
+    const autoFilled = [];
+    while (state.status === 'playing' && isOrderComplete(state, stage)) {
+      state.orderIdx += 1;
+      if (state.orderIdx >= stage.orders.length) {
+        state.status = 'cleared';
+        state.progress = {};
+        return autoFilled;
+      }
+      state.progress = {};
+      const order = stage.orders[state.orderIdx];
+      const nextTemp = [];
+      for (let i = 0; i < state.temp.length; i++) {
+        const itemId = state.temp[i];
+        const req = order.find(function (r) { return r.item === itemId; });
+        const have = state.progress[itemId] || 0;
+        if (req && have < req.count) {
+          state.progress[itemId] = have + 1;
+          autoFilled.push(itemId);
+        } else {
+          nextTemp.push(itemId);
+        }
+      }
+      state.temp = nextTemp;
+    }
+    return autoFilled;
+  }
+
+  function getRemainingObjects(state) {
+    return state.layout.filter(function (o) { return state.remaining.has(o.oid); });
+  }
+
+  function createStateFromLayout(stageIdx, layout, startedAt) {
+    const clonedLayout = layout.map(function (o) { return Object.assign({}, o); });
+    const remaining = new Set();
+    for (let i = 0; i < clonedLayout.length; i++) remaining.add(clonedLayout[i].oid);
+    return {
+      stageIdx: stageIdx,
+      layout: clonedLayout,
+      remaining: remaining,
+      orderIdx: 0,
+      progress: {},
+      temp: [],
+      status: 'playing',
+      failReason: null,
+      helpLeft: 1,
+      nextOid: clonedLayout.reduce(function (m, o) { return Math.max(m, o.oid); }, 0) + 1,
+      startedAt: typeof startedAt === 'number' ? startedAt : Date.now()
+    };
+  }
+
+  function tap(state, oid) {
+    if (state.status !== 'playing') {
+      return { ok: false, reason: 'ended', autoFilled: [] };
+    }
+    if (!state.remaining.has(oid)) {
+      return { ok: false, reason: 'missing', autoFilled: [] };
+    }
+    const stage = STAGES[state.stageIdx];
+    const obj = state.layout.find(function (o) { return o.oid === oid; });
+    if (!obj) {
+      return { ok: false, reason: 'missing', autoFilled: [] };
+    }
+    const remainingObjects = getRemainingObjects(state);
+    if (!isFree(obj, remainingObjects, stage)) {
+      return { ok: false, reason: 'blocked', autoFilled: [] };
+    }
+
+    state.remaining.delete(oid);
+
+    const order = stage.orders[state.orderIdx];
+    const req = order ? order.find(function (r) { return r.item === obj.item; }) : null;
+    const have = state.progress[obj.item] || 0;
+
+    if (req && have < req.count) {
+      state.progress[obj.item] = have + 1;
+      const autoFilled = advanceIfComplete(state);
+      return { ok: true, dest: 'order', item: obj.item, autoFilled: autoFilled };
+    }
+
+    state.temp.push(obj.item);
+    if (state.temp.length >= stage.slots) {
+      state.status = 'failed';
+      state.failReason = 'full';
+    }
+    return { ok: true, dest: 'temp', item: obj.item, autoFilled: [] };
+  }
+
+  function useHelp(state) {
+    if (state.status !== 'playing' || state.helpLeft <= 0 || state.temp.length === 0) {
+      return { ok: false, moved: [] };
+    }
+    const takeCount = Math.min(3, state.temp.length);
+    const items = state.temp.splice(0, takeCount);
+    let maxZ = 0;
+    for (let i = 0; i < state.layout.length; i++) {
+      if (state.layout[i].z > maxZ) maxZ = state.layout[i].z;
+    }
+    const moved = [];
+    for (let i = 0; i < items.length; i++) {
+      const obj = {
+        oid: state.nextOid++,
+        item: items[i],
+        x: Math.round((10 + Math.random() * 76) * 100) / 100,
+        y: Math.round((12 + Math.random() * 70) * 100) / 100,
+        rot: Math.round((Math.random() * 50 - 25) * 10) / 10,
+        z: Math.round((maxZ + 1 + i) * 100) / 100
+      };
+      state.layout.push(obj);
+      state.remaining.add(obj.oid);
+      moved.push(obj);
+    }
+    state.helpLeft -= 1;
+    return { ok: true, moved: moved };
+  }
+
+  function timeUp(state) {
+    if (state.status === 'playing') {
+      state.status = 'failed';
+      state.failReason = 'time';
+    }
+    return state;
+  }
+
+  function soonestFutureOrder(itemId, stage, currentOrderIdx) {
+    for (let i = currentOrderIdx + 1; i < stage.orders.length; i++) {
+      if (stage.orders[i].some(function (r) { return r.item === itemId; })) {
+        return i;
+      }
+    }
+    return Infinity;
+  }
+
+  function findGreedyMoves(layout, stage) {
+    const stageIdx = STAGES.indexOf(stage);
+    const sim = createStateFromLayout(stageIdx >= 0 ? stageIdx : 0, layout, 0);
+    const moves = [];
+    const maxSteps = layout.length + 10;
+
+    for (let step = 0; step < maxSteps && sim.status === 'playing'; step++) {
+      const remainingObjects = getRemainingObjects(sim);
+      const freeObjs = remainingObjects.filter(function (o) { return isFree(o, remainingObjects, stage); });
+      if (freeObjs.length === 0) break;
+
+      const order = stage.orders[sim.orderIdx];
+      let chosen = null;
+
+      // 1. Prefer a free object matching an unmet need of the current order
+      for (let i = 0; i < freeObjs.length; i++) {
+        const obj = freeObjs[i];
+        const req = order.find(function (r) { return r.item === obj.item; });
+        if (req && (sim.progress[obj.item] || 0) < req.count) {
+          chosen = obj;
+          break;
+        }
+      }
+
+      // 2. Otherwise pick free object appearing in soonest future order
+      if (!chosen) {
+        let bestOrder = Infinity;
+        for (let i = 0; i < freeObjs.length; i++) {
+          const obj = freeObjs[i];
+          const ord = soonestFutureOrder(obj.item, stage, sim.orderIdx);
+          if (ord < bestOrder) {
+            bestOrder = ord;
+            chosen = obj;
+          }
+        }
+        if (!chosen) chosen = freeObjs[0];
+      }
+
+      const res = tap(sim, chosen.oid);
+      if (!res.ok) break;
+      moves.push(chosen.oid);
+    }
+
+    return {
+      solved: sim.status === 'cleared',
+      moves: moves,
+      finalStatus: sim.status,
+      remainingTemp: sim.temp.length
+    };
+  }
+
+  function greedySolve(layout, stage) {
+    return findGreedyMoves(layout, stage).solved;
+  }
+
+  const layoutCache = {};
+
+  function getLayout(stageIdx) {
+    if (layoutCache[stageIdx]) {
+      return layoutCache[stageIdx].map(function (o) { return Object.assign({}, o); });
+    }
+    const stage = STAGES[stageIdx];
+    for (let k = 0; k < 200; k++) {
+      const seed = stageIdx * 1000 + k;
+      const layout = buildLayout(stageIdx, seed);
+      if (greedySolve(layout, stage)) {
+        layoutCache[stageIdx] = layout;
+        return layout.map(function (o) { return Object.assign({}, o); });
+      }
+    }
+    throw new Error('Could not find solvable layout for stage ' + stageIdx);
+  }
+
+  function createState(stageIdx) {
+    return createStateFromLayout(stageIdx, getLayout(stageIdx), Date.now());
+  }
+
+  const engine = {
+    STAGES: STAGES,
+    createRng: createRng,
+    getItemMeta: getItemMeta,
+    getOrderTotals: getOrderTotals,
+    getStageTotalCount: getStageTotalCount,
+    buildLayout: buildLayout,
+    getLayout: getLayout,
+    isFree: isFree,
+    getRemainingObjects: getRemainingObjects,
+    createState: createState,
+    createStateFromLayout: createStateFromLayout,
+    tap: tap,
+    useHelp: useHelp,
+    timeUp: timeUp,
+    advanceIfComplete: advanceIfComplete,
+    findGreedyMoves: findGreedyMoves,
+    greedySolve: greedySolve
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = engine;
+  }
+
+  // =========================================================================
+  // 2. Browser UI Overlay
+  // =========================================================================
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+
+  const RECORDS_KEY = 'babylog_roomgame_v1';
+
+  function loadRecords() {
+    try {
+      const raw = window.localStorage.getItem(RECORDS_KEY);
+      if (!raw) return { maxCleared: -1, best: {} };
+      const parsed = JSON.parse(raw);
+      return {
+        maxCleared: typeof parsed.maxCleared === 'number' ? parsed.maxCleared : -1,
+        best: parsed.best && typeof parsed.best === 'object' ? parsed.best : {}
+      };
+    } catch (_) {
+      return { maxCleared: -1, best: {} };
+    }
+  }
+
+  function saveRecords(records) {
+    try {
+      window.localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  function formatSec(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function injectStyles() {
+    if (document.getElementById('roomGameStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'roomGameStyles';
+    style.textContent = `
+      @keyframes rg-shake {
+        0%, 100% { transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) translateX(0); }
+        20% { transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) translateX(-5px); }
+        40% { transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) translateX(5px); }
+        60% { transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) translateX(-3px); }
+        80% { transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) translateX(3px); }
+      }
+      @keyframes rg-pop-in {
+        0% { transform: scale(0.7); opacity: 0; }
+        70% { transform: scale(1.08); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      @keyframes rg-bounce {
+        0% { transform: scale(0.8); }
+        55% { transform: scale(1.16); }
+        100% { transform: scale(1); }
+      }
+      @keyframes rg-fade-up {
+        0% { opacity: 0; transform: translateY(10px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes rg-sparkle {
+        0%, 100% { transform: scale(1) rotate(0deg); }
+        50% { transform: scale(1.18) rotate(8deg); }
+      }
+      .rg-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #FFFBF7;
+        color: #4B3A32;
+        font-family: "Noto Sans KR", Inter, system-ui, -apple-system, sans-serif;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+      }
+      .rg-shell {
+        width: 100%;
+        max-width: 480px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 14px 14px;
+        box-sizing: border-box;
+        position: relative;
+        overflow: hidden;
+      }
+      .rg-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        flex-shrink: 0;
+      }
+      .rg-icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 14px;
+        border: 1px solid #EAE0D8;
+        background: #FFFFFF;
+        color: #5C473E;
+        font-size: 16px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(75, 58, 50, 0.06);
+        transition: transform 0.12s ease, background 0.12s ease;
+        flex-shrink: 0;
+      }
+      .rg-icon-btn:active { transform: scale(0.92); }
+      .rg-stage-pill {
+        font-size: 14px;
+        font-weight: 700;
+        color: #4B3A32;
+        background: #FFF3F2;
+        border: 1px solid #FFE3E0;
+        padding: 6px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .rg-timer {
+        font-size: 13px;
+        font-weight: 700;
+        color: #E2655A;
+        background: #FFFFFF;
+        border: 1px solid #FFE3E0;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-variant-numeric: tabular-nums;
+      }
+      .rg-timer.urgent {
+        background: #E2655A;
+        color: #FFFFFF;
+        border-color: #E2655A;
+        animation: rg-bounce 0.6s ease infinite alternate;
+      }
+      .rg-title-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        padding-bottom: 8px;
+      }
+      .rg-hero {
+        text-align: center;
+        padding: 10px 8px 16px;
+        animation: rg-fade-up 0.25s ease;
+      }
+      .rg-hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #FFF3F2;
+        border: 1px solid #FFE3E0;
+        color: #E2655A;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+      .rg-hero-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #4B3A32;
+        margin: 0 0 8px;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        word-break: keep-all;
+      }
+      .rg-hero-rules {
+        font-size: 13px;
+        color: #7A675D;
+        line-height: 1.55;
+        margin: 0 auto;
+        max-width: 340px;
+        word-break: keep-all;
+      }
+      .rg-stage-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 2px 2px 10px;
+      }
+      .rg-stage-card {
+        width: 100%;
+        border: 1.5px solid #EAE0D8;
+        border-radius: 20px;
+        background: #FFFFFF;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(75, 58, 50, 0.05);
+        transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      }
+      .rg-stage-card:not(:disabled):active {
+        transform: scale(0.98);
+      }
+      .rg-stage-card:not(:disabled):hover {
+        border-color: #FA9F96;
+      }
+      .rg-stage-card:disabled {
+        opacity: 0.58;
+        background: #F6EFEA;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .rg-stage-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .rg-stage-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+        border: 1px solid rgba(75, 58, 50, 0.06);
+      }
+      .rg-stage-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #4B3A32;
+        margin: 0;
+      }
+      .rg-stage-meta {
+        font-size: 12px;
+        color: #8A776D;
+        margin: 2px 0 0;
+      }
+      .rg-stage-right {
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .rg-stage-best {
+        font-size: 12px;
+        font-weight: 700;
+        color: #E2655A;
+        font-variant-numeric: tabular-nums;
+      }
+      .rg-stage-sub {
+        font-size: 11px;
+        color: #9E8D84;
+        margin-top: 2px;
+      }
+      .rg-order-card {
+        background: #FFFFFF;
+        border: 1.5px solid #FFE3E0;
+        border-radius: 18px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 6px rgba(226, 101, 90, 0.06);
+        flex-shrink: 0;
+      }
+      .rg-order-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 700;
+        color: #9E8D84;
+        margin-bottom: 7px;
+      }
+      .rg-order-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .rg-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #FFF3F2;
+        border: 1.5px solid #FFC7C1;
+        font-size: 13px;
+        font-weight: 700;
+        color: #4B3A32;
+        transition: all 0.15s ease;
+      }
+      .rg-chip.done {
+        background: #EFFAF3;
+        border-color: #B6E3C6;
+        color: #2E7D4F;
+        text-decoration: line-through;
+        opacity: 0.78;
+      }
+      .rg-chip-count {
+        font-variant-numeric: tabular-nums;
+        color: #E2655A;
+      }
+      .rg-chip.done .rg-chip-count {
+        color: #2E7D4F;
+      }
+      .rg-preview {
+        margin-top: 7px;
+        padding-top: 6px;
+        border-top: 1px dashed #EAE0D8;
+        font-size: 12px;
+        color: #9E8D84;
+        font-weight: 600;
+      }
+      .rg-toast {
+        font-size: 12px;
+        font-weight: 700;
+        color: #2E7D4F;
+        background: #EFFAF3;
+        border: 1px solid #B6E3C6;
+        border-radius: 999px;
+        padding: 3px 10px;
+        margin-top: 6px;
+        display: inline-block;
+        animation: rg-pop-in 0.2s ease;
+      }
+      .rg-room {
+        flex: 1;
+        min-height: 220px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        border: 2px solid #EAE0D8;
+        box-shadow: inset 0 2px 12px rgba(75, 58, 50, 0.06);
+        margin-bottom: 10px;
+      }
+      .rg-decor {
+        position: absolute;
+        font-size: 56px;
+        opacity: 0.16;
+        pointer-events: none;
+        line-height: 1;
+      }
+      .rg-floor-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 26%;
+        background: rgba(75, 58, 50, 0.035);
+        border-top: 1px dashed rgba(75, 58, 50, 0.08);
+        pointer-events: none;
+      }
+      .rg-item {
+        position: absolute;
+        min-width: 44px;
+        min-height: 44px;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border: none;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.86);
+        box-shadow: 0 3px 8px rgba(75, 58, 50, 0.16), 0 0 0 1px rgba(75, 58, 50, 0.07);
+        font-size: 30px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg));
+        transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .rg-item:not(.blocked):active {
+        transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) scale(0.9);
+      }
+      .rg-item.blocked {
+        opacity: 0.45;
+        filter: grayscale(0.6);
+        background: rgba(246, 239, 234, 0.72);
+        box-shadow: 0 1px 3px rgba(75, 58, 50, 0.08);
+      }
+      .rg-item.shake {
+        animation: rg-shake 0.32s ease;
+      }
+      .rg-tray-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .rg-tray {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #FFFFFF;
+        border: 1.5px solid #EAE0D8;
+        border-radius: 18px;
+        padding: 7px 8px;
+        min-height: 58px;
+        box-sizing: border-box;
+      }
+      .rg-slot {
+        flex: 1;
+        height: 44px;
+        border-radius: 12px;
+        border: 1.5px dashed #D8CBC2;
+        background: #FFFBF7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        min-width: 0;
+      }
+      .rg-slot.filled {
+        border-style: solid;
+        border-color: #FFC7C1;
+        background: #FFF3F2;
+      }
+      .rg-slot.filled.latest {
+        animation: rg-bounce 0.25s ease;
+      }
+      .rg-slot.danger {
+        border-color: #E2655A;
+        background: #FFE3E0;
+      }
+      .rg-help-btn {
+        height: 58px;
+        padding: 0 12px;
+        border-radius: 18px;
+        border: none;
+        background: linear-gradient(135deg, #F07D72, #E2655A);
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(226, 101, 90, 0.28);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.25;
+        flex-shrink: 0;
+        min-width: 68px;
+        transition: transform 0.12s ease, opacity 0.12s ease;
+      }
+      .rg-help-btn:active:not(:disabled) {
+        transform: scale(0.94);
+      }
+      .rg-help-btn:disabled {
+        background: #E2D6CD;
+        color: #8A776D;
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+      .rg-tray-caption {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #9E8D84;
+        margin-top: 5px;
+        padding: 0 4px;
+        flex-shrink: 0;
+      }
+      .rg-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(75, 58, 50, 0.42);
+        backdrop-filter: blur(3px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 200;
+      }
+      .rg-modal {
+        width: 100%;
+        max-width: 320px;
+        background: #FFFFFF;
+        border-radius: 26px;
+        padding: 24px 20px 20px;
+        text-align: center;
+        box-shadow: 0 16px 36px rgba(75, 58, 50, 0.22);
+        animation: rg-pop-in 0.22s ease;
+      }
+      .rg-modal-emoji {
+        font-size: 46px;
+        line-height: 1.1;
+        margin-bottom: 8px;
+        display: inline-block;
+        animation: rg-sparkle 1.4s ease-in-out infinite;
+      }
+      .rg-modal-title {
+        font-size: 20px;
+        font-weight: 800;
+        color: #4B3A32;
+        margin: 0 0 6px;
+        word-break: keep-all;
+      }
+      .rg-modal-desc {
+        font-size: 13px;
+        color: #7A675D;
+        margin: 0 0 16px;
+        line-height: 1.5;
+        word-break: keep-all;
+      }
+      .rg-modal-time {
+        display: inline-block;
+        background: #FFF3F2;
+        border: 1px solid #FFE3E0;
+        color: #E2655A;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 6px 14px;
+        border-radius: 999px;
+        margin-bottom: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      .rg-modal-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .rg-btn-primary {
+        width: 100%;
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #F07D72, #E2655A);
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 12px 16px;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(226, 101, 90, 0.25);
+      }
+      .rg-btn-secondary {
+        width: 100%;
+        border: 1.5px solid #EAE0D8;
+        border-radius: 16px;
+        background: #FFFFFF;
+        color: #5C473E;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 11px 16px;
+        cursor: pointer;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  let overlayEl = null;
+  let shellEl = null;
+  let currentNickname = '아기';
+  let currentScreen = 'title'; // 'title' | 'play'
+  let gameState = null;
+  let timerId = null;
+  let remainingSeconds = null;
+  let lastAutoFillMsg = '';
+  let lastTempLen = 0;
+  let prevBodyOverflow = '';
+
+  function clearTimer() {
+    if (timerId !== null) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function startTimerIfNeeded() {
+    clearTimer();
+    if (!gameState || gameState.status !== 'playing') return;
+    const stage = STAGES[gameState.stageIdx];
+    if (!stage.timeLimit) {
+      remainingSeconds = null;
+      return;
+    }
+    remainingSeconds = stage.timeLimit;
+    timerId = window.setInterval(function () {
+      if (!gameState || gameState.status !== 'playing') {
+        clearTimer();
+        return;
+      }
+      const elapsed = Math.floor((Date.now() - gameState.startedAt) / 1000);
+      remainingSeconds = Math.max(0, stage.timeLimit - elapsed);
+      const timerEl = shellEl ? shellEl.querySelector('#rgTimer') : null;
+      if (timerEl) {
+        timerEl.textContent = '⏱ ' + formatSec(remainingSeconds);
+        if (remainingSeconds <= 20) timerEl.classList.add('urgent');
+      }
+      if (remainingSeconds <= 0) {
+        clearTimer();
+        timeUp(gameState);
+        renderPlay();
+      }
+    }, 250);
+  }
+
+  function renderTitle() {
+    clearTimer();
+    currentScreen = 'title';
+    gameState = null;
+    lastAutoFillMsg = '';
+    const records = loadRecords();
+
+    shellEl.innerHTML = '';
+
+    // Top bar
+    const top = document.createElement('div');
+    top.className = 'rg-topbar';
+    const spacer = document.createElement('div');
+    spacer.style.width = '38px';
+    const badge = document.createElement('span');
+    badge.className = 'rg-stage-pill';
+    badge.textContent = '숨겨진 미니게임 ✨';
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'rg-icon-btn';
+    closeBtn.setAttribute('aria-label', '닫기');
+    closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', close);
+    top.appendChild(spacer);
+    top.appendChild(badge);
+    top.appendChild(closeBtn);
+    shellEl.appendChild(top);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'rg-title-wrap';
+
+    // Hero
+    const hero = document.createElement('div');
+    hero.className = 'rg-hero';
+    const hBadge = document.createElement('div');
+    hBadge.className = 'rg-hero-badge';
+    hBadge.textContent = '🧹 5단계 성장 정리 퍼즐';
+    const title = document.createElement('h2');
+    title.className = 'rg-hero-title';
+    title.id = 'rgTitle';
+    title.textContent = currentNickname + '방 치우기!';
+    const rules = document.createElement('p');
+    rules.className = 'rg-hero-rules';
+    rules.textContent = '요구하는 물건부터 순서대로 치우세요. 다른 물건은 임시 칸에 들어가며, 칸이 꽉 차면 실패! 다음 요구 물건이 임시 칸에 있으면 자동으로 채워져요.';
+    hero.appendChild(hBadge);
+    hero.appendChild(title);
+    hero.appendChild(rules);
+    wrap.appendChild(hero);
+
+    // Stage buttons
+    const grid = document.createElement('div');
+    grid.className = 'rg-stage-grid';
+
+    STAGES.forEach(function (stage, idx) {
+      const unlocked = idx <= records.maxCleared + 1;
+      const cleared = idx <= records.maxCleared;
+      const best = records.best[idx];
+
+      const btn = document.createElement('button');
+      btn.className = 'rg-stage-card';
+      btn.dataset.stageIdx = String(idx);
+      btn.disabled = !unlocked;
+
+      const left = document.createElement('div');
+      left.className = 'rg-stage-left';
+
+      const icon = document.createElement('div');
+      icon.className = 'rg-stage-icon';
+      icon.style.background = stage.bg;
+      icon.textContent = unlocked ? stage.items[0].emoji : '🔒';
+
+      const info = document.createElement('div');
+      const name = document.createElement('p');
+      name.className = 'rg-stage-name';
+      name.textContent = stage.label + ' ' + stage.name;
+      const meta = document.createElement('p');
+      meta.className = 'rg-stage-meta';
+      const parts = [getStageTotalCount(stage) + '개'];
+      if (stage.overlap) parts.push('겹침');
+      if (stage.preview) parts.push('미리보기');
+      if (stage.timeLimit) parts.push(formatSec(stage.timeLimit));
+      meta.textContent = parts.join(' · ');
+      info.appendChild(name);
+      info.appendChild(meta);
+      left.appendChild(icon);
+      left.appendChild(info);
+
+      const right = document.createElement('div');
+      right.className = 'rg-stage-right';
+      const bestEl = document.createElement('div');
+      bestEl.className = 'rg-stage-best';
+      if (typeof best === 'number') {
+        bestEl.textContent = '최고 ' + formatSec(best);
+      } else if (cleared) {
+        bestEl.textContent = '완료 ✓';
+      } else if (unlocked) {
+        bestEl.textContent = '도전!';
+      } else {
+        bestEl.style.color = '#9E8D84';
+        bestEl.textContent = '잠김';
+      }
+      const sub = document.createElement('div');
+      sub.className = 'rg-stage-sub';
+      sub.textContent = '임시 ' + stage.slots + '칸';
+      right.appendChild(bestEl);
+      right.appendChild(sub);
+
+      btn.appendChild(left);
+      btn.appendChild(right);
+
+      if (unlocked) {
+        btn.addEventListener('click', function () {
+          startStage(idx);
+        });
+      }
+      grid.appendChild(btn);
+    });
+
+    wrap.appendChild(grid);
+    shellEl.appendChild(wrap);
+  }
+
+  function startStage(stageIdx) {
+    gameState = createState(stageIdx);
+    currentScreen = 'play';
+    lastAutoFillMsg = '';
+    lastTempLen = 0;
+    startTimerIfNeeded();
+    renderPlay();
+  }
+
+  function recordClear(stageIdx, elapsedSec) {
+    const records = loadRecords();
+    if (stageIdx > records.maxCleared) {
+      records.maxCleared = stageIdx;
+    }
+    if (typeof records.best[stageIdx] !== 'number' || elapsedSec < records.best[stageIdx]) {
+      records.best[stageIdx] = elapsedSec;
+    }
+    saveRecords(records);
+  }
+
+  function renderPlay() {
+    if (!gameState || !shellEl) return;
+    const stage = STAGES[gameState.stageIdx];
+    const remainingObjects = getRemainingObjects(gameState);
+    const totalRemaining = remainingObjects.length;
+    const currentOrder = stage.orders[gameState.orderIdx] || [];
+
+    shellEl.innerHTML = '';
+
+    // Top bar
+    const top = document.createElement('div');
+    top.className = 'rg-topbar';
+
+    const backBtn = document.createElement('button');
+    backBtn.className = 'rg-icon-btn';
+    backBtn.setAttribute('aria-label', '단계 선택으로');
+    backBtn.textContent = '✕';
+    backBtn.addEventListener('click', renderTitle);
+
+    const center = document.createElement('div');
+    center.style.display = 'flex';
+    center.style.alignItems = 'center';
+    center.style.gap = '6px';
+
+    const pill = document.createElement('span');
+    pill.className = 'rg-stage-pill';
+    pill.textContent = stage.label + ' ' + stage.name;
+    center.appendChild(pill);
+
+    if (stage.timeLimit) {
+      const elapsed = Math.floor((Date.now() - gameState.startedAt) / 1000);
+      const secLeft = remainingSeconds !== null ? remainingSeconds : Math.max(0, stage.timeLimit - elapsed);
+      const timer = document.createElement('span');
+      timer.className = 'rg-timer' + (secLeft <= 20 ? ' urgent' : '');
+      timer.id = 'rgTimer';
+      timer.textContent = '⏱ ' + formatSec(secLeft);
+      center.appendChild(timer);
+    }
+
+    const restartBtn = document.createElement('button');
+    restartBtn.className = 'rg-icon-btn';
+    restartBtn.setAttribute('aria-label', '다시 시작');
+    restartBtn.textContent = '↻';
+    restartBtn.addEventListener('click', function () {
+      startStage(gameState.stageIdx);
+    });
+
+    top.appendChild(backBtn);
+    top.appendChild(center);
+    top.appendChild(restartBtn);
+    shellEl.appendChild(top);
+
+    // Order card
+    const orderCard = document.createElement('div');
+    orderCard.className = 'rg-order-card';
+
+    const head = document.createElement('div');
+    head.className = 'rg-order-head';
+    const ordStep = Math.min(gameState.orderIdx + 1, stage.orders.length);
+    const stepText = document.createElement('span');
+    stepText.textContent = '정리 순서 ' + ordStep + ' / ' + stage.orders.length;
+    const remText = document.createElement('span');
+    remText.textContent = '남은 물건 ' + totalRemaining + '개';
+    head.appendChild(stepText);
+    head.appendChild(remText);
+    orderCard.appendChild(head);
+
+    const chips = document.createElement('div');
+    chips.className = 'rg-order-chips';
+    currentOrder.forEach(function (req) {
+      const meta = getItemMeta(stage, req.item);
+      const have = gameState.progress[req.item] || 0;
+      const chip = document.createElement('span');
+      chip.className = 'rg-chip' + (have >= req.count ? ' done' : '');
+      chip.textContent = meta.emoji + ' ' + meta.label + ' ';
+      const cnt = document.createElement('span');
+      cnt.className = 'rg-chip-count';
+      cnt.textContent = have + '/' + req.count;
+      chip.appendChild(cnt);
+      chips.appendChild(chip);
+    });
+    orderCard.appendChild(chips);
+
+    if (stage.preview && gameState.status !== 'cleared') {
+      const prev = document.createElement('div');
+      prev.className = 'rg-preview';
+      const nextOrder = stage.orders[gameState.orderIdx + 1];
+      if (nextOrder) {
+        prev.textContent = '다음: ' + nextOrder.map(function (req) {
+          return getItemMeta(stage, req.item).emoji + '×' + req.count;
+        }).join(' ');
+      } else {
+        prev.textContent = '마지막 정리!';
+      }
+      orderCard.appendChild(prev);
+    }
+
+    if (lastAutoFillMsg) {
+      const toast = document.createElement('div');
+      toast.className = 'rg-toast';
+      toast.textContent = lastAutoFillMsg;
+      orderCard.appendChild(toast);
+    }
+
+    shellEl.appendChild(orderCard);
+
+    // Room playfield
+    const room = document.createElement('div');
+    room.className = 'rg-room';
+    room.style.background = stage.bg;
+
+    const floor = document.createElement('div');
+    floor.className = 'rg-floor-line';
+    room.appendChild(floor);
+
+    const decorPositions = [
+      { top: '8%', left: '8%' },
+      { top: '12%', right: '9%' },
+      { bottom: '10%', left: '50%', transform: 'translateX(-50%)' }
+    ];
+    stage.decor.forEach(function (emoji, i) {
+      const d = document.createElement('div');
+      d.className = 'rg-decor';
+      d.textContent = emoji;
+      const pos = decorPositions[i % decorPositions.length];
+      Object.assign(d.style, pos);
+      room.appendChild(d);
+    });
+
+    remainingObjects.forEach(function (obj) {
+      const free = isFree(obj, remainingObjects, stage);
+      const meta = getItemMeta(stage, obj.item);
+      const btn = document.createElement('button');
+      btn.className = 'rg-item' + (free ? '' : ' blocked');
+      btn.dataset.oid = String(obj.oid);
+      btn.dataset.item = obj.item;
+      btn.setAttribute('aria-label', meta.label + (free ? '' : ' (가려짐)'));
+      btn.style.left = obj.x + '%';
+      btn.style.top = obj.y + '%';
+      btn.style.zIndex = String(Math.max(1, Math.round(obj.z)));
+      btn.style.setProperty('--rg-rot', obj.rot + 'deg');
+      btn.textContent = meta.emoji;
+
+      btn.addEventListener('click', function () {
+        if (!gameState || gameState.status !== 'playing') return;
+        const res = tap(gameState, obj.oid);
+        if (!res.ok) {
+          if (res.reason === 'blocked') {
+            btn.classList.remove('shake');
+            void btn.offsetWidth;
+            btn.classList.add('shake');
+          }
+          return;
+        }
+        if (res.autoFilled && res.autoFilled.length > 0) {
+          lastAutoFillMsg = '✨ 임시 칸에서 ' + res.autoFilled.length + '개 자동 정리!';
+        } else {
+          lastAutoFillMsg = '';
+        }
+        lastTempLen = gameState.temp.length;
+
+        if (gameState.status === 'cleared') {
+          clearTimer();
+          const elapsed = Math.max(1, Math.floor((Date.now() - gameState.startedAt) / 1000));
+          recordClear(gameState.stageIdx, elapsed);
+        } else if (gameState.status === 'failed') {
+          clearTimer();
+        }
+        renderPlay();
+      });
+
+      room.appendChild(btn);
+    });
+
+    shellEl.appendChild(room);
+
+    // Temp tray + help button
+    const trayBar = document.createElement('div');
+    trayBar.className = 'rg-tray-bar';
+
+    const tray = document.createElement('div');
+    tray.className = 'rg-tray';
+    tray.id = 'rgTray';
+    const isNearFull = gameState.temp.length >= stage.slots - 1;
+
+    for (let i = 0; i < stage.slots; i++) {
+      const slot = document.createElement('div');
+      const itemId = gameState.temp[i];
+      if (itemId) {
+        const classes = ['rg-slot', 'filled'];
+        if (i === gameState.temp.length - 1 && gameState.temp.length === lastTempLen) {
+          classes.push('latest');
+        }
+        if (isNearFull) classes.push('danger');
+        slot.className = classes.join(' ');
+        slot.textContent = getItemMeta(stage, itemId).emoji;
+      } else {
+        slot.className = 'rg-slot';
+      }
+      tray.appendChild(slot);
+    }
+
+    const helpBtn = document.createElement('button');
+    helpBtn.className = 'rg-help-btn';
+    helpBtn.id = 'rgHelpBtn';
+    helpBtn.disabled = gameState.helpLeft <= 0 || gameState.temp.length === 0 || gameState.status !== 'playing';
+    const hLine1 = document.createElement('span');
+    hLine1.textContent = '꺼내기';
+    const hLine2 = document.createElement('span');
+    hLine2.textContent = '(' + gameState.helpLeft + ')';
+    helpBtn.appendChild(hLine1);
+    helpBtn.appendChild(hLine2);
+    helpBtn.addEventListener('click', function () {
+      if (!gameState) return;
+      const res = useHelp(gameState);
+      if (res.ok) {
+        lastAutoFillMsg = '↩ ' + res.moved.length + '개를 다시 방에 꺼냈어요!';
+        renderPlay();
+      }
+    });
+
+    trayBar.appendChild(tray);
+    trayBar.appendChild(helpBtn);
+    shellEl.appendChild(trayBar);
+
+    const caption = document.createElement('div');
+    caption.className = 'rg-tray-caption';
+    const cLeft = document.createElement('span');
+    cLeft.textContent = '임시 칸 ' + gameState.temp.length + '/' + stage.slots;
+    const cRight = document.createElement('span');
+    cRight.textContent = stage.overlap ? '흐린 물건은 위 물건부터 치워요' : '순서대로 물건을 눌러 치워요';
+    caption.appendChild(cLeft);
+    caption.appendChild(cRight);
+    shellEl.appendChild(caption);
+
+    // Result modal
+    if (gameState.status === 'cleared' || gameState.status === 'failed') {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'rg-modal-backdrop';
+      backdrop.id = 'rgResultModal';
+
+      const modal = document.createElement('div');
+      modal.className = 'rg-modal';
+
+      if (gameState.status === 'cleared') {
+        const elapsed = Math.max(1, Math.floor((Date.now() - gameState.startedAt) / 1000));
+        const isFinal = gameState.stageIdx === STAGES.length - 1;
+
+        const emoji = document.createElement('div');
+        emoji.className = 'rg-modal-emoji';
+        emoji.textContent = isFinal ? '🎉' : '✨';
+
+        const mTitle = document.createElement('h3');
+        mTitle.className = 'rg-modal-title';
+        mTitle.textContent = isFinal
+          ? currentNickname + '방이 반짝반짝해졌어요! ✨'
+          : stage.name + ' 정리 완료!';
+
+        const mDesc = document.createElement('p');
+        mDesc.className = 'rg-modal-desc';
+        mDesc.textContent = isFinal
+          ? '신생아방부터 학생방까지 모든 방을 완벽하게 치웠어요!'
+          : '다음 단계 방도 멋지게 정리해 볼까요?';
+
+        const mTime = document.createElement('div');
+        mTime.className = 'rg-modal-time';
+        mTime.textContent = '걸린 시간 ' + formatSec(elapsed);
+
+        const actions = document.createElement('div');
+        actions.className = 'rg-modal-actions';
+
+        if (!isFinal) {
+          const nextBtn = document.createElement('button');
+          nextBtn.className = 'rg-btn-primary';
+          nextBtn.textContent = '다음 단계';
+          nextBtn.addEventListener('click', function () {
+            startStage(gameState.stageIdx + 1);
+          });
+          actions.appendChild(nextBtn);
+        }
+
+        const listBtn = document.createElement('button');
+        listBtn.className = isFinal ? 'rg-btn-primary' : 'rg-btn-secondary';
+        listBtn.textContent = '단계 선택';
+        listBtn.addEventListener('click', renderTitle);
+        actions.appendChild(listBtn);
+
+        modal.appendChild(emoji);
+        modal.appendChild(mTitle);
+        modal.appendChild(mDesc);
+        modal.appendChild(mTime);
+        modal.appendChild(actions);
+      } else {
+        const emoji = document.createElement('div');
+        emoji.className = 'rg-modal-emoji';
+        emoji.style.animation = 'none';
+        emoji.textContent = gameState.failReason === 'time' ? '⏰' : '🧺';
+
+        const mTitle = document.createElement('h3');
+        mTitle.className = 'rg-modal-title';
+        mTitle.textContent = gameState.failReason === 'time' ? '시간 초과!' : '임시 칸이 꽉 찼어요!';
+
+        const mDesc = document.createElement('p');
+        mDesc.className = 'rg-modal-desc';
+        mDesc.textContent = '같은 배치로 다시 도전해서 정리 순서를 익혀보세요.';
+
+        const actions = document.createElement('div');
+        actions.className = 'rg-modal-actions';
+
+        const retryBtn = document.createElement('button');
+        retryBtn.className = 'rg-btn-primary';
+        retryBtn.textContent = '다시 하기';
+        retryBtn.addEventListener('click', function () {
+          startStage(gameState.stageIdx);
+        });
+
+        const listBtn = document.createElement('button');
+        listBtn.className = 'rg-btn-secondary';
+        listBtn.textContent = '단계 선택';
+        listBtn.addEventListener('click', renderTitle);
+
+        actions.appendChild(retryBtn);
+        actions.appendChild(listBtn);
+
+        modal.appendChild(emoji);
+        modal.appendChild(mTitle);
+        modal.appendChild(mDesc);
+        modal.appendChild(actions);
+      }
+
+      backdrop.appendChild(modal);
+      shellEl.appendChild(backdrop);
+    }
+  }
+
+  function open(nickname) {
+    injectStyles();
+    const trimmed = typeof nickname === 'string' ? nickname.trim() : '';
+    currentNickname = trimmed || '아기';
+
+    if (!overlayEl) {
+      prevBodyOverflow = document.body.style.overflow || '';
+      document.body.style.overflow = 'hidden';
+
+      overlayEl = document.createElement('div');
+      overlayEl.className = 'rg-overlay';
+      overlayEl.id = 'roomGameOverlay';
+
+      shellEl = document.createElement('div');
+      shellEl.className = 'rg-shell';
+      overlayEl.appendChild(shellEl);
+      document.body.appendChild(overlayEl);
+    }
+
+    renderTitle();
+  }
+
+  function close() {
+    clearTimer();
+    if (overlayEl && overlayEl.parentNode) {
+      overlayEl.parentNode.removeChild(overlayEl);
+    }
+    overlayEl = null;
+    shellEl = null;
+    gameState = null;
+    currentScreen = 'title';
+    document.body.style.overflow = prevBodyOverflow;
+  }
+
+  window.RoomGame = {
+    open: open,
+    close: close,
+    engine: engine
+  };
+})();
