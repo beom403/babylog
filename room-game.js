@@ -23,9 +23,8 @@
       name: '신생아방',
       label: '1단계',
       slots: 5,
+      activeSlots: 2,
       overlap: false,
-      overlapX: 6.5,
-      overlapY: 5.5,
       preview: false,
       timeLimit: null,
       bg: '#FFF5EE',
@@ -50,9 +49,8 @@
       name: '영아방',
       label: '2단계',
       slots: 5,
-      overlap: true,
-      overlapX: 6.5,
-      overlapY: 5.5,
+      activeSlots: 2,
+      overlap: false,
       preview: false,
       timeLimit: null,
       bg: '#FFF8EE',
@@ -79,9 +77,8 @@
       name: '유아방',
       label: '3단계',
       slots: 5,
-      overlap: true,
-      overlapX: 6.5,
-      overlapY: 5.5,
+      activeSlots: 2,
+      overlap: false,
       preview: true,
       timeLimit: null,
       bg: '#F4F9FF',
@@ -109,9 +106,8 @@
       name: '어린이방',
       label: '4단계',
       slots: 5,
-      overlap: true,
-      overlapX: 7,
-      overlapY: 6,
+      activeSlots: 2,
+      overlap: false,
       preview: true,
       timeLimit: null,
       bg: '#F2FAF5',
@@ -141,9 +137,8 @@
       name: '학생방',
       label: '5단계',
       slots: 4,
-      overlap: true,
-      overlapX: 6.5,
-      overlapY: 5.5,
+      activeSlots: 2,
+      overlap: false,
       preview: true,
       timeLimit: 150,
       bg: '#F6F3FF',
@@ -196,103 +191,124 @@
     return sum;
   }
 
+  function getStageQueue(stage) {
+    const queue = [];
+    for (let i = 0; i < stage.orders.length; i++) {
+      const order = stage.orders[i];
+      for (let j = 0; j < order.length; j++) {
+        queue.push({ item: order[j].item, count: order[j].count });
+      }
+    }
+    return queue;
+  }
+
   function buildLayout(stageIdx, seed) {
     const stage = STAGES[stageIdx];
     const rng = createRng(seed);
-    const numOrders = stage.orders.length;
+    const queue = getStageQueue(stage);
+    const numReqs = queue.length;
+    const minDx = stageIdx === 0 ? 13 : 8;
+    const minDy = stageIdx === 0 ? 9 : 6;
     const objects = [];
     let oid = 1;
 
-    for (let orderIdx = 0; orderIdx < numOrders; orderIdx++) {
-      const order = stage.orders[orderIdx];
-      for (let j = 0; j < order.length; j++) {
-        const req = order[j];
-        for (let c = 0; c < req.count; c++) {
-          let x = 12 + rng() * 76; // 12..88%
-          let y = 40 + rng() * 44; // 40..84%
-          if (!stage.overlap) {
-            for (let attempt = 0; attempt < 60; attempt++) {
-              const tx = 12 + rng() * 76;
-              const ty = 40 + rng() * 44;
-              let tooClose = false;
-              for (let p = 0; p < objects.length; p++) {
-                if (Math.abs(objects[p].x - tx) < 13 && Math.abs(objects[p].y - ty) < 9) {
-                  tooClose = true;
-                  break;
-                }
-              }
-              x = tx;
-              y = ty;
-              if (!tooClose) break;
+    for (let qIdx = 0; qIdx < numReqs; qIdx++) {
+      const req = queue[qIdx];
+      for (let c = 0; c < req.count; c++) {
+        let x = 12 + rng() * 76; // 12..88%
+        let y = 40 + rng() * 44; // 40..84%
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const tx = 12 + rng() * 76;
+          const ty = 40 + rng() * 44;
+          let tooClose = false;
+          for (let p = 0; p < objects.length; p++) {
+            if (Math.abs(objects[p].x - tx) < minDx && Math.abs(objects[p].y - ty) < minDy) {
+              tooClose = true;
+              break;
             }
           }
-          const rot = rng() * 50 - 25; // -25..25 deg
-          const z = stage.overlap
-            ? (numOrders - orderIdx) * 10 + rng() * 15
-            : rng() * 100;
-          objects.push({
-            oid: oid++,
-            item: req.item,
-            x: Math.round(x * 100) / 100,
-            y: Math.round(y * 100) / 100,
-            rot: Math.round(rot * 10) / 10,
-            z: Math.round(z * 100) / 100
-          });
+          x = tx;
+          y = ty;
+          if (!tooClose) break;
         }
+        const rot = rng() * 50 - 25; // -25..25 deg
+        const z = (numReqs - qIdx) * 10 + rng() * 15;
+        objects.push({
+          oid: oid++,
+          item: req.item,
+          x: Math.round(x * 100) / 100,
+          y: Math.round(y * 100) / 100,
+          rot: Math.round(rot * 10) / 10,
+          z: Math.round(z * 100) / 100
+        });
       }
     }
     return objects;
   }
 
-  function isFree(obj, remainingObjects, stage) {
-    if (!stage || !stage.overlap) return true;
-    const dxLimit = stage.overlapX || 7;
-    const dyLimit = stage.overlapY || 6;
-    for (let i = 0; i < remainingObjects.length; i++) {
-      const b = remainingObjects[i];
-      if (b.oid === obj.oid) continue;
-      if (b.z > obj.z && Math.abs(b.x - obj.x) < dxLimit && Math.abs(b.y - obj.y) < dyLimit) {
-        return false;
-      }
-    }
+  function isFree() {
     return true;
   }
 
-  function isOrderComplete(state, stage) {
-    if (state.orderIdx >= stage.orders.length) return true;
-    const order = stage.orders[state.orderIdx];
-    for (let i = 0; i < order.length; i++) {
-      const req = order[i];
-      if ((state.progress[req.item] || 0) < req.count) return false;
+  function findMatchingActiveSlot(activeReqs, itemId) {
+    let bestIdx = -1;
+    let bestReqIndex = Infinity;
+    for (let i = 0; i < activeReqs.length; i++) {
+      const slot = activeReqs[i];
+      if (slot && slot.item === itemId && slot.have < slot.count && slot.reqIndex < bestReqIndex) {
+        bestReqIndex = slot.reqIndex;
+        bestIdx = i;
+      }
     }
-    return true;
+    return bestIdx;
   }
 
   function advanceIfComplete(state) {
     const stage = STAGES[state.stageIdx];
+    const queue = getStageQueue(stage);
     const autoFilled = [];
-    while (state.status === 'playing' && isOrderComplete(state, stage)) {
-      state.orderIdx += 1;
-      if (state.orderIdx >= stage.orders.length) {
-        state.status = 'cleared';
-        state.progress = {};
-        return autoFilled;
-      }
-      state.progress = {};
-      const order = stage.orders[state.orderIdx];
-      const nextTemp = [];
-      for (let i = 0; i < state.temp.length; i++) {
-        const itemId = state.temp[i];
-        const req = order.find(function (r) { return r.item === itemId; });
-        const have = state.progress[itemId] || 0;
-        if (req && have < req.count) {
-          state.progress[itemId] = have + 1;
-          autoFilled.push(itemId);
+
+    let progressed = true;
+    while (state.status === 'playing' && progressed) {
+      progressed = false;
+      for (let s = 0; s < state.activeReqs.length; s++) {
+        const slot = state.activeReqs[s];
+        if (!slot || slot.have < slot.count) continue;
+
+        progressed = true;
+        state.completedReqs += 1;
+
+        if (state.nextQueueIdx < queue.length) {
+          const nextReq = queue[state.nextQueueIdx];
+          const newSlot = {
+            reqIndex: state.nextQueueIdx,
+            item: nextReq.item,
+            count: nextReq.count,
+            have: 0
+          };
+          state.nextQueueIdx += 1;
+          state.activeReqs[s] = newSlot;
+
+          // Auto-fill this newly opened slot from temp in order
+          const nextTemp = [];
+          for (let i = 0; i < state.temp.length; i++) {
+            const itemId = state.temp[i];
+            if (itemId === newSlot.item && newSlot.have < newSlot.count) {
+              newSlot.have += 1;
+              autoFilled.push(itemId);
+            } else {
+              nextTemp.push(itemId);
+            }
+          }
+          state.temp = nextTemp;
         } else {
-          nextTemp.push(itemId);
+          state.activeReqs[s] = null;
         }
       }
-      state.temp = nextTemp;
+    }
+
+    if (state.status === 'playing' && state.activeReqs.every(function (slot) { return slot === null; })) {
+      state.status = 'cleared';
     }
     return autoFilled;
   }
@@ -302,6 +318,22 @@
   }
 
   function createStateFromLayout(stageIdx, layout, startedAt) {
+    const stage = STAGES[stageIdx];
+    const queue = getStageQueue(stage);
+    const slotCount = stage.activeSlots || 2;
+    const activeReqs = [];
+    for (let i = 0; i < slotCount; i++) {
+      if (i < queue.length) {
+        activeReqs.push({
+          reqIndex: i,
+          item: queue[i].item,
+          count: queue[i].count,
+          have: 0
+        });
+      } else {
+        activeReqs.push(null);
+      }
+    }
     const clonedLayout = layout.map(function (o) { return Object.assign({}, o); });
     const remaining = new Set();
     for (let i = 0; i < clonedLayout.length; i++) remaining.add(clonedLayout[i].oid);
@@ -309,8 +341,10 @@
       stageIdx: stageIdx,
       layout: clonedLayout,
       remaining: remaining,
-      orderIdx: 0,
-      progress: {},
+      activeReqs: activeReqs,
+      nextQueueIdx: Math.min(slotCount, queue.length),
+      completedReqs: 0,
+      totalReqs: queue.length,
       temp: [],
       status: 'playing',
       failReason: null,
@@ -332,19 +366,12 @@
     if (!obj) {
       return { ok: false, reason: 'missing', autoFilled: [] };
     }
-    const remainingObjects = getRemainingObjects(state);
-    if (!isFree(obj, remainingObjects, stage)) {
-      return { ok: false, reason: 'blocked', autoFilled: [] };
-    }
 
     state.remaining.delete(oid);
 
-    const order = stage.orders[state.orderIdx];
-    const req = order ? order.find(function (r) { return r.item === obj.item; }) : null;
-    const have = state.progress[obj.item] || 0;
-
-    if (req && have < req.count) {
-      state.progress[obj.item] = have + 1;
+    const slotIdx = findMatchingActiveSlot(state.activeReqs, obj.item);
+    if (slotIdx >= 0) {
+      state.activeReqs[slotIdx].have += 1;
       const autoFilled = advanceIfComplete(state);
       return { ok: true, dest: 'order', item: obj.item, autoFilled: autoFilled };
     }
@@ -393,9 +420,9 @@
     return state;
   }
 
-  function soonestFutureOrder(itemId, stage, currentOrderIdx) {
-    for (let i = currentOrderIdx + 1; i < stage.orders.length; i++) {
-      if (stage.orders[i].some(function (r) { return r.item === itemId; })) {
+  function soonestFutureQueueIdx(itemId, queue, nextQueueIdx) {
+    for (let i = nextQueueIdx; i < queue.length; i++) {
+      if (queue[i].item === itemId) {
         return i;
       }
     }
@@ -404,40 +431,38 @@
 
   function findGreedyMoves(layout, stage) {
     const stageIdx = STAGES.indexOf(stage);
+    const queue = getStageQueue(stage);
     const sim = createStateFromLayout(stageIdx >= 0 ? stageIdx : 0, layout, 0);
     const moves = [];
     const maxSteps = layout.length + 10;
 
     for (let step = 0; step < maxSteps && sim.status === 'playing'; step++) {
       const remainingObjects = getRemainingObjects(sim);
-      const freeObjs = remainingObjects.filter(function (o) { return isFree(o, remainingObjects, stage); });
-      if (freeObjs.length === 0) break;
+      if (remainingObjects.length === 0) break;
 
-      const order = stage.orders[sim.orderIdx];
       let chosen = null;
 
-      // 1. Prefer a free object matching an unmet need of the current order
-      for (let i = 0; i < freeObjs.length; i++) {
-        const obj = freeObjs[i];
-        const req = order.find(function (r) { return r.item === obj.item; });
-        if (req && (sim.progress[obj.item] || 0) < req.count) {
+      // 1. Prefer an object matching an active requirement slot
+      for (let i = 0; i < remainingObjects.length; i++) {
+        const obj = remainingObjects[i];
+        if (findMatchingActiveSlot(sim.activeReqs, obj.item) >= 0) {
           chosen = obj;
           break;
         }
       }
 
-      // 2. Otherwise pick free object appearing in soonest future order
+      // 2. Fallback: pick object appearing soonest in the upcoming queue
       if (!chosen) {
-        let bestOrder = Infinity;
-        for (let i = 0; i < freeObjs.length; i++) {
-          const obj = freeObjs[i];
-          const ord = soonestFutureOrder(obj.item, stage, sim.orderIdx);
-          if (ord < bestOrder) {
-            bestOrder = ord;
+        let bestIdx = Infinity;
+        for (let i = 0; i < remainingObjects.length; i++) {
+          const obj = remainingObjects[i];
+          const idx = soonestFutureQueueIdx(obj.item, queue, sim.nextQueueIdx);
+          if (idx < bestIdx) {
+            bestIdx = idx;
             chosen = obj;
           }
         }
-        if (!chosen) chosen = freeObjs[0];
+        if (!chosen) chosen = remainingObjects[0];
       }
 
       const res = tap(sim, chosen.oid);
@@ -485,6 +510,7 @@
     getItemMeta: getItemMeta,
     getOrderTotals: getOrderTotals,
     getStageTotalCount: getStageTotalCount,
+    getStageQueue: getStageQueue,
     buildLayout: buildLayout,
     getLayout: getLayout,
     isFree: isFree,
@@ -901,16 +927,8 @@
         filter: drop-shadow(0 4px 5px rgba(75, 58, 50, 0.28));
         transition: opacity 0.15s ease, filter 0.15s ease;
       }
-      .rg-item:not(.blocked):active {
+      .rg-item:active {
         transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) scale(0.9);
-      }
-      .rg-item.blocked img {
-        opacity: 0.85;
-        filter: brightness(0.78) saturate(0.72) drop-shadow(0 2px 3px rgba(75, 58, 50, 0.16));
-      }
-      .rg-item.blocked span {
-        opacity: 0.5;
-        filter: grayscale(0.5);
       }
       .rg-item.shake {
         animation: rg-shake 0.32s ease;
@@ -1202,7 +1220,7 @@
     title.textContent = currentNickname + '방 치우기!';
     const rules = document.createElement('p');
     rules.className = 'rg-hero-rules';
-    rules.textContent = '요구하는 물건부터 순서대로 치우세요. 다른 물건은 임시 칸에 들어가며, 칸이 꽉 차면 실패! 다음 요구 물건이 임시 칸에 있으면 자동으로 채워져요.';
+    rules.textContent = '요구하는 물건을 치우면 해당 칸만 바로 다음 물건으로 바뀌어요. 다른 물건은 임시 칸에 들어가며, 칸이 꽉 차면 실패! 다음 물건이 임시 칸에 있으면 자동으로 채워져요.';
     hero.appendChild(hBadge);
     hero.appendChild(title);
     hero.appendChild(rules);
@@ -1241,7 +1259,6 @@
       const meta = document.createElement('p');
       meta.className = 'rg-stage-meta';
       const parts = [getStageTotalCount(stage) + '개'];
-      if (stage.overlap) parts.push('겹침');
       if (stage.preview) parts.push('미리보기');
       if (stage.timeLimit) parts.push(formatSec(stage.timeLimit));
       meta.textContent = parts.join(' · ');
@@ -1308,9 +1325,9 @@
   function renderPlay() {
     if (!gameState || !shellEl) return;
     const stage = STAGES[gameState.stageIdx];
+    const queue = getStageQueue(stage);
     const remainingObjects = getRemainingObjects(gameState);
     const totalRemaining = remainingObjects.length;
-    const currentOrder = stage.orders[gameState.orderIdx] || [];
 
     shellEl.innerHTML = '';
 
@@ -1363,9 +1380,8 @@
 
     const head = document.createElement('div');
     head.className = 'rg-order-head';
-    const ordStep = Math.min(gameState.orderIdx + 1, stage.orders.length);
     const stepText = document.createElement('span');
-    stepText.textContent = '정리 순서 ' + ordStep + ' / ' + stage.orders.length;
+    stepText.textContent = '완료 목록 ' + gameState.completedReqs + ' / ' + gameState.totalReqs;
     const remText = document.createElement('span');
     remText.textContent = '남은 물건 ' + totalRemaining + '개';
     head.appendChild(stepText);
@@ -1374,18 +1390,27 @@
 
     const chips = document.createElement('div');
     chips.className = 'rg-order-chips';
-    currentOrder.forEach(function (req) {
-      const meta = getItemMeta(stage, req.item);
-      const have = gameState.progress[req.item] || 0;
+    gameState.activeReqs.forEach(function (slot, slotIdx) {
+      if (!slot) {
+        const doneChip = document.createElement('span');
+        doneChip.className = 'rg-chip done';
+        doneChip.dataset.slotIdx = String(slotIdx);
+        doneChip.textContent = '정리 끝 ✓';
+        chips.appendChild(doneChip);
+        return;
+      }
+      const meta = getItemMeta(stage, slot.item);
       const chip = document.createElement('span');
-      chip.className = 'rg-chip' + (have >= req.count ? ' done' : '');
+      chip.className = 'rg-chip' + (slot.have >= slot.count ? ' done' : '');
+      chip.dataset.slotIdx = String(slotIdx);
+      chip.dataset.reqItem = slot.item;
       chip.appendChild(createItemIconEl(meta, 20));
       const lbl = document.createElement('span');
       lbl.textContent = meta.label;
       chip.appendChild(lbl);
       const cnt = document.createElement('span');
       cnt.className = 'rg-chip-count';
-      cnt.textContent = have + '/' + req.count;
+      cnt.textContent = slot.have + '/' + slot.count;
       chip.appendChild(cnt);
       chips.appendChild(chip);
     });
@@ -1394,12 +1419,12 @@
     if (stage.preview && gameState.status !== 'cleared') {
       const prev = document.createElement('div');
       prev.className = 'rg-preview';
-      const nextOrder = stage.orders[gameState.orderIdx + 1];
-      if (nextOrder) {
+      const upcoming = queue.slice(gameState.nextQueueIdx, gameState.nextQueueIdx + 2);
+      if (upcoming.length > 0) {
         const pLbl = document.createElement('span');
         pLbl.textContent = '다음:';
         prev.appendChild(pLbl);
-        nextOrder.forEach(function (req) {
+        upcoming.forEach(function (req) {
           const itemWrap = document.createElement('span');
           itemWrap.className = 'rg-preview-item';
           itemWrap.appendChild(createItemIconEl(getItemMeta(stage, req.item), 18));
@@ -1432,13 +1457,12 @@
     }
 
     remainingObjects.forEach(function (obj) {
-      const free = isFree(obj, remainingObjects, stage);
       const meta = getItemMeta(stage, obj.item);
       const btn = document.createElement('button');
-      btn.className = 'rg-item' + (free ? '' : ' blocked');
+      btn.className = 'rg-item';
       btn.dataset.oid = String(obj.oid);
       btn.dataset.item = obj.item;
-      btn.setAttribute('aria-label', meta.label + (free ? '' : ' (가려짐)'));
+      btn.setAttribute('aria-label', meta.label);
       btn.style.left = obj.x + '%';
       btn.style.top = obj.y + '%';
       btn.style.zIndex = String(Math.max(1, Math.round(obj.z)));
@@ -1448,14 +1472,7 @@
       btn.addEventListener('click', function () {
         if (!gameState || gameState.status !== 'playing') return;
         const res = tap(gameState, obj.oid);
-        if (!res.ok) {
-          if (res.reason === 'blocked') {
-            btn.classList.remove('shake');
-            void btn.offsetWidth;
-            btn.classList.add('shake');
-          }
-          return;
-        }
+        if (!res.ok) return;
         if (res.autoFilled && res.autoFilled.length > 0) {
           lastAutoFillMsg = '✨ 임시 칸에서 ' + res.autoFilled.length + '개 자동 정리!';
         } else {
@@ -1532,7 +1549,7 @@
     const cLeft = document.createElement('span');
     cLeft.textContent = '임시 칸 ' + gameState.temp.length + '/' + stage.slots;
     const cRight = document.createElement('span');
-    cRight.textContent = stage.overlap ? '어두운 물건은 위 물건부터 치워요' : '순서대로 물건을 눌러 치워요';
+    cRight.textContent = '순서대로 물건을 눌러 치워요';
     caption.appendChild(cLeft);
     caption.appendChild(cRight);
     shellEl.appendChild(caption);
