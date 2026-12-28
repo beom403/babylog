@@ -15,6 +15,8 @@
     };
   }
 
+  const ASSET_VER = '1.10.0';
+
   const STAGES = [
     {
       id: 0,
@@ -22,19 +24,20 @@
       label: '1단계',
       slots: 5,
       overlap: false,
-      overlapX: 7,
-      overlapY: 6,
+      overlapX: 6.5,
+      overlapY: 5.5,
       preview: false,
       timeLimit: null,
       bg: '#FFF5EE',
+      bgImage: 'images/roomgame/rooms/stage0.webp?v=' + ASSET_VER,
       accent: '#F6D7C3',
       decor: ['🛏️', '🧺', '🌙'],
       items: [
-        { id: 'diaper', emoji: '🩲', label: '기저귀' },
-        { id: 'bottle', emoji: '🍼', label: '젖병' },
-        { id: 'sock', emoji: '🧦', label: '양말' },
-        { id: 'shirt', emoji: '👕', label: '배냇저고리' },
-        { id: 'wipe', emoji: '🧻', label: '물티슈' }
+        { id: 'diaper', emoji: '🩲', label: '기저귀', size: 58, img: 'images/roomgame/items/diaper.webp?v=' + ASSET_VER },
+        { id: 'bottle', emoji: '🍼', label: '젖병', size: 52, img: 'images/roomgame/items/bottle.webp?v=' + ASSET_VER },
+        { id: 'sock', emoji: '🧦', label: '양말', size: 46, img: 'images/roomgame/items/sock.webp?v=' + ASSET_VER },
+        { id: 'shirt', emoji: '👕', label: '배냇저고리', size: 68, img: 'images/roomgame/items/shirt.webp?v=' + ASSET_VER },
+        { id: 'wipe', emoji: '🧻', label: '물티슈', size: 56, img: 'images/roomgame/items/wipe.webp?v=' + ASSET_VER }
       ],
       orders: [
         [{ item: 'diaper', count: 3 }, { item: 'shirt', count: 2 }],
@@ -48,20 +51,21 @@
       label: '2단계',
       slots: 5,
       overlap: true,
-      overlapX: 7,
-      overlapY: 6,
+      overlapX: 6.5,
+      overlapY: 5.5,
       preview: false,
       timeLimit: null,
       bg: '#FFF8EE',
+      bgImage: 'images/roomgame/rooms/stage1.webp?v=' + ASSET_VER,
       accent: '#F2DFC4',
       decor: ['🧸', '🪟', '🌼'],
       items: [
-        { id: 'sock', emoji: '🧦', label: '양말' },
-        { id: 'hat', emoji: '🧢', label: '모자' },
-        { id: 'duck', emoji: '🦆', label: '고무오리' },
-        { id: 'spoon', emoji: '🥄', label: '숟가락' },
-        { id: 'cracker', emoji: '🍪', label: '쌀과자' },
-        { id: 'bear', emoji: '🧸', label: '곰인형' }
+        { id: 'sock', emoji: '🧦', label: '양말', size: 46, img: 'images/roomgame/items/sock.webp?v=' + ASSET_VER },
+        { id: 'hat', emoji: '🧢', label: '모자', size: 56, img: 'images/roomgame/items/hat.webp?v=' + ASSET_VER },
+        { id: 'duck', emoji: '🦆', label: '고무오리', size: 50, img: 'images/roomgame/items/duck.webp?v=' + ASSET_VER },
+        { id: 'spoon', emoji: '🥄', label: '숟가락', size: 46, img: 'images/roomgame/items/spoon.webp?v=' + ASSET_VER },
+        { id: 'cracker', emoji: '🍪', label: '쌀과자', size: 46, img: 'images/roomgame/items/cracker.webp?v=' + ASSET_VER },
+        { id: 'bear', emoji: '🧸', label: '곰인형', size: 70, img: 'images/roomgame/items/bear.webp?v=' + ASSET_VER }
       ],
       orders: [
         [{ item: 'sock', count: 3 }, { item: 'hat', count: 3 }],
@@ -76,20 +80,21 @@
       label: '3단계',
       slots: 5,
       overlap: true,
-      overlapX: 7,
-      overlapY: 6,
+      overlapX: 6.5,
+      overlapY: 5.5,
       preview: true,
       timeLimit: null,
       bg: '#F4F9FF',
+      bgImage: 'images/roomgame/rooms/stage2.webp?v=' + ASSET_VER,
       accent: '#CFE2F7',
       decor: ['🏠', '🌈', '🪁'],
       items: [
-        { id: 'block', emoji: '🧱', label: '블록' },
-        { id: 'car', emoji: '🚗', label: '자동차' },
-        { id: 'crayon', emoji: '🖍️', label: '크레파스' },
-        { id: 'candy', emoji: '🍭', label: '사탕' },
-        { id: 'balloon', emoji: '🎈', label: '풍선' },
-        { id: 'dino', emoji: '🦖', label: '공룡' }
+        { id: 'block', emoji: '🧱', label: '블록', size: 50, img: 'images/roomgame/items/block.webp?v=' + ASSET_VER },
+        { id: 'car', emoji: '🚗', label: '자동차', size: 58, img: 'images/roomgame/items/car.webp?v=' + ASSET_VER },
+        { id: 'crayon', emoji: '🖍️', label: '크레파스', size: 48, img: 'images/roomgame/items/crayon.webp?v=' + ASSET_VER },
+        { id: 'candy', emoji: '🍭', label: '사탕', size: 46, img: 'images/roomgame/items/candy.webp?v=' + ASSET_VER },
+        { id: 'balloon', emoji: '🎈', label: '풍선', size: 68, img: 'images/roomgame/items/balloon.webp?v=' + ASSET_VER },
+        { id: 'dino', emoji: '🦖', label: '공룡', size: 64, img: 'images/roomgame/items/dino.webp?v=' + ASSET_VER }
       ],
       orders: [
         [{ item: 'block', count: 4 }, { item: 'car', count: 2 }],
@@ -105,21 +110,22 @@
       label: '4단계',
       slots: 5,
       overlap: true,
-      overlapX: 8,
-      overlapY: 7,
+      overlapX: 7,
+      overlapY: 6,
       preview: true,
       timeLimit: null,
       bg: '#F2FAF5',
+      bgImage: 'images/roomgame/rooms/stage3.webp?v=' + ASSET_VER,
       accent: '#C9E7D4',
       decor: ['🖼️', '🪴', '⭐'],
       items: [
-        { id: 'book', emoji: '📕', label: '동화책' },
-        { id: 'ball', emoji: '⚽', label: '공' },
-        { id: 'robot', emoji: '🤖', label: '로봇' },
-        { id: 'paint', emoji: '🎨', label: '물감' },
-        { id: 'milk', emoji: '🥛', label: '우유' },
-        { id: 'puzzle', emoji: '🧩', label: '퍼즐' },
-        { id: 'riceball', emoji: '🍙', label: '주먹밥' }
+        { id: 'book', emoji: '📕', label: '동화책', size: 62, img: 'images/roomgame/items/book.webp?v=' + ASSET_VER },
+        { id: 'ball', emoji: '⚽', label: '공', size: 58, img: 'images/roomgame/items/ball.webp?v=' + ASSET_VER },
+        { id: 'robot', emoji: '🤖', label: '로봇', size: 66, img: 'images/roomgame/items/robot.webp?v=' + ASSET_VER },
+        { id: 'paint', emoji: '🎨', label: '물감', size: 56, img: 'images/roomgame/items/paint.webp?v=' + ASSET_VER },
+        { id: 'milk', emoji: '🥛', label: '우유', size: 50, img: 'images/roomgame/items/milk.webp?v=' + ASSET_VER },
+        { id: 'puzzle', emoji: '🧩', label: '퍼즐', size: 48, img: 'images/roomgame/items/puzzle.webp?v=' + ASSET_VER },
+        { id: 'riceball', emoji: '🍙', label: '주먹밥', size: 48, img: 'images/roomgame/items/riceball.webp?v=' + ASSET_VER }
       ],
       orders: [
         [{ item: 'book', count: 3 }, { item: 'ball', count: 3 }],
@@ -136,22 +142,23 @@
       label: '5단계',
       slots: 4,
       overlap: true,
-      overlapX: 7,
-      overlapY: 6,
+      overlapX: 6.5,
+      overlapY: 5.5,
       preview: true,
       timeLimit: 150,
       bg: '#F6F3FF',
+      bgImage: 'images/roomgame/rooms/stage4.webp?v=' + ASSET_VER,
       accent: '#DBD1F7',
       decor: ['🖥️', '📅', '🪴'],
       items: [
-        { id: 'text', emoji: '📚', label: '교과서' },
-        { id: 'pencil', emoji: '✏️', label: '연필' },
-        { id: 'console', emoji: '🎮', label: '게임기' },
-        { id: 'ramen', emoji: '🍜', label: '컵라면' },
-        { id: 'tissue', emoji: '🧻', label: '휴지' },
-        { id: 'headset', emoji: '🎧', label: '헤드폰' },
-        { id: 'phone', emoji: '📱', label: '휴대폰' },
-        { id: 'drink', emoji: '🥤', label: '음료수' }
+        { id: 'text', emoji: '📚', label: '교과서', size: 64, img: 'images/roomgame/items/text.webp?v=' + ASSET_VER },
+        { id: 'pencil', emoji: '✏️', label: '연필', size: 48, img: 'images/roomgame/items/pencil.webp?v=' + ASSET_VER },
+        { id: 'console', emoji: '🎮', label: '게임기', size: 56, img: 'images/roomgame/items/console.webp?v=' + ASSET_VER },
+        { id: 'ramen', emoji: '🍜', label: '컵라면', size: 56, img: 'images/roomgame/items/ramen.webp?v=' + ASSET_VER },
+        { id: 'tissue', emoji: '🧻', label: '휴지', size: 54, img: 'images/roomgame/items/tissue.webp?v=' + ASSET_VER },
+        { id: 'headset', emoji: '🎧', label: '헤드폰', size: 62, img: 'images/roomgame/items/headset.webp?v=' + ASSET_VER },
+        { id: 'phone', emoji: '📱', label: '휴대폰', size: 48, img: 'images/roomgame/items/phone.webp?v=' + ASSET_VER },
+        { id: 'drink', emoji: '🥤', label: '음료수', size: 52, img: 'images/roomgame/items/drink.webp?v=' + ASSET_VER }
       ],
       orders: [
         [{ item: 'text', count: 3 }, { item: 'pencil', count: 3 }],
@@ -166,7 +173,7 @@
   ];
 
   function getItemMeta(stage, itemId) {
-    return stage.items.find(function (it) { return it.id === itemId; }) || { id: itemId, emoji: '❓', label: itemId };
+    return stage.items.find(function (it) { return it.id === itemId; }) || { id: itemId, emoji: '❓', label: itemId, size: 52 };
   }
 
   function getOrderTotals(stage) {
@@ -201,15 +208,15 @@
       for (let j = 0; j < order.length; j++) {
         const req = order[j];
         for (let c = 0; c < req.count; c++) {
-          let x = 10 + rng() * 78; // 10..88%
-          let y = 10 + rng() * 74; // 10..84%
+          let x = 12 + rng() * 76; // 12..88%
+          let y = 40 + rng() * 44; // 40..84%
           if (!stage.overlap) {
             for (let attempt = 0; attempt < 60; attempt++) {
-              const tx = 10 + rng() * 78;
-              const ty = 10 + rng() * 74;
+              const tx = 12 + rng() * 76;
+              const ty = 40 + rng() * 44;
               let tooClose = false;
               for (let p = 0; p < objects.length; p++) {
-                if (Math.abs(objects[p].x - tx) < 15 && Math.abs(objects[p].y - ty) < 10) {
+                if (Math.abs(objects[p].x - tx) < 13 && Math.abs(objects[p].y - ty) < 9) {
                   tooClose = true;
                   break;
                 }
@@ -218,9 +225,6 @@
               y = ty;
               if (!tooClose) break;
             }
-          } else {
-            x = 6 + rng() * 82; // 6..88%
-            y = 8 + rng() * 77; // 8..85%
           }
           const rot = rng() * 50 - 25; // -25..25 deg
           const z = stage.overlap
@@ -368,8 +372,8 @@
       const obj = {
         oid: state.nextOid++,
         item: items[i],
-        x: Math.round((10 + Math.random() * 76) * 100) / 100,
-        y: Math.round((12 + Math.random() * 70) * 100) / 100,
+        x: Math.round((14 + Math.random() * 72) * 100) / 100,
+        y: Math.round((42 + Math.random() * 40) * 100) / 100,
         rot: Math.round((Math.random() * 50 - 25) * 10) / 10,
         z: Math.round((maxZ + 1 + i) * 100) / 100
       };
@@ -823,6 +827,22 @@
         font-size: 12px;
         color: #9E8D84;
         font-weight: 600;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .rg-preview-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .rg-icon-img {
+        display: block;
+        object-fit: contain;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-drag: none;
       }
       .rg-toast {
         font-size: 12px;
@@ -845,36 +865,23 @@
         border: 2px solid #EAE0D8;
         box-shadow: inset 0 2px 12px rgba(75, 58, 50, 0.06);
         margin-bottom: 10px;
-      }
-      .rg-decor {
-        position: absolute;
-        font-size: 56px;
-        opacity: 0.16;
-        pointer-events: none;
-        line-height: 1;
-      }
-      .rg-floor-line {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 26%;
-        background: rgba(75, 58, 50, 0.035);
-        border-top: 1px dashed rgba(75, 58, 50, 0.08);
-        pointer-events: none;
+        background-color: #FFFBF7;
+        background-size: cover;
+        background-position: center bottom;
+        background-repeat: no-repeat;
       }
       .rg-item {
         position: absolute;
         min-width: 44px;
         min-height: 44px;
-        width: 46px;
-        height: 46px;
+        width: auto;
+        height: auto;
         padding: 0;
         border: none;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.86);
-        box-shadow: 0 3px 8px rgba(75, 58, 50, 0.16), 0 0 0 1px rgba(75, 58, 50, 0.07);
-        font-size: 30px;
+        border-radius: 12px;
+        background: transparent;
+        box-shadow: none;
+        font-size: 32px;
         line-height: 1;
         display: flex;
         align-items: center;
@@ -884,14 +891,26 @@
         transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
         -webkit-tap-highlight-color: transparent;
       }
+      .rg-item img {
+        display: block;
+        width: auto;
+        height: auto;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-drag: none;
+        filter: drop-shadow(0 4px 5px rgba(75, 58, 50, 0.28));
+        transition: opacity 0.15s ease, filter 0.15s ease;
+      }
       .rg-item:not(.blocked):active {
         transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) scale(0.9);
       }
-      .rg-item.blocked {
-        opacity: 0.45;
-        filter: grayscale(0.6);
-        background: rgba(246, 239, 234, 0.72);
-        box-shadow: 0 1px 3px rgba(75, 58, 50, 0.08);
+      .rg-item.blocked img {
+        opacity: 0.85;
+        filter: brightness(0.78) saturate(0.72) drop-shadow(0 2px 3px rgba(75, 58, 50, 0.16));
+      }
+      .rg-item.blocked span {
+        opacity: 0.5;
+        filter: grayscale(0.5);
       }
       .rg-item.shake {
         animation: rg-shake 0.32s ease;
@@ -1109,6 +1128,38 @@
     }, 250);
   }
 
+  function createItemIconEl(meta, sizePx, extraClass, preserveAspect) {
+    if (meta && meta.img) {
+      const img = document.createElement('img');
+      img.src = meta.img;
+      img.alt = meta.label || meta.id || '';
+      img.draggable = false;
+      img.className = 'rg-icon-img' + (extraClass ? ' ' + extraClass : '');
+      if (preserveAspect) {
+        img.style.maxWidth = sizePx + 'px';
+        img.style.maxHeight = sizePx + 'px';
+        img.style.width = 'auto';
+        img.style.height = 'auto';
+      } else {
+        img.style.width = sizePx + 'px';
+        img.style.height = sizePx + 'px';
+      }
+      img.addEventListener('error', function () {
+        const fb = document.createElement('span');
+        fb.textContent = (meta && meta.emoji) ? meta.emoji : '❓';
+        fb.style.fontSize = Math.round(sizePx * 0.85) + 'px';
+        fb.style.lineHeight = '1';
+        if (img.parentNode) img.parentNode.replaceChild(fb, img);
+      });
+      return img;
+    }
+    const span = document.createElement('span');
+    span.textContent = (meta && meta.emoji) ? meta.emoji : '❓';
+    span.style.fontSize = Math.round(sizePx * 0.85) + 'px';
+    span.style.lineHeight = '1';
+    return span;
+  }
+
   function renderTitle() {
     clearTimer();
     currentScreen = 'title';
@@ -1177,7 +1228,11 @@
       const icon = document.createElement('div');
       icon.className = 'rg-stage-icon';
       icon.style.background = stage.bg;
-      icon.textContent = unlocked ? stage.items[0].emoji : '🔒';
+      if (unlocked) {
+        icon.appendChild(createItemIconEl(stage.items[0], 34));
+      } else {
+        icon.textContent = '🔒';
+      }
 
       const info = document.createElement('div');
       const name = document.createElement('p');
@@ -1324,7 +1379,10 @@
       const have = gameState.progress[req.item] || 0;
       const chip = document.createElement('span');
       chip.className = 'rg-chip' + (have >= req.count ? ' done' : '');
-      chip.textContent = meta.emoji + ' ' + meta.label + ' ';
+      chip.appendChild(createItemIconEl(meta, 20));
+      const lbl = document.createElement('span');
+      lbl.textContent = meta.label;
+      chip.appendChild(lbl);
       const cnt = document.createElement('span');
       cnt.className = 'rg-chip-count';
       cnt.textContent = have + '/' + req.count;
@@ -1338,9 +1396,18 @@
       prev.className = 'rg-preview';
       const nextOrder = stage.orders[gameState.orderIdx + 1];
       if (nextOrder) {
-        prev.textContent = '다음: ' + nextOrder.map(function (req) {
-          return getItemMeta(stage, req.item).emoji + '×' + req.count;
-        }).join(' ');
+        const pLbl = document.createElement('span');
+        pLbl.textContent = '다음:';
+        prev.appendChild(pLbl);
+        nextOrder.forEach(function (req) {
+          const itemWrap = document.createElement('span');
+          itemWrap.className = 'rg-preview-item';
+          itemWrap.appendChild(createItemIconEl(getItemMeta(stage, req.item), 18));
+          const xCnt = document.createElement('span');
+          xCnt.textContent = '×' + req.count;
+          itemWrap.appendChild(xCnt);
+          prev.appendChild(itemWrap);
+        });
       } else {
         prev.textContent = '마지막 정리!';
       }
@@ -1359,25 +1426,10 @@
     // Room playfield
     const room = document.createElement('div');
     room.className = 'rg-room';
-    room.style.background = stage.bg;
-
-    const floor = document.createElement('div');
-    floor.className = 'rg-floor-line';
-    room.appendChild(floor);
-
-    const decorPositions = [
-      { top: '8%', left: '8%' },
-      { top: '12%', right: '9%' },
-      { bottom: '10%', left: '50%', transform: 'translateX(-50%)' }
-    ];
-    stage.decor.forEach(function (emoji, i) {
-      const d = document.createElement('div');
-      d.className = 'rg-decor';
-      d.textContent = emoji;
-      const pos = decorPositions[i % decorPositions.length];
-      Object.assign(d.style, pos);
-      room.appendChild(d);
-    });
+    room.style.backgroundColor = stage.bg;
+    if (stage.bgImage) {
+      room.style.backgroundImage = 'url("' + stage.bgImage + '")';
+    }
 
     remainingObjects.forEach(function (obj) {
       const free = isFree(obj, remainingObjects, stage);
@@ -1391,7 +1443,7 @@
       btn.style.top = obj.y + '%';
       btn.style.zIndex = String(Math.max(1, Math.round(obj.z)));
       btn.style.setProperty('--rg-rot', obj.rot + 'deg');
-      btn.textContent = meta.emoji;
+      btn.appendChild(createItemIconEl(meta, meta.size || 52, '', true));
 
       btn.addEventListener('click', function () {
         if (!gameState || gameState.status !== 'playing') return;
@@ -1445,7 +1497,7 @@
         }
         if (isNearFull) classes.push('danger');
         slot.className = classes.join(' ');
-        slot.textContent = getItemMeta(stage, itemId).emoji;
+        slot.appendChild(createItemIconEl(getItemMeta(stage, itemId), 32));
       } else {
         slot.className = 'rg-slot';
       }
@@ -1480,7 +1532,7 @@
     const cLeft = document.createElement('span');
     cLeft.textContent = '임시 칸 ' + gameState.temp.length + '/' + stage.slots;
     const cRight = document.createElement('span');
-    cRight.textContent = stage.overlap ? '흐린 물건은 위 물건부터 치워요' : '순서대로 물건을 눌러 치워요';
+    cRight.textContent = stage.overlap ? '어두운 물건은 위 물건부터 치워요' : '순서대로 물건을 눌러 치워요';
     caption.appendChild(cLeft);
     caption.appendChild(cRight);
     shellEl.appendChild(caption);
