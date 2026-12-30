@@ -25,6 +25,8 @@
       slots: 5,
       activeSlots: 2,
       overlap: false,
+      overlapX: 6.5,
+      overlapY: 5.5,
       preview: false,
       timeLimit: null,
       bg: '#FFF5EE',
@@ -50,7 +52,9 @@
       label: '2단계',
       slots: 5,
       activeSlots: 2,
-      overlap: false,
+      overlap: true,
+      overlapX: 6.5,
+      overlapY: 5.5,
       preview: false,
       timeLimit: null,
       bg: '#FFF8EE',
@@ -78,7 +82,9 @@
       label: '3단계',
       slots: 5,
       activeSlots: 2,
-      overlap: false,
+      overlap: true,
+      overlapX: 6.5,
+      overlapY: 5.5,
       preview: true,
       timeLimit: null,
       bg: '#F4F9FF',
@@ -107,7 +113,9 @@
       label: '4단계',
       slots: 5,
       activeSlots: 2,
-      overlap: false,
+      overlap: true,
+      overlapX: 7,
+      overlapY: 6,
       preview: true,
       timeLimit: null,
       bg: '#F2FAF5',
@@ -138,7 +146,9 @@
       label: '5단계',
       slots: 4,
       activeSlots: 2,
-      overlap: false,
+      overlap: true,
+      overlapX: 6.5,
+      overlapY: 5.5,
       preview: true,
       timeLimit: 150,
       bg: '#F6F3FF',
@@ -205,48 +215,62 @@
   function buildLayout(stageIdx, seed) {
     const stage = STAGES[stageIdx];
     const rng = createRng(seed);
-    const queue = getStageQueue(stage);
-    const numReqs = queue.length;
-    const minDx = stageIdx === 0 ? 13 : 8;
-    const minDy = stageIdx === 0 ? 9 : 6;
+    const numOrders = stage.orders.length;
     const objects = [];
     let oid = 1;
 
-    for (let qIdx = 0; qIdx < numReqs; qIdx++) {
-      const req = queue[qIdx];
-      for (let c = 0; c < req.count; c++) {
-        let x = 12 + rng() * 76; // 12..88%
-        let y = 40 + rng() * 44; // 40..84%
-        for (let attempt = 0; attempt < 40; attempt++) {
-          const tx = 12 + rng() * 76;
-          const ty = 40 + rng() * 44;
-          let tooClose = false;
-          for (let p = 0; p < objects.length; p++) {
-            if (Math.abs(objects[p].x - tx) < minDx && Math.abs(objects[p].y - ty) < minDy) {
-              tooClose = true;
-              break;
+    for (let orderIdx = 0; orderIdx < numOrders; orderIdx++) {
+      const order = stage.orders[orderIdx];
+      for (let j = 0; j < order.length; j++) {
+        const req = order[j];
+        for (let c = 0; c < req.count; c++) {
+          let x = 12 + rng() * 76; // 12..88%
+          let y = 40 + rng() * 44; // 40..84%
+          if (!stage.overlap) {
+            for (let attempt = 0; attempt < 60; attempt++) {
+              const tx = 12 + rng() * 76;
+              const ty = 40 + rng() * 44;
+              let tooClose = false;
+              for (let p = 0; p < objects.length; p++) {
+                if (Math.abs(objects[p].x - tx) < 13 && Math.abs(objects[p].y - ty) < 9) {
+                  tooClose = true;
+                  break;
+                }
+              }
+              x = tx;
+              y = ty;
+              if (!tooClose) break;
             }
           }
-          x = tx;
-          y = ty;
-          if (!tooClose) break;
+          const rot = rng() * 50 - 25; // -25..25 deg
+          const z = stage.overlap
+            ? (numOrders - orderIdx) * 10 + rng() * 15
+            : rng() * 100;
+          objects.push({
+            oid: oid++,
+            item: req.item,
+            x: Math.round(x * 100) / 100,
+            y: Math.round(y * 100) / 100,
+            rot: Math.round(rot * 10) / 10,
+            z: Math.round(z * 100) / 100
+          });
         }
-        const rot = rng() * 50 - 25; // -25..25 deg
-        const z = (numReqs - qIdx) * 10 + rng() * 15;
-        objects.push({
-          oid: oid++,
-          item: req.item,
-          x: Math.round(x * 100) / 100,
-          y: Math.round(y * 100) / 100,
-          rot: Math.round(rot * 10) / 10,
-          z: Math.round(z * 100) / 100
-        });
       }
     }
     return objects;
   }
 
-  function isFree() {
+  function isFree(obj, remainingObjects, stage) {
+    if (!stage || !stage.overlap) return true;
+    const dxLimit = stage.overlapX || 7;
+    const dyLimit = stage.overlapY || 6;
+    for (let i = 0; i < remainingObjects.length; i++) {
+      const b = remainingObjects[i];
+      if (b.oid === obj.oid) continue;
+      if (b.z > obj.z && Math.abs(b.x - obj.x) < dxLimit && Math.abs(b.y - obj.y) < dyLimit) {
+        return false;
+      }
+    }
     return true;
   }
 
@@ -366,6 +390,10 @@
     if (!obj) {
       return { ok: false, reason: 'missing', autoFilled: [] };
     }
+    const remainingObjects = getRemainingObjects(state);
+    if (!isFree(obj, remainingObjects, stage)) {
+      return { ok: false, reason: 'blocked', autoFilled: [] };
+    }
 
     state.remaining.delete(oid);
 
@@ -438,31 +466,32 @@
 
     for (let step = 0; step < maxSteps && sim.status === 'playing'; step++) {
       const remainingObjects = getRemainingObjects(sim);
-      if (remainingObjects.length === 0) break;
+      const freeObjs = remainingObjects.filter(function (o) { return isFree(o, remainingObjects, stage); });
+      if (freeObjs.length === 0) break;
 
       let chosen = null;
 
-      // 1. Prefer an object matching an active requirement slot
-      for (let i = 0; i < remainingObjects.length; i++) {
-        const obj = remainingObjects[i];
+      // 1. Prefer a free object matching an active requirement slot
+      for (let i = 0; i < freeObjs.length; i++) {
+        const obj = freeObjs[i];
         if (findMatchingActiveSlot(sim.activeReqs, obj.item) >= 0) {
           chosen = obj;
           break;
         }
       }
 
-      // 2. Fallback: pick object appearing soonest in the upcoming queue
+      // 2. Fallback: pick free object appearing soonest in the upcoming queue
       if (!chosen) {
         let bestIdx = Infinity;
-        for (let i = 0; i < remainingObjects.length; i++) {
-          const obj = remainingObjects[i];
+        for (let i = 0; i < freeObjs.length; i++) {
+          const obj = freeObjs[i];
           const idx = soonestFutureQueueIdx(obj.item, queue, sim.nextQueueIdx);
           if (idx < bestIdx) {
             bestIdx = idx;
             chosen = obj;
           }
         }
-        if (!chosen) chosen = remainingObjects[0];
+        if (!chosen) chosen = freeObjs[0];
       }
 
       const res = tap(sim, chosen.oid);
@@ -927,8 +956,16 @@
         filter: drop-shadow(0 4px 5px rgba(75, 58, 50, 0.28));
         transition: opacity 0.15s ease, filter 0.15s ease;
       }
-      .rg-item:active {
+      .rg-item:not(.blocked):active {
         transform: translate(-50%, -50%) rotate(var(--rg-rot, 0deg)) scale(0.9);
+      }
+      .rg-item.blocked img {
+        opacity: 0.85;
+        filter: brightness(0.78) saturate(0.72) drop-shadow(0 2px 3px rgba(75, 58, 50, 0.16));
+      }
+      .rg-item.blocked span {
+        opacity: 0.5;
+        filter: grayscale(0.5);
       }
       .rg-item.shake {
         animation: rg-shake 0.32s ease;
@@ -1259,6 +1296,7 @@
       const meta = document.createElement('p');
       meta.className = 'rg-stage-meta';
       const parts = [getStageTotalCount(stage) + '개'];
+      if (stage.overlap) parts.push('겹침');
       if (stage.preview) parts.push('미리보기');
       if (stage.timeLimit) parts.push(formatSec(stage.timeLimit));
       meta.textContent = parts.join(' · ');
@@ -1457,12 +1495,13 @@
     }
 
     remainingObjects.forEach(function (obj) {
+      const free = isFree(obj, remainingObjects, stage);
       const meta = getItemMeta(stage, obj.item);
       const btn = document.createElement('button');
-      btn.className = 'rg-item';
+      btn.className = 'rg-item' + (free ? '' : ' blocked');
       btn.dataset.oid = String(obj.oid);
       btn.dataset.item = obj.item;
-      btn.setAttribute('aria-label', meta.label);
+      btn.setAttribute('aria-label', meta.label + (free ? '' : ' (가려짐)'));
       btn.style.left = obj.x + '%';
       btn.style.top = obj.y + '%';
       btn.style.zIndex = String(Math.max(1, Math.round(obj.z)));
@@ -1472,7 +1511,14 @@
       btn.addEventListener('click', function () {
         if (!gameState || gameState.status !== 'playing') return;
         const res = tap(gameState, obj.oid);
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (res.reason === 'blocked') {
+            btn.classList.remove('shake');
+            void btn.offsetWidth;
+            btn.classList.add('shake');
+          }
+          return;
+        }
         if (res.autoFilled && res.autoFilled.length > 0) {
           lastAutoFillMsg = '✨ 임시 칸에서 ' + res.autoFilled.length + '개 자동 정리!';
         } else {
@@ -1549,7 +1595,7 @@
     const cLeft = document.createElement('span');
     cLeft.textContent = '임시 칸 ' + gameState.temp.length + '/' + stage.slots;
     const cRight = document.createElement('span');
-    cRight.textContent = '순서대로 물건을 눌러 치워요';
+    cRight.textContent = stage.overlap ? '어두운 물건은 위 물건부터 치워요' : '순서대로 물건을 눌러 치워요';
     caption.appendChild(cLeft);
     caption.appendChild(cRight);
     shellEl.appendChild(caption);

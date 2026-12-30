@@ -279,20 +279,20 @@
   <div id="appShell" class="app-shell mx-auto w-full max-w-md fold:max-w-4xl lg:max-w-5xl bg-cream shadow-xl relative flex flex-col">
 
     <!-- 상단 고정 헤더 -->
-    <header class="safe-header sticky top-0 z-40 bg-cream/95 backdrop-blur-md pb-3 border-b border-cocoa-100 flex items-center justify-between gap-2">
+    <header class="safe-header sticky top-0 z-40 bg-cream/95 backdrop-blur-md pb-3 border-b border-cocoa-200/70 shadow-[0_2px_10px_rgba(59,47,42,0.03)] flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button onclick="switchTab('home')" class="flex items-center gap-2 text-left focus:outline-none min-w-0">
-          <span id="logoEggBtn" class="w-8 h-8 rounded-2xl bg-gradient-to-br from-blush-400 to-blush-500 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
-            👶
+        <button onclick="switchTab('home')" class="group flex items-center gap-2.5 text-left focus:outline-none min-w-0">
+          <span id="logoEggBtn" class="w-10 h-10 rounded-[13px] overflow-hidden ring-1 ring-blush-200/80 shadow-[0_2px_8px_rgba(226,101,90,0.18)] bg-blush-50 flex items-center justify-center shrink-0 active:scale-90 transition-transform duration-150 select-none">
+            <img src="images/icon-192.png?v=3" alt="베이비로그 로고" class="w-full h-full object-cover pointer-events-none select-none" draggable="false" />
           </span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 min-w-0">
-              <h1 class="text-base font-bold text-cocoa-800 tracking-tight truncate">베이비로그</h1>
-              <span id="headerInfoBadge" class="px-2 py-0.5 rounded-full bg-blush-50 border border-blush-100 text-[11px] font-semibold text-blush-600 whitespace-nowrap max-w-[96px] xs:max-w-none truncate">
+              <h1 class="text-[16px] leading-tight font-bold text-cocoa-800 tracking-tight truncate">베이비로그</h1>
+              <span id="headerInfoBadge" class="px-2 py-[3px] rounded-full bg-blush-50 border border-blush-200/70 text-[11px] leading-none font-semibold text-blush-600 whitespace-nowrap max-w-[96px] xs:max-w-none truncate">
                 루미
               </span>
             </div>
-            <p id="headerSubTitle" class="text-[11px] text-cocoa-400 truncate">오늘도 건강한 하루 보내세요</p>
+            <p id="headerSubTitle" class="text-[11px] leading-tight text-cocoa-400 mt-1 truncate">오늘도 건강한 하루 보내세요</p>
           </div>
         </button>
       </div>
@@ -300,7 +300,7 @@
       <!-- 우측 상단 동기화 및 설정 버튼 -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="manualSyncNow()" id="headerSyncBtn" aria-label="구글 드라이브 동기화" title="구글 드라이브 동기화"
-          class="hidden h-9 px-2.5 rounded-2xl bg-white border border-cocoa-100 text-cocoa-600 items-center justify-center gap-1 shadow-xs hover:text-blush-500 active:scale-95 transition text-[11px] font-semibold">
+          class="hidden h-9 px-2.5 rounded-xl bg-white border border-cocoa-200 text-cocoa-600 items-center justify-center gap-1 shadow-[0_1px_4px_rgba(59,47,42,0.05)] hover:text-blush-500 active:scale-95 transition text-[11px] font-semibold">
           <svg id="headerSyncIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
@@ -308,7 +308,7 @@
         </button>
 
         <button onclick="openSettings()" id="settingsBtn" aria-label="설정"
-          class="h-9 w-9 rounded-2xl bg-white border border-cocoa-100 text-cocoa-600 flex items-center justify-center gap-1 shadow-xs hover:text-blush-500 active:scale-95 transition shrink-0">
+          class="h-9 w-9 rounded-xl bg-white border border-cocoa-200 text-cocoa-600 flex items-center justify-center gap-1 shadow-[0_1px_4px_rgba(59,47,42,0.05)] hover:text-blush-500 active:scale-95 transition shrink-0">
           <svg id="settingsGearIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -491,7 +491,7 @@
     </div>
   </div>
 
-  <script src="room-game.js?v=1.11.0"></script>
+  <script src="room-game.js?v=1.12.0"></script>
   <script>
     // =========================================================================
     // 1. 4~40주차 상세 태아 발달 데이터베이스
@@ -940,8 +940,8 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
-    const APP_VERSION = 'v1.11.0';
-    const APP_UPDATED_DATE = '2026-12-28';
+    const APP_VERSION = 'v1.12.0';
+    const APP_UPDATED_DATE = '2026-12-30';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
     const MAX_DIARY_PHOTOS = 4;
@@ -1802,15 +1802,15 @@
 
       icon.classList.toggle('animate-spin', syncState.status === 'syncing');
 
-      btn.classList.remove('border-cocoa-100', 'text-cocoa-600', 'border-blush-300', 'text-blush-600', 'bg-blush-50', 'bg-white');
+      btn.classList.remove('border-cocoa-200', 'text-cocoa-600', 'border-blush-300', 'text-blush-600', 'text-blush-500', 'bg-blush-50', 'bg-white');
       if (syncState.status === 'error') {
         btn.classList.add('border-blush-300', 'text-blush-600', 'bg-blush-50');
         label.textContent = '재시도';
       } else if (syncState.status === 'syncing') {
-        btn.classList.add('border-cocoa-100', 'text-blush-500', 'bg-white');
+        btn.classList.add('border-cocoa-200', 'text-blush-500', 'bg-white');
         label.textContent = '동기화중';
       } else {
-        btn.classList.add('border-cocoa-100', 'text-cocoa-600', 'bg-white');
+        btn.classList.add('border-cocoa-200', 'text-cocoa-600', 'bg-white');
         label.textContent = '공유중';
       }
     }
@@ -2066,7 +2066,7 @@
       if (currentTab === 'settings') {
         settingsBtn.setAttribute('aria-label', '설정 닫기');
         settingsBtn.classList.add('px-3', 'bg-blush-500', 'text-white', 'border-blush-500', 'hover:bg-blush-600');
-        settingsBtn.classList.remove('w-9', 'bg-white', 'text-cocoa-600', 'border-cocoa-100', 'hover:text-blush-500');
+        settingsBtn.classList.remove('w-9', 'bg-white', 'text-cocoa-600', 'border-cocoa-200', 'hover:text-blush-500');
         if (gearIcon) gearIcon.classList.add('hidden');
         if (closeContent) {
           closeContent.classList.remove('hidden');
@@ -2075,7 +2075,7 @@
       } else {
         settingsBtn.setAttribute('aria-label', '설정');
         settingsBtn.classList.remove('px-3', 'bg-blush-500', 'text-white', 'border-blush-500', 'hover:bg-blush-600');
-        settingsBtn.classList.add('w-9', 'bg-white', 'text-cocoa-600', 'border-cocoa-100', 'hover:text-blush-500');
+        settingsBtn.classList.add('w-9', 'bg-white', 'text-cocoa-600', 'border-cocoa-200', 'hover:text-blush-500');
         if (gearIcon) gearIcon.classList.remove('hidden');
         if (closeContent) {
           closeContent.classList.add('hidden');
@@ -2113,7 +2113,7 @@
         const t = Date.now();
         n = (t - last < 1200) ? n + 1 : 1;
         last = t;
-        if (n >= 7) {
+        if (n >= 5) {
           n = 0;
           if (window.RoomGame) window.RoomGame.open(appData.nickname || '아기');
         }
