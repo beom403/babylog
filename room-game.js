@@ -15,7 +15,7 @@
     };
   }
 
-  const ASSET_VER = '1.13.0';
+  const ASSET_VER = '1.14.0';
 
   function makeItem(id, emoji, label, size) {
     return {
@@ -129,6 +129,53 @@
         makeItem('clock', '⏰', '알람시계', 54),
         makeItem('snack', '🍿', '과자봉지', 58)
       ]
+    },
+    {
+      id: 5,
+      name: '대학생방',
+      label: '레벨 6',
+      bg: '#FFF7F2',
+      bgImage: 'images/roomgame/rooms/stage5.webp?v=' + ASSET_VER,
+      accent: '#FDE8D7',
+      decor: ['☕', '💻', '📷'],
+      items: [
+        makeItem('coffee', '☕', '아이스커피', 52),
+        makeItem('tablet', '📱', '태블릿', 62),
+        makeItem('hoodie', '🧥', '후드티', 68),
+        makeItem('sneaker', '👟', '운동화', 60),
+        makeItem('camera', '📷', '필름카메라', 54),
+        makeItem('tumbler', '🧋', '텀블러', 52),
+        makeItem('laptop', '💻', '노트북', 68),
+        makeItem('headset', '🎧', '헤드폰', 62),
+        makeItem('backpack', '🎒', '책가방', 68),
+        makeItem('ramen', '🍜', '컵라면', 56),
+        makeItem('snack', '🍿', '과자봉지', 58),
+        makeItem('phone', '📱', '휴대폰', 48)
+      ]
+    },
+    {
+      id: 6,
+      name: '자취방',
+      label: '레벨 7',
+      bg: '#F3F9FB',
+      bgImage: 'images/roomgame/rooms/stage6.webp?v=' + ASSET_VER,
+      accent: '#D7EAEF',
+      decor: ['📦', '🍳', '🧺'],
+      items: [
+        makeItem('parcel', '📦', '택배상자', 64),
+        makeItem('pan', '🍳', '프라이팬', 64),
+        makeItem('detergent', '🧴', '세제', 58),
+        makeItem('dryer', '💨', '드라이기', 56),
+        makeItem('slipper', '🩴', '실내화', 56),
+        makeItem('umbrella', '☂️', '우산', 62),
+        makeItem('mug', '☕', '머그컵', 50),
+        makeItem('towel', '🧺', '수건', 60),
+        makeItem('pot', '🍲', '냄비', 64),
+        makeItem('ramen', '🍜', '컵라면', 56),
+        makeItem('tissue', '🧻', '휴지', 54),
+        makeItem('coffee', '☕', '아이스커피', 52),
+        makeItem('hoodie', '🧥', '후드티', 68)
+      ]
     }
   ];
 
@@ -207,7 +254,19 @@
     [4, 1, 45, 10, 4, true, 8, 7, 4, 44, 4, true, 150],
     [4, 2, 48, 10, 4, true, 8.5, 7.5, 4, 48, 4, true, 140],
     [4, 3, 51, 11, 4, true, 8.5, 7.5, 3, 52, 5, true, 135],
-    [4, 4, 54, 11, 4, true, 9, 8, 3, 56, 5, true, 125]
+    [4, 4, 54, 11, 4, true, 9, 8, 3, 56, 5, true, 125],
+    // Level 6 (대학생방, 12 items)
+    [5, 0, 48, 10, 4, true, 8.5, 7.5, 4, 46, 4, true, 145],
+    [5, 1, 51, 10, 4, true, 8.5, 7.5, 4, 48, 5, true, 140],
+    [5, 2, 54, 11, 4, true, 9, 8, 4, 50, 5, true, 135],
+    [5, 3, 57, 11, 4, true, 9, 8, 4, 52, 6, true, 130],
+    [5, 4, 60, 12, 4, true, 9, 8, 5, 56, 6, true, 125],
+    // Level 7 (자취방, 13 items)
+    [6, 0, 54, 11, 4, true, 9, 8, 4, 50, 5, true, 135],
+    [6, 1, 57, 11, 4, true, 9, 8, 5, 56, 6, true, 130],
+    [6, 2, 60, 12, 4, true, 9.5, 8.5, 5, 58, 6, true, 125],
+    [6, 3, 63, 12, 4, true, 9.5, 8.5, 5, 60, 7, true, 120],
+    [6, 4, 66, 13, 4, true, 9.5, 8.5, 5, 62, 7, true, 115]
   ];
 
   const STAGES = STAGE_SPECS.map(function (spec, flatIdx) {
@@ -1438,7 +1497,7 @@
     hero.className = 'rg-hero';
     const hBadge = document.createElement('div');
     hBadge.className = 'rg-hero-badge';
-    hBadge.textContent = '🧹 5레벨 · 25스테이지 정리 퍼즐';
+    hBadge.textContent = '🧹 ' + LEVELS.length + '레벨 · ' + STAGES.length + '스테이지 정리 퍼즐';
     const title = document.createElement('h2');
     title.className = 'rg-hero-title';
     title.id = 'rgTitle';
@@ -1871,7 +1930,7 @@
         const mDesc = document.createElement('p');
         mDesc.className = 'rg-modal-desc';
         mDesc.textContent = isFinal
-          ? '5개 레벨 25개 스테이지를 모두 완벽하게 치웠어요!'
+          ? LEVELS.length + '개 레벨 ' + STAGES.length + '개 스테이지를 모두 완벽하게 치웠어요!'
           : isLevelClear
             ? '다음 레벨 ' + nextStage.name + '이 열렸어요! 도전해 볼까요?'
             : '조금 더 어려워진 다음 스테이지도 치워 볼까요?';
