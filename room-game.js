@@ -15,7 +15,7 @@
     };
   }
 
-  const ASSET_VER = '1.16.0';
+  const ASSET_VER = '1.17.0';
 
   function makeItem(id, emoji, label, size) {
     return {
@@ -802,6 +802,377 @@
     return m + ':' + (r < 10 ? '0' : '') + r;
   }
 
+  // =========================================================================
+  // 2.5 Web Audio Sound Engine (calm lullaby BGM + gentle pastel SFX)
+  // =========================================================================
+  const SOUND_KEY = 'babylog_roomgame_sound_v1';
+
+  const sound = (function () {
+    let ctx = null;
+    let bgmBus = null;
+    let bgmFilter = null;
+    let sfxBus = null;
+    let sfxFilter = null;
+    let muted = loadMuted();
+    let bgmTimer = null;
+    let bgmPlaying = false;
+    let nextBarTime = 0;
+    let currentBar = 0;
+
+    // Note frequencies (Hz)
+    const N = {
+      F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81,
+      F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63,
+      F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25,
+      F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33, C6: 1046.50
+    };
+
+    // 16-bar calm F-major music-box / lullaby loop (76 BPM, 4/4)
+    const BPM = 76;
+    const BEAT = 60 / BPM;
+    const BAR_DUR = BEAT * 4;
+    const BGM_TARGET_GAIN = 0.42;
+    const SFX_TARGET_GAIN = 0.55;
+
+    const BGM_BARS = [
+      // Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+      { bass: N.F2,  chord: [N.F3, N.A3, N.C4, N.E4],  mel: [[0, N.A4, 1.4], [1.5, N.C5, 1.0], [2.5, N.E5, 1.4]] },
+      { bass: N.E3,  chord: [N.G3, N.B3, N.D4, N.E4],  mel: [[0, N.D5, 1.8], [2.0, N.C5, 1.0], [3.0, N.A4, 0.9]] },
+      { bass: N.D3,  chord: [N.F3, N.A3, N.C4, N.E4],  mel: [[0, N.A4, 1.2], [1.5, N.G4, 0.9], [2.5, N.F4, 1.5]] },
+      { bass: N.C3,  chord: [N.E3, N.G3, N.C4, N.E4],  mel: [[0, N.G4, 2.2], [2.5, N.A4, 1.2]] },
+      // Bbmaj7 -> Am7 -> Gm7 -> C9sus4
+      { bass: N.Bb2, chord: [N.F3, N.A3, N.D4, N.F4],  mel: [[0, N.D5, 1.4], [1.5, N.C5, 0.9], [2.5, N.A4, 1.4]] },
+      { bass: N.A2,  chord: [N.E3, N.G3, N.C4, N.E4],  mel: [[0, N.C5, 1.8], [2.0, N.A4, 1.0], [3.0, N.G4, 0.9]] },
+      { bass: N.G2,  chord: [N.F3, N.Bb3, N.D4],       mel: [[0, N.Bb4, 1.2], [1.5, N.A4, 0.9], [2.5, N.G4, 1.4]] },
+      { bass: N.C3,  chord: [N.F3, N.G3, N.Bb3, N.D4], mel: [[0, N.A4, 1.8], [2.5, N.G4, 1.2]] },
+      // Bbmaj7 -> C6 -> Am7 -> Dm7
+      { bass: N.Bb2, chord: [N.F3, N.A3, N.D4],        mel: [[0, N.F5, 1.2], [1.5, N.E5, 0.9], [2.5, N.D5, 1.4]] },
+      { bass: N.C3,  chord: [N.E3, N.G3, N.A3, N.C4],  mel: [[0, N.E5, 1.6], [2.0, N.C5, 1.6]] },
+      { bass: N.A2,  chord: [N.E3, N.G3, N.C4],        mel: [[0, N.D5, 1.2], [1.5, N.C5, 0.9], [2.5, N.A4, 1.4]] },
+      { bass: N.D3,  chord: [N.F3, N.A3, N.C4],        mel: [[0, N.A4, 1.0], [1.0, N.C5, 1.0], [2.5, N.D5, 1.3]] },
+      // Gm7 -> C7 -> Fmaj7 -> Fmaj9
+      { bass: N.G2,  chord: [N.F3, N.Bb3, N.D4],       mel: [[0, N.C5, 1.2], [1.5, N.Bb4, 0.9], [2.5, N.A4, 1.3]] },
+      { bass: N.C3,  chord: [N.E3, N.Bb3, N.D4],       mel: [[0, N.G4, 1.4], [1.5, N.A4, 0.9], [2.5, N.C5, 1.3]] },
+      { bass: N.F2,  chord: [N.F3, N.A3, N.C4, N.E4],  mel: [[0, N.A4, 1.8], [2.0, N.G4, 1.0], [3.0, N.F4, 1.0]] },
+      { bass: N.F2,  chord: [N.F3, N.A3, N.C4, N.G4],  mel: [[0, N.F4, 2.8]] }
+    ];
+
+    function loadMuted() {
+      try {
+        const raw = window.localStorage.getItem(SOUND_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return Boolean(parsed && parsed.muted);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function saveMuted(val) {
+      try {
+        window.localStorage.setItem(SOUND_KEY, JSON.stringify({ muted: Boolean(val) }));
+      } catch (_) {
+        // ignore storage errors
+      }
+    }
+
+    function ensureContext() {
+      if (ctx) return ctx;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      try {
+        ctx = new AudioCtx();
+        bgmFilter = ctx.createBiquadFilter();
+        bgmFilter.type = 'lowpass';
+        bgmFilter.frequency.value = 1600;
+        bgmFilter.Q.value = 0.6;
+
+        bgmBus = ctx.createGain();
+        bgmBus.gain.value = muted ? 0 : BGM_TARGET_GAIN;
+        bgmBus.connect(bgmFilter);
+        bgmFilter.connect(ctx.destination);
+
+        sfxFilter = ctx.createBiquadFilter();
+        sfxFilter.type = 'lowpass';
+        sfxFilter.frequency.value = 3600;
+        sfxFilter.Q.value = 0.5;
+
+        sfxBus = ctx.createGain();
+        sfxBus.gain.value = muted ? 0 : SFX_TARGET_GAIN;
+        sfxBus.connect(sfxFilter);
+        sfxFilter.connect(ctx.destination);
+      } catch (_) {
+        ctx = null;
+        return null;
+      }
+      return ctx;
+    }
+
+    function unlock() {
+      const c = ensureContext();
+      if (!c) return null;
+      if (c.state === 'suspended' && typeof c.resume === 'function') {
+        try { c.resume().catch(function () {}); } catch (_) {}
+      }
+      return c;
+    }
+
+    function scheduleTone(bus, freq, startTime, duration, type, peakGain, endFreq, attack) {
+      if (!ctx || !bus) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
+        }
+        const atk = typeof attack === 'number' ? attack : 0.015;
+        const safeEnd = startTime + Math.max(atk + 0.02, duration);
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(peakGain, startTime + atk);
+        gain.gain.exponentialRampToValueAtTime(0.0001, safeEnd);
+
+        osc.connect(gain);
+        gain.connect(bus);
+        osc.start(startTime);
+        osc.stop(safeEnd + 0.03);
+      } catch (_) {
+        // ignore audio scheduling errors
+      }
+    }
+
+    function scheduleBar(barIdx, t0) {
+      const bar = BGM_BARS[barIdx % BGM_BARS.length];
+      // Soft warm bass root
+      scheduleTone(bgmBus, bar.bass, t0, BAR_DUR * 0.92, 'sine', 0.048, null, 0.14);
+      // Warm breathing pad chord
+      for (let i = 0; i < bar.chord.length; i++) {
+        scheduleTone(bgmBus, bar.chord[i], t0, BAR_DUR * 0.96, 'sine', 0.022, null, 0.28);
+      }
+      // Gentle music-box / celesta melody
+      for (let i = 0; i < bar.mel.length; i++) {
+        const ev = bar.mel[i];
+        const nt = t0 + ev[0] * BEAT;
+        const dur = ev[2] * BEAT;
+        scheduleTone(bgmBus, ev[1], nt, dur, 'triangle', 0.042, null, 0.02);
+        scheduleTone(bgmBus, ev[1] * 2, nt, dur * 0.65, 'sine', 0.01, null, 0.015);
+      }
+    }
+
+    function schedulerTick() {
+      if (!bgmPlaying || muted || !ctx || ctx.state !== 'running') return;
+      const horizon = ctx.currentTime + 0.28;
+      if (nextBarTime < ctx.currentTime - 0.1) {
+        nextBarTime = ctx.currentTime + 0.04;
+      }
+      while (nextBarTime < horizon) {
+        scheduleBar(currentBar, nextBarTime);
+        currentBar = (currentBar + 1) % BGM_BARS.length;
+        nextBarTime += BAR_DUR;
+      }
+    }
+
+    function startBgm() {
+      if (muted) return;
+      const c = unlock();
+      if (!c) return;
+      if (bgmBus) {
+        const now = c.currentTime;
+        bgmBus.gain.cancelScheduledValues(now);
+        bgmBus.gain.setValueAtTime(bgmBus.gain.value, now);
+        bgmBus.gain.linearRampToValueAtTime(BGM_TARGET_GAIN, now + 0.18);
+      }
+      if (!bgmPlaying) {
+        bgmPlaying = true;
+        currentBar = 0;
+        nextBarTime = c.currentTime + 0.06;
+      }
+      if (bgmTimer === null) {
+        bgmTimer = window.setInterval(schedulerTick, 120);
+      }
+      schedulerTick();
+    }
+
+    function stopBgm() {
+      bgmPlaying = false;
+      if (bgmTimer !== null) {
+        window.clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+      if (ctx && bgmBus) {
+        try {
+          const now = ctx.currentTime;
+          bgmBus.gain.cancelScheduledValues(now);
+          bgmBus.gain.setValueAtTime(bgmBus.gain.value, now);
+          bgmBus.gain.linearRampToValueAtTime(0.0001, now + 0.12);
+        } catch (_) {}
+      }
+    }
+
+    function pauseBgmTemp() {
+      if (bgmTimer !== null) {
+        window.clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+      if (ctx && bgmBus) {
+        try {
+          const now = ctx.currentTime;
+          bgmBus.gain.cancelScheduledValues(now);
+          bgmBus.gain.setValueAtTime(bgmBus.gain.value, now);
+          bgmBus.gain.linearRampToValueAtTime(0.0001, now + 0.1);
+        } catch (_) {}
+      }
+    }
+
+    function resumeBgmIfActive() {
+      if (muted || !bgmPlaying || document.hidden) return;
+      const c = unlock();
+      if (!c) return;
+      if (bgmBus) {
+        const now = c.currentTime;
+        bgmBus.gain.cancelScheduledValues(now);
+        bgmBus.gain.setValueAtTime(bgmBus.gain.value, now);
+        bgmBus.gain.linearRampToValueAtTime(BGM_TARGET_GAIN, now + 0.16);
+      }
+      nextBarTime = c.currentTime + 0.06;
+      if (bgmTimer === null) {
+        bgmTimer = window.setInterval(schedulerTick, 120);
+      }
+      schedulerTick();
+    }
+
+    function canPlaySfx() {
+      if (muted) return false;
+      const c = unlock();
+      return Boolean(c && sfxBus);
+    }
+
+    function playClick() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, 520, t, 0.05, 'sine', 0.16, 640, 0.006);
+    }
+
+    function playMatch() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, N.C5, t, 0.095, 'triangle', 0.22, N.G5, 0.008);
+      scheduleTone(sfxBus, N.C6, t + 0.015, 0.08, 'sine', 0.07, null, 0.006);
+    }
+
+    function playSlotComplete() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, N.C5, t, 0.16, 'triangle', 0.2, null, 0.008);
+      scheduleTone(sfxBus, N.G5, t + 0.07, 0.24, 'triangle', 0.22, null, 0.008);
+      scheduleTone(sfxBus, N.C6, t + 0.09, 0.22, 'sine', 0.09, null, 0.01);
+    }
+
+    function playAutoFill() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, N.E5, t, 0.15, 'sine', 0.19, null, 0.008);
+      scheduleTone(sfxBus, N.G5, t + 0.065, 0.16, 'sine', 0.2, null, 0.008);
+      scheduleTone(sfxBus, N.C6, t + 0.13, 0.28, 'triangle', 0.18, null, 0.008);
+    }
+
+    function playTemp() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, 330, t, 0.085, 'triangle', 0.2, 255, 0.005);
+    }
+
+    function playBlocked() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, 195, t, 0.055, 'sine', 0.18, 150, 0.005);
+      scheduleTone(sfxBus, 175, t + 0.065, 0.06, 'sine', 0.15, 135, 0.005);
+    }
+
+    function playHelp() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, 350, t, 0.08, 'triangle', 0.18, 460, 0.006);
+      scheduleTone(sfxBus, 580, t + 0.06, 0.09, 'triangle', 0.18, 690, 0.006);
+      scheduleTone(sfxBus, 740, t + 0.12, 0.14, 'sine', 0.16, null, 0.008);
+    }
+
+    function playWarn() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, N.A4, t, 0.18, 'sine', 0.17, null, 0.01);
+      scheduleTone(sfxBus, N.A4, t + 0.22, 0.22, 'sine', 0.14, null, 0.01);
+    }
+
+    function playClear(isLevelClear, isFinal) {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      const notes = (isLevelClear || isFinal)
+        ? [N.F4, N.A4, N.C5, N.F5, N.E5, N.F5, N.A5]
+        : [N.F4, N.A4, N.C5, N.F5];
+      for (let i = 0; i < notes.length; i++) {
+        const dur = (i === notes.length - 1) ? 0.55 : 0.18;
+        scheduleTone(sfxBus, notes[i], t + i * 0.085, dur, 'triangle', 0.2, null, 0.01);
+        scheduleTone(sfxBus, notes[i] * 2, t + i * 0.085, dur * 0.7, 'sine', 0.06, null, 0.01);
+      }
+    }
+
+    function playFail() {
+      if (!canPlaySfx()) return;
+      const t = ctx.currentTime;
+      scheduleTone(sfxBus, N.E4, t, 0.18, 'triangle', 0.18, null, 0.01);
+      scheduleTone(sfxBus, N.D4, t + 0.13, 0.18, 'triangle', 0.16, null, 0.01);
+      scheduleTone(sfxBus, N.C4, t + 0.26, 0.34, 'sine', 0.16, null, 0.012);
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      saveMuted(muted);
+      if (ctx) {
+        const now = ctx.currentTime;
+        if (sfxBus) {
+          sfxBus.gain.cancelScheduledValues(now);
+          sfxBus.gain.setValueAtTime(sfxBus.gain.value, now);
+          sfxBus.gain.linearRampToValueAtTime(muted ? 0 : SFX_TARGET_GAIN, now + 0.05);
+        }
+        if (bgmBus) {
+          bgmBus.gain.cancelScheduledValues(now);
+          bgmBus.gain.setValueAtTime(bgmBus.gain.value, now);
+          bgmBus.gain.linearRampToValueAtTime(muted ? 0 : BGM_TARGET_GAIN, now + 0.12);
+        }
+      }
+      if (muted) {
+        pauseBgmTemp();
+      } else {
+        bgmPlaying = true;
+        resumeBgmIfActive();
+        playClick();
+      }
+      return muted;
+    }
+
+    return {
+      isMuted: function () { return muted; },
+      toggleMute: toggleMute,
+      unlock: unlock,
+      startBgm: startBgm,
+      stopBgm: stopBgm,
+      pauseBgmTemp: pauseBgmTemp,
+      resumeBgmIfActive: resumeBgmIfActive,
+      playClick: playClick,
+      playMatch: playMatch,
+      playSlotComplete: playSlotComplete,
+      playAutoFill: playAutoFill,
+      playTemp: playTemp,
+      playBlocked: playBlocked,
+      playHelp: playHelp,
+      playWarn: playWarn,
+      playClear: playClear,
+      playFail: playFail
+    };
+  })();
+
   function injectStyles() {
     if (document.getElementById('roomGameStyles')) return;
     const style = document.createElement('style');
@@ -891,6 +1262,16 @@
         flex-shrink: 0;
       }
       .rg-icon-btn:active { transform: scale(0.92); }
+      .rg-icon-btn.muted {
+        opacity: 0.62;
+        color: #9E8D84;
+      }
+      .rg-topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
       .rg-stage-pill {
         font-size: 14px;
         font-weight: 700;
@@ -1439,7 +1820,10 @@
       }
       @media (max-width: 360px) {
         .rg-shell { padding: 10px 10px 12px; }
+        .rg-icon-btn { width: 34px; height: 34px; font-size: 15px; border-radius: 12px; }
+        .rg-topbar-actions { gap: 4px; }
         .rg-stage-pill { font-size: 13px; padding: 5px 10px; }
+        .rg-timer { font-size: 12px; padding: 4px 8px; }
         .rg-chip { font-size: 12px; padding: 4px 7px; gap: 4px; }
       }
       @media (max-height: 580px) {
@@ -1469,9 +1853,38 @@
   let gameState = null;
   let timerId = null;
   let remainingSeconds = null;
+  let warnedLowTime = false;
   let lastAutoFillMsg = '';
   let justAddedTemp = false;
   let prevBodyOverflow = '';
+
+  function handleVisibilityChange() {
+    if (!overlayEl) return;
+    if (document.hidden) {
+      sound.pauseBgmTemp();
+    } else {
+      sound.resumeBgmIfActive();
+    }
+  }
+
+  function createSoundToggleBtn() {
+    const btn = document.createElement('button');
+    btn.id = 'rgSoundBtn';
+    btn.type = 'button';
+    function syncBtn() {
+      const m = sound.isMuted();
+      btn.className = 'rg-icon-btn' + (m ? ' muted' : '');
+      btn.textContent = m ? '🔇' : '🔊';
+      btn.setAttribute('aria-label', m ? '소리 켜기' : '소리 끄기');
+      btn.setAttribute('aria-pressed', m ? 'true' : 'false');
+    }
+    syncBtn();
+    btn.addEventListener('click', function () {
+      sound.toggleMute();
+      syncBtn();
+    });
+    return btn;
+  }
 
   function clearTimer() {
     if (timerId !== null) {
@@ -1501,9 +1914,14 @@
         timerEl.textContent = '⏱ ' + formatSec(remainingSeconds);
         if (remainingSeconds <= 20) timerEl.classList.add('urgent');
       }
+      if (remainingSeconds <= 10 && remainingSeconds > 0 && !warnedLowTime) {
+        warnedLowTime = true;
+        sound.playWarn();
+      }
       if (remainingSeconds <= 0) {
         clearTimer();
         timeUp(gameState);
+        sound.playFail();
         renderPlay();
       }
     }, 250);
@@ -1553,8 +1971,7 @@
     // Top bar
     const top = document.createElement('div');
     top.className = 'rg-topbar';
-    const spacer = document.createElement('div');
-    spacer.style.width = '38px';
+    const soundBtn = createSoundToggleBtn();
     const badge = document.createElement('span');
     badge.className = 'rg-stage-pill';
     badge.textContent = '숨겨진 미니게임 ✨';
@@ -1563,7 +1980,7 @@
     closeBtn.setAttribute('aria-label', '닫기');
     closeBtn.textContent = '✕';
     closeBtn.addEventListener('click', close);
-    top.appendChild(spacer);
+    top.appendChild(soundBtn);
     top.appendChild(badge);
     top.appendChild(closeBtn);
     shellEl.appendChild(top);
@@ -1724,6 +2141,10 @@
     currentScreen = 'play';
     lastAutoFillMsg = '';
     justAddedTemp = false;
+    warnedLowTime = false;
+    sound.unlock();
+    sound.startBgm();
+    sound.playClick();
     startTimerIfNeeded();
     renderPlay();
   }
@@ -1786,9 +2207,14 @@
       startStage(gameState.stageIdx);
     });
 
+    const actionsWrap = document.createElement('div');
+    actionsWrap.className = 'rg-topbar-actions';
+    actionsWrap.appendChild(createSoundToggleBtn());
+    actionsWrap.appendChild(restartBtn);
+
     top.appendChild(backBtn);
     top.appendChild(center);
-    top.appendChild(restartBtn);
+    top.appendChild(actionsWrap);
     shellEl.appendChild(top);
 
     // Order card
@@ -1896,9 +2322,11 @@
 
       btn.addEventListener('click', function () {
         if (!gameState || gameState.status !== 'playing') return;
+        const prevCompleted = gameState.completedReqs;
         const res = tap(gameState, obj.oid);
         if (!res.ok) {
           if (res.reason === 'blocked') {
+            sound.playBlocked();
             btn.classList.remove('shake');
             void btn.offsetWidth;
             btn.classList.add('shake');
@@ -1916,8 +2344,18 @@
           clearTimer();
           const elapsed = Math.max(1, Math.floor((Date.now() - gameState.startedAt) / 1000));
           recordClear(gameState.stageIdx, elapsed);
+          sound.playClear(stage.stageNum === 5, gameState.stageIdx === STAGES.length - 1);
         } else if (gameState.status === 'failed') {
           clearTimer();
+          sound.playFail();
+        } else if (res.autoFilled && res.autoFilled.length > 0) {
+          sound.playAutoFill();
+        } else if (gameState.completedReqs > prevCompleted) {
+          sound.playSlotComplete();
+        } else if (res.dest === 'order') {
+          sound.playMatch();
+        } else if (res.dest === 'temp') {
+          sound.playTemp();
         }
         renderPlay();
       });
@@ -1967,6 +2405,7 @@
       if (!gameState) return;
       const res = useHelp(gameState);
       if (res.ok) {
+        sound.playHelp();
         lastAutoFillMsg = '↩ ' + res.moved.length + '개를 다시 방에 꺼냈어요!';
         justAddedTemp = false;
         renderPlay();
@@ -2112,13 +2551,18 @@
       shellEl.className = 'rg-shell';
       overlayEl.appendChild(shellEl);
       document.body.appendChild(overlayEl);
+      document.addEventListener('visibilitychange', handleVisibilityChange);
     }
 
+    sound.unlock();
+    sound.startBgm();
     renderTitle();
   }
 
   function close() {
     clearTimer();
+    sound.stopBgm();
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
     if (overlayEl && overlayEl.parentNode) {
       overlayEl.parentNode.removeChild(overlayEl);
     }
@@ -2132,6 +2576,7 @@
   window.RoomGame = {
     open: open,
     close: close,
-    engine: engine
+    engine: engine,
+    sound: sound
   };
 })();
