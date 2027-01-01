@@ -15,7 +15,7 @@
     };
   }
 
-  const ASSET_VER = '1.15.0';
+  const ASSET_VER = '1.16.0';
 
   function makeItem(id, emoji, label, size) {
     return {
@@ -155,15 +155,42 @@
     },
     {
       id: 6,
-      name: '자취방',
+      name: '기숙사방',
       label: '레벨 7',
-      bg: '#F3F9FB',
+      bg: '#F4F7FF',
       bgImage: 'images/roomgame/rooms/stage6.webp?v=' + ASSET_VER,
+      accent: '#D9E4FB',
+      decor: ['🛏️', '🧺', '🔌'],
+      items: [
+        makeItem('laundry', '🧺', '빨래바구니', 64),
+        makeItem('kettle', '🫖', '커피포트', 58),
+        makeItem('powerstrip', '🔌', '멀티탭', 60),
+        makeItem('shampoo', '🧴', '샴푸', 56),
+        makeItem('toothcup', '🪥', '양치컵', 52),
+        makeItem('eye_mask', '😴', '수면안대', 52),
+        makeItem('towel', '🧺', '수건', 60),
+        makeItem('slipper', '🩴', '실내화', 56),
+        makeItem('ramen', '🍜', '컵라면', 56),
+        makeItem('laptop', '💻', '노트북', 68),
+        makeItem('headset', '🎧', '헤드폰', 62),
+        makeItem('tumbler', '🧋', '텀블러', 52),
+        makeItem('clock', '⏰', '알람시계', 54)
+      ]
+    },
+    {
+      id: 7,
+      name: '자취방',
+      label: '레벨 8',
+      bg: '#F3F9FB',
+      bgImage: 'images/roomgame/rooms/stage7.webp?v=' + ASSET_VER,
       accent: '#D7EAEF',
-      decor: ['📦', '🍳', '🧺'],
+      decor: ['📦', '🍳', '🍚'],
       items: [
         makeItem('parcel', '📦', '택배상자', 64),
         makeItem('pan', '🍳', '프라이팬', 64),
+        makeItem('ricecooker', '🍚', '전기밥솥', 62),
+        makeItem('vacuum', '🧹', '미니청소기', 64),
+        makeItem('trashbin', '🗑️', '휴지통', 58),
         makeItem('detergent', '🧴', '세제', 58),
         makeItem('dryer', '💨', '드라이기', 56),
         makeItem('slipper', '🩴', '실내화', 56),
@@ -172,9 +199,7 @@
         makeItem('towel', '🧺', '수건', 60),
         makeItem('pot', '🍲', '냄비', 64),
         makeItem('ramen', '🍜', '컵라면', 56),
-        makeItem('tissue', '🧻', '휴지', 54),
-        makeItem('coffee', '☕', '아이스커피', 52),
-        makeItem('hoodie', '🧥', '후드티', 68)
+        makeItem('tissue', '🧻', '휴지', 54)
       ]
     }
   ];
@@ -261,12 +286,18 @@
     [5, 2, 54, 11, 3, true, 9, 8, 4, 50, 5, true, 135],
     [5, 3, 57, 11, 3, true, 9, 8, 4, 52, 6, true, 130],
     [5, 4, 60, 12, 3, true, 9, 8, 5, 56, 6, true, 125],
-    // Level 7 (자취방, 13 items)
+    // Level 7 (기숙사방, 13 items)
     [6, 0, 54, 11, 3, true, 9, 8, 4, 50, 5, true, 135],
     [6, 1, 57, 11, 3, true, 9, 8, 5, 56, 6, true, 130],
     [6, 2, 60, 12, 3, true, 9.5, 8.5, 5, 58, 6, true, 125],
     [6, 3, 63, 12, 3, true, 9.5, 8.5, 5, 60, 7, true, 120],
-    [6, 4, 66, 13, 3, true, 9.5, 8.5, 5, 62, 7, true, 115]
+    [6, 4, 66, 13, 3, true, 9.5, 8.5, 5, 62, 7, true, 115],
+    // Level 8 (자취방, 14 items)
+    [7, 0, 60, 12, 3, true, 9.5, 8.5, 5, 58, 7, true, 125],
+    [7, 1, 63, 12, 3, true, 9.5, 8.5, 5, 60, 7, true, 120],
+    [7, 2, 66, 13, 3, true, 9.5, 8.5, 6, 68, 8, true, 115],
+    [7, 3, 69, 13, 3, true, 9.5, 8.5, 6, 66, 8, true, 110],
+    [7, 4, 72, 14, 3, true, 9.5, 8.5, 6, 66, 9, true, 105]
   ];
 
   const STAGES = STAGE_SPECS.map(function (spec, flatIdx) {
