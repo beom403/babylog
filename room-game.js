@@ -15,7 +15,7 @@
     };
   }
 
-  const ASSET_VER = '1.17.0';
+  const ASSET_VER = '1.18.0';
 
   function makeItem(id, emoji, label, size) {
     return {
@@ -201,6 +201,32 @@
         makeItem('ramen', '🍜', '컵라면', 56),
         makeItem('tissue', '🧻', '휴지', 54)
       ]
+    },
+    {
+      id: 8,
+      name: '1.5룸',
+      label: '레벨 9',
+      bg: '#F4F8F4',
+      bgImage: 'images/roomgame/rooms/stage8.webp?v=' + ASSET_VER,
+      accent: '#D5E8DA',
+      decor: ['🛋️', '🪴', '☕'],
+      items: [
+        makeItem('cushion', '🛋️', '쿠션', 60),
+        makeItem('toaster', '🍞', '토스터', 60),
+        makeItem('coffeemaker', '☕', '커피머신', 64),
+        makeItem('diffuser', '🌿', '디퓨저', 54),
+        makeItem('plant', '🪴', '미니화분', 62),
+        makeItem('remote', '📺', '리모컨', 50),
+        makeItem('speaker', '📻', '스피커', 58),
+        makeItem('vacuum', '🧹', '미니청소기', 64),
+        makeItem('laundry', '🧺', '빨래바구니', 64),
+        makeItem('parcel', '📦', '택배상자', 64),
+        makeItem('pan', '🍳', '프라이팬', 64),
+        makeItem('ricecooker', '🍚', '전기밥솥', 62),
+        makeItem('dryer', '💨', '드라이기', 56),
+        makeItem('umbrella', '☂️', '우산', 62),
+        makeItem('mug', '☕', '머그컵', 50)
+      ]
     }
   ];
 
@@ -297,7 +323,13 @@
     [7, 1, 63, 12, 3, true, 9.5, 8.5, 5, 60, 7, true, 120],
     [7, 2, 66, 13, 3, true, 9.5, 8.5, 6, 68, 8, true, 115],
     [7, 3, 69, 13, 3, true, 9.5, 8.5, 6, 66, 8, true, 110],
-    [7, 4, 72, 14, 3, true, 9.5, 8.5, 6, 66, 9, true, 105]
+    [7, 4, 72, 14, 3, true, 9.5, 8.5, 6, 66, 9, true, 105],
+    // Level 9 (1.5룸, 15 items)
+    [8, 0, 66, 13, 3, true, 9.5, 8.5, 7, 62, 8, true, 120],
+    [8, 1, 69, 13, 3, true, 9.5, 8.5, 7, 62, 8, true, 115],
+    [8, 2, 72, 14, 3, true, 10, 9, 8, 58, 9, true, 110],
+    [8, 3, 75, 14, 3, true, 10, 9, 9, 54, 9, true, 105],
+    [8, 4, 78, 15, 3, true, 10, 9, 10, 50, 10, true, 100]
   ];
 
   const STAGES = STAGE_SPECS.map(function (spec, flatIdx) {
