@@ -15,7 +15,7 @@
     };
   }
 
-  const ASSET_VER = '1.17.0';
+  const ASSET_VER = '1.18.0';
 
   function makeItem(id, emoji, label, size) {
     return {
@@ -1298,106 +1298,557 @@
         border-color: #E2655A;
         animation: rg-bounce 0.6s ease infinite alternate;
       }
+      @keyframes rg-float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-4px); }
+      }
       .rg-title-wrap {
         flex: 1;
         display: flex;
         flex-direction: column;
+        gap: 12px;
         overflow-y: auto;
-        padding-bottom: 8px;
+        padding-bottom: 12px;
       }
-      .rg-hero {
+      .rg-title-wrap::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+      /* Gender Setup Gate */
+      .rg-gender-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow-y: auto;
+        padding: 4px 2px 12px;
+        animation: rg-fade-up 0.24s ease;
+      }
+      .rg-gender-box {
+        background: #FFFFFF;
+        border: 1.5px solid #EAE0D8;
+        border-radius: 26px;
+        padding: 20px 16px 18px;
         text-align: center;
-        padding: 10px 8px 16px;
-        animation: rg-fade-up 0.25s ease;
+        box-shadow: 0 8px 24px rgba(75, 58, 50, 0.07);
       }
       .rg-hero-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         background: #FFF3F2;
         border: 1px solid #FFE3E0;
         color: #E2655A;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
-        padding: 4px 12px;
+        padding: 4px 11px;
         border-radius: 999px;
-        margin-bottom: 10px;
       }
-      .rg-hero-title {
-        font-size: 28px;
+      .rg-gender-title {
+        font-size: 20px;
         font-weight: 800;
         color: #4B3A32;
-        margin: 0 0 8px;
+        margin: 10px 0 6px;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+        word-break: keep-all;
+      }
+      .rg-gender-desc {
+        font-size: 12.5px;
+        color: #7A675D;
+        line-height: 1.55;
+        margin: 0 auto 16px;
+        max-width: 310px;
+        word-break: keep-all;
+      }
+      .rg-gender-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .rg-gender-card {
+        position: relative;
+        border: 2px solid #EAE0D8;
+        border-radius: 22px;
+        background: #FFFBF7;
+        padding: 14px 10px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      }
+      .rg-gender-card:active {
+        transform: scale(0.97);
+      }
+      .rg-gender-card.boy.selected {
+        background: linear-gradient(180deg, #F2F9FF 0%, #FFFFFF 100%);
+        border-color: #7AB8E8;
+        box-shadow: 0 6px 16px rgba(102, 166, 218, 0.22);
+      }
+      .rg-gender-card.girl.selected {
+        background: linear-gradient(180deg, #FFF4F4 0%, #FFFFFF 100%);
+        border-color: #F49795;
+        box-shadow: 0 6px 16px rgba(226, 101, 90, 0.20);
+      }
+      .rg-gender-check {
+        position: absolute;
+        top: 9px;
+        right: 9px;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        border: 1.5px solid #DFD3C9;
+        background: #FFFFFF;
+        color: transparent;
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .rg-gender-card.boy.selected .rg-gender-check {
+        background: #5DA4DC;
+        border-color: #5DA4DC;
+        color: #FFFFFF;
+      }
+      .rg-gender-card.girl.selected .rg-gender-check {
+        background: #E2655A;
+        border-color: #E2655A;
+        color: #FFFFFF;
+      }
+      .rg-gender-illust-wrap {
+        width: 92px;
+        height: 112px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .rg-gender-card.boy .rg-gender-illust-wrap {
+        background: radial-gradient(circle at 50% 45%, #E4F3FD 0%, #F6FBFF 78%);
+      }
+      .rg-gender-card.girl .rg-gender-illust-wrap {
+        background: radial-gradient(circle at 50% 45%, #FFE8E7 0%, #FFF9F8 78%);
+      }
+      .rg-gender-illust {
+        max-width: 82px;
+        max-height: 102px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      .rg-gender-label {
+        font-size: 15px;
+        font-weight: 800;
+        color: #4B3A32;
+      }
+      .rg-gender-sub {
+        font-size: 11px;
+        color: #8A776D;
+      }
+      /* Growing Child Showcase Hero Card */
+      .rg-growth-card {
+        background: #FFFFFF;
+        border: 1.5px solid #EAE0D8;
+        border-radius: 24px;
+        padding: 13px 13px 12px;
+        box-shadow: 0 6px 20px rgba(75, 58, 50, 0.06);
+        animation: rg-fade-up 0.22s ease;
+        flex-shrink: 0;
+      }
+      .rg-growth-main {
+        display: flex;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .rg-growth-portrait {
+        width: 122px;
+        min-height: 150px;
+        border-radius: 20px;
+        border: 1.5px solid rgba(75, 58, 50, 0.08);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 10px 6px 8px;
+        box-sizing: border-box;
+        flex-shrink: 0;
+        background-color: #FFF7F0;
+      }
+      .rg-growth-room-bg {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center 35%;
+        opacity: 0.27;
+        filter: blur(1px);
+        transform: scale(1.06);
+        pointer-events: none;
+      }
+      .rg-growth-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 251, 247, 0.35) 70%, rgba(255, 251, 247, 0.1) 100%);
+        pointer-events: none;
+      }
+      .rg-growth-char {
+        position: relative;
+        z-index: 2;
+        max-width: 102px;
+        max-height: 132px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        animation: rg-float 3.2s ease-in-out infinite;
+        filter: drop-shadow(0 5px 8px rgba(75, 58, 50, 0.14));
+        pointer-events: none;
+      }
+      .rg-gender-pill {
+        position: absolute;
+        top: 7px;
+        left: 7px;
+        z-index: 3;
+        border: 1px solid rgba(75, 58, 50, 0.1);
+        border-radius: 999px;
+        padding: 2px 7px;
+        font-size: 10.5px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.92);
+        color: #5C473E;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        box-shadow: 0 1px 4px rgba(75, 58, 50, 0.08);
+      }
+      .rg-gender-pill.boy {
+        color: #2B6FA6;
+        border-color: #BFE0F8;
+      }
+      .rg-gender-pill.girl {
+        color: #C94E43;
+        border-color: #FFC9C4;
+      }
+      .rg-growth-nav {
+        position: absolute;
+        bottom: 6px;
+        right: 6px;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .rg-growth-step-btn {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        border: 1px solid rgba(75, 58, 50, 0.14);
+        background: rgba(255, 255, 255, 0.92);
+        color: #5C473E;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      .rg-growth-step-btn:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .rg-growth-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 2px 0;
+      }
+      .rg-growth-topline {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 5px;
+      }
+      .rg-growth-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 800;
+        color: #C94E43;
+        background: #FFF3F2;
+        border: 1px solid #FFE0DC;
+        border-radius: 999px;
+        padding: 3px 9px;
+      }
+      .rg-growth-tag.memory {
+        color: #6D5C54;
+        background: #F6EFEA;
+        border-color: #E5D9CF;
+      }
+      .rg-growth-reset-btn {
+        border: none;
+        background: transparent;
+        color: #E2655A;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 4px;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      .rg-growth-name {
+        font-size: 18px;
+        font-weight: 800;
+        color: #4B3A32;
+        margin: 0 0 4px;
         letter-spacing: -0.02em;
         line-height: 1.25;
         word-break: keep-all;
       }
-      .rg-hero-rules {
-        font-size: 13px;
+      .rg-growth-story {
+        font-size: 12px;
         color: #7A675D;
-        line-height: 1.55;
-        margin: 0 auto;
-        max-width: 340px;
+        line-height: 1.45;
+        margin: 0 0 10px;
         word-break: keep-all;
       }
-      .rg-stage-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 10px;
-        padding: 2px 2px 10px;
+      .rg-progress-box {
+        background: #FFFBF7;
+        border: 1px solid #EFE5DC;
+        border-radius: 13px;
+        padding: 7px 9px;
       }
-      .rg-stage-card {
-        width: 100%;
-        border: 1.5px solid #EAE0D8;
-        border-radius: 20px;
-        background: #FFFFFF;
-        padding: 14px 16px;
+      .rg-progress-meta {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        text-align: left;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(75, 58, 50, 0.05);
-        transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+        font-size: 11px;
+        font-weight: 700;
+        color: #6D5C54;
+        margin-bottom: 5px;
       }
-      .rg-stage-card:not(:disabled):active {
+      .rg-progress-track {
+        width: 100%;
+        height: 7px;
+        border-radius: 999px;
+        background: #EDE2D9;
+        overflow: hidden;
+      }
+      .rg-progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #F59D94 0%, #E2655A 100%);
+        transition: width 0.25s ease;
+      }
+      .rg-quick-play-btn {
+        margin-top: 10px;
+        width: 100%;
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #F07D72, #E2655A);
+        color: #FFFFFF;
+        font-size: 13.5px;
+        font-weight: 800;
+        padding: 11px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(226, 101, 90, 0.24);
+        transition: transform 0.12s ease;
+      }
+      .rg-quick-play-btn:active {
         transform: scale(0.98);
       }
-      .rg-stage-card:not(:disabled):hover {
-        border-color: #FA9F96;
+      /* Scalable Level & Stage Explorer */
+      .rg-explorer {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
       }
-      .rg-stage-card:disabled {
-        opacity: 0.58;
-        background: #F6EFEA;
-        cursor: not-allowed;
-        box-shadow: none;
+      .rg-explorer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 2px;
+      }
+      .rg-explorer-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #4B3A32;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .rg-explorer-count {
+        font-size: 11px;
+        font-weight: 700;
+        color: #8A776D;
+        background: #F4ECE6;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .rg-dir-toggle {
+        border: 1px solid #E5D9CF;
+        background: #FFFFFF;
+        color: #5C473E;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .rg-dir-toggle.active {
+        background: #FFF3F2;
+        border-color: #FA9F96;
+        color: #C94E43;
+      }
+      .rg-level-tabs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 2px 2px 4px;
+        scroll-behavior: smooth;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .rg-level-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .rg-level-tab {
+        flex-shrink: 0;
+        border: 1.5px solid #E8DDD4;
+        background: #FFFFFF;
+        color: #5C473E;
+        border-radius: 14px;
+        padding: 7px 11px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+      }
+      .rg-level-tab:active {
+        transform: scale(0.96);
+      }
+      .rg-level-tab.selected {
+        background: #4B3A32;
+        border-color: #4B3A32;
+        color: #FFFFFF;
+        box-shadow: 0 3px 8px rgba(75, 58, 50, 0.18);
+      }
+      .rg-level-tab.cleared:not(.selected) {
+        background: #F4FBF6;
+        border-color: #C3E7CF;
+        color: #2E7D4F;
+      }
+      .rg-level-tab.current:not(.selected) {
+        background: #FFF5F4;
+        border-color: #F8ABA3;
+        color: #C94E43;
+      }
+      .rg-level-tab.locked:not(.selected) {
+        background: #F5EEE8;
+        border-color: #E6DBD2;
+        color: #9E8D84;
+      }
+      .rg-level-dir {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        background: #F8F1EB;
+        border: 1px solid #E6DBD2;
+        border-radius: 18px;
+        padding: 9px;
+        max-height: 220px;
+        overflow-y: auto;
+        animation: rg-fade-up 0.18s ease;
+      }
+      .rg-dir-item {
+        border: 1.5px solid #EAE0D8;
+        background: #FFFFFF;
+        border-radius: 13px;
+        padding: 8px 10px;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .rg-dir-item.selected {
+        border-color: #E2655A;
+        background: #FFF5F4;
+      }
+      .rg-dir-item.locked {
+        opacity: 0.68;
+        background: #F5EEE8;
+      }
+      .rg-dir-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: #4B3A32;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rg-dir-status {
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #E2655A;
+        flex-shrink: 0;
+      }
+      .rg-dir-item.cleared .rg-dir-status {
+        color: #2E7D4F;
+      }
+      .rg-dir-item.locked .rg-dir-status {
+        color: #9E8D84;
       }
       .rg-stage-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 11px;
         min-width: 0;
       }
       .rg-stage-icon {
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
         border-radius: 15px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 22px;
         flex-shrink: 0;
-        border: 1px solid rgba(75, 58, 50, 0.06);
+        border: 1px solid rgba(75, 58, 50, 0.08);
+        overflow: hidden;
+        background-size: cover;
+        background-position: center;
       }
       .rg-stage-name {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 800;
         color: #4B3A32;
         margin: 0;
       }
       .rg-stage-meta {
-        font-size: 12px;
+        font-size: 11.5px;
         color: #8A776D;
         margin: 2px 0 0;
       }
@@ -1407,7 +1858,7 @@
       }
       .rg-stage-best {
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 800;
         color: #E2655A;
         font-variant-numeric: tabular-nums;
       }
@@ -1419,16 +1870,14 @@
       .rg-level-card {
         width: 100%;
         border: 1.5px solid #EAE0D8;
-        border-radius: 20px;
+        border-radius: 22px;
         background: #FFFFFF;
-        padding: 13px 14px;
-        box-shadow: 0 2px 8px rgba(75, 58, 50, 0.05);
+        padding: 14px;
+        box-shadow: 0 3px 12px rgba(75, 58, 50, 0.05);
         box-sizing: border-box;
       }
       .rg-level-card.locked {
-        opacity: 0.58;
-        background: #F6EFEA;
-        box-shadow: none;
+        background: #FAF5F0;
       }
       .rg-level-head {
         display: flex;
@@ -1436,12 +1885,24 @@
         justify-content: space-between;
         gap: 10px;
       }
+      .rg-locked-notice {
+        margin-top: 11px;
+        padding: 11px 12px;
+        border-radius: 14px;
+        background: #F3ECE6;
+        color: #7A675D;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.45;
+        text-align: center;
+        word-break: keep-all;
+      }
       .rg-substage-grid {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 6px;
-        margin-top: 11px;
-        padding-top: 10px;
+        margin-top: 12px;
+        padding-top: 11px;
         border-top: 1px dashed #EAE0D8;
       }
       .rg-substage-btn {
@@ -1449,7 +1910,7 @@
         border-radius: 13px;
         background: #FFFBF7;
         color: #4B3A32;
-        padding: 7px 2px;
+        padding: 8px 2px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1457,7 +1918,7 @@
         gap: 2px;
         cursor: pointer;
         transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
-        min-height: 48px;
+        min-height: 50px;
         box-sizing: border-box;
       }
       .rg-substage-btn:not(:disabled):active {
@@ -1825,6 +2286,9 @@
         .rg-stage-pill { font-size: 13px; padding: 5px 10px; }
         .rg-timer { font-size: 12px; padding: 4px 8px; }
         .rg-chip { font-size: 12px; padding: 4px 7px; gap: 4px; }
+        .rg-growth-portrait { width: 104px; min-height: 138px; }
+        .rg-growth-char { max-width: 88px; max-height: 118px; }
+        .rg-growth-name { font-size: 16px; }
       }
       @media (max-height: 580px) {
         .rg-shell { padding: 6px 10px 8px; }
@@ -1832,6 +2296,15 @@
         .rg-icon-btn { width: 32px; height: 32px; font-size: 14px; border-radius: 11px; }
         .rg-stage-pill { font-size: 12px; padding: 4px 10px; }
         .rg-timer { font-size: 12px; padding: 4px 8px; }
+        .rg-growth-card { padding: 10px 11px; border-radius: 18px; }
+        .rg-growth-portrait { width: 98px; min-height: 116px; }
+        .rg-growth-char { max-width: 82px; max-height: 100px; }
+        .rg-growth-name { font-size: 15px; }
+        .rg-growth-story { margin-bottom: 6px; font-size: 11px; }
+        .rg-quick-play-btn { margin-top: 7px; padding: 9px 12px; font-size: 12.5px; }
+        .rg-gender-wrap { justify-content: flex-start; }
+        .rg-gender-illust-wrap { width: 76px; height: 92px; }
+        .rg-gender-illust { max-width: 68px; max-height: 84px; }
         .rg-order-card { padding: 6px 10px; margin-bottom: 6px; border-radius: 14px; }
         .rg-order-head { margin-bottom: 4px; }
         .rg-chip { padding: 3px 7px; font-size: 12px; }
@@ -1846,10 +2319,19 @@
     document.head.appendChild(style);
   }
 
+  const APP_STORAGE_KEY = 'babylog_data_v1';
+
   let overlayEl = null;
   let shellEl = null;
   let currentNickname = '아기';
-  let currentScreen = 'title'; // 'title' | 'play'
+  let currentGender = ''; // '' | 'boy' | 'girl'
+  let onSelectGenderCallback = null;
+  let pendingGenderChoice = '';
+  let currentScreen = 'title'; // 'gender' | 'title' | 'play'
+  let selectedLevelIdx = null;
+  let previewGrowthLevelIdx = null;
+  let showLevelDirectory = false;
+  let showRulesPopup = false;
   let gameState = null;
   let timerId = null;
   let remainingSeconds = null;
@@ -1857,6 +2339,154 @@
   let lastAutoFillMsg = '';
   let justAddedTemp = false;
   let prevBodyOverflow = '';
+
+  function sanitizeGender(raw) {
+    return (raw === 'boy' || raw === 'girl') ? raw : '';
+  }
+
+  function readStoredAppGender() {
+    try {
+      const raw = window.localStorage.getItem(APP_STORAGE_KEY);
+      if (!raw) return '';
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? sanitizeGender(parsed.gender) : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function persistGenderChoice(gender) {
+    const clean = sanitizeGender(gender);
+    if (!clean) return;
+    currentGender = clean;
+    if (typeof onSelectGenderCallback === 'function') {
+      try {
+        onSelectGenderCallback(clean);
+        return;
+      } catch (_) {}
+    }
+    try {
+      const raw = window.localStorage.getItem(APP_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (parsed && typeof parsed === 'object') {
+        parsed.gender = clean;
+        if (!parsed.meta || typeof parsed.meta !== 'object') {
+          parsed.meta = {};
+        }
+        parsed.meta.genderUpdatedAt = Date.now();
+        window.localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(parsed));
+      }
+    } catch (_) {}
+  }
+
+  function isLastStageOfLevel(stageIdx) {
+    const cur = STAGES[stageIdx];
+    if (!cur) return false;
+    const next = STAGES[stageIdx + 1];
+    return !next || next.levelId !== cur.levelId;
+  }
+
+  function buildLevelSummaries(records) {
+    const summaries = [];
+    let highestUnlockedIdx = 0;
+    let totalCleared = 0;
+
+    for (let i = 0; i < STAGES.length; i++) {
+      if (STAGES[i].id <= records.maxCleared) {
+        totalCleared += 1;
+      }
+    }
+
+    LEVELS.forEach(function (lv, levelIdx) {
+      const levelId = typeof lv.id === 'number' ? lv.id : levelIdx;
+      const levelStages = STAGES.filter(function (s) { return s.levelId === levelId; });
+      if (levelStages.length === 0) return;
+      const firstId = levelStages[0].id;
+      const unlocked = firstId <= records.maxCleared + 1;
+      let clearedInLevel = 0;
+      for (let j = 0; j < levelStages.length; j++) {
+        if (levelStages[j].id <= records.maxCleared) {
+          clearedInLevel += 1;
+        }
+      }
+      const cleared = clearedInLevel >= levelStages.length;
+      if (unlocked && levelIdx > highestUnlockedIdx) {
+        highestUnlockedIdx = levelIdx;
+      }
+      summaries.push({
+        level: lv,
+        levelIdx: levelIdx,
+        stages: levelStages,
+        stageCount: levelStages.length,
+        unlocked: unlocked,
+        clearedInLevel: clearedInLevel,
+        cleared: cleared
+      });
+    });
+
+    const allCleared = STAGES.length > 0 && totalCleared >= STAGES.length;
+    const nextStageIdx = STAGES.length === 0
+      ? 0
+      : allCleared
+        ? STAGES.length - 1
+        : Math.max(0, Math.min(STAGES.length - 1, records.maxCleared + 1));
+
+    return {
+      list: summaries,
+      highestLevelIdx: highestUnlockedIdx,
+      totalCleared: totalCleared,
+      allCleared: allCleared,
+      nextStageIdx: nextStageIdx
+    };
+  }
+
+  const GROWTH_PRESETS = [
+    { tier: 0, ageBadge: '신생아기', story: '포근한 속싸개 속에서 새근새근 자라는 {name}' },
+    { tier: 1, ageBadge: '영아기', story: '딸랑이를 흔들며 방긋방긋 웃는 아기 {name}' },
+    { tier: 2, ageBadge: '유아기', story: '아장아장 걸으며 애착 장난감을 꼭 안은 {name}' },
+    { tier: 3, ageBadge: '어린이기', story: '책가방을 메고 씩씩하게 뛰어노는 어린이 {name}' },
+    { tier: 4, ageBadge: '학창시절', story: '교복 입고 반짝이는 꿈을 키워가는 학생 {name}' },
+    { tier: 5, ageBadge: '대학생활', story: '설레는 캠퍼스를 누비는 풋풋한 대학생 {name}' },
+    { tier: 6, ageBadge: '기숙사 생활', story: '포근한 기숙사에서 알찬 하루를 보내는 {name}' },
+    { tier: 7, ageBadge: '첫 독립·자취', story: '스스로 요리도 척척 해내는 기특한 자취생 {name}' },
+    { tier: 8, ageBadge: '멋진 사회인', story: '어엿한 사회인이 되어 당당히 나아가는 {name}' },
+    { tier: 9, ageBadge: '어엿한 성인', story: '따뜻한 꽃다발과 함께 빛나는 내일을 여는 {name}' }
+  ];
+
+  function resolveGrowthProfile(lv, levelIdx, gender, nickname) {
+    const safeGender = gender === 'girl' ? 'girl' : 'boy';
+    const roomName = String((lv && lv.name) || '');
+    let tier = Math.max(0, Math.min(9, levelIdx));
+
+    if (/신생아/.test(roomName)) tier = 0;
+    else if (/영아/.test(roomName)) tier = 1;
+    else if (/유아/.test(roomName)) tier = 2;
+    else if (/어린이|초등/.test(roomName)) tier = 3;
+    else if (/대학|캠퍼스/.test(roomName)) tier = 5;
+    else if (/학생|중학|고등|청소년/.test(roomName)) tier = 4;
+    else if (/기숙사/.test(roomName)) tier = 6;
+    else if (/자취|원룸|독립/.test(roomName)) tier = 7;
+    else if (/신혼|결혼|부부|웨딩|가정|내집/.test(roomName)) tier = 9;
+    else if (/직장|오피스|사회|출근|회사|서재/.test(roomName)) tier = 8;
+
+    const preset = GROWTH_PRESETS[tier] || GROWTH_PRESETS[GROWTH_PRESETS.length - 1];
+    let storyText = preset.story.replace('{name}', nickname);
+    if (levelIdx >= 9 && tier === 9 && roomName && !/신혼|결혼|부부/.test(roomName)) {
+      storyText = roomName + '까지 멋지게 성장해 빛나는 하루를 보내는 ' + nickname;
+    }
+
+    return {
+      tier: tier,
+      ageBadge: preset.ageBadge,
+      story: storyText,
+      img: 'images/roomgame/characters/' + safeGender + '_' + tier + '.webp?v=' + ASSET_VER
+    };
+  }
+
+  function shortRoomTitle(name) {
+    const s = String(name || '').trim();
+    return s.length > 3 && s.slice(-1) === '방' ? s.slice(0, -1) : s;
+  }
 
   function handleVisibilityChange() {
     if (!overlayEl) return;
@@ -1959,28 +2589,216 @@
     return span;
   }
 
-  function renderTitle() {
+  function renderGenderSetup(isEditingExisting) {
     clearTimer();
-    currentScreen = 'title';
+    currentScreen = 'gender';
     gameState = null;
-    lastAutoFillMsg = '';
+    if (!shellEl) return;
+
     const records = loadRecords();
+    const summaryData = buildLevelSummaries(records);
+    const previewLv = LEVELS[summaryData.highestLevelIdx] || LEVELS[0];
+    if (!pendingGenderChoice && currentGender) {
+      pendingGenderChoice = currentGender;
+    }
 
     shellEl.innerHTML = '';
 
-    // Top bar
     const top = document.createElement('div');
     top.className = 'rg-topbar';
-    const soundBtn = createSoundToggleBtn();
+    const leftAction = isEditingExisting ? (function () {
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'rg-icon-btn';
+      backBtn.setAttribute('aria-label', '홈으로 돌아가기');
+      backBtn.textContent = '←';
+      backBtn.addEventListener('click', function () {
+        sound.playClick();
+        renderTitle();
+      });
+      return backBtn;
+    })() : createSoundToggleBtn();
+
     const badge = document.createElement('span');
     badge.className = 'rg-stage-pill';
-    badge.textContent = '숨겨진 미니게임 ✨';
+    badge.textContent = '아이 성별 설정 ✨';
+
     const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
     closeBtn.className = 'rg-icon-btn';
     closeBtn.setAttribute('aria-label', '닫기');
     closeBtn.textContent = '✕';
     closeBtn.addEventListener('click', close);
-    top.appendChild(soundBtn);
+
+    top.appendChild(leftAction);
+    top.appendChild(badge);
+    top.appendChild(closeBtn);
+    shellEl.appendChild(top);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'rg-gender-wrap';
+
+    const box = document.createElement('div');
+    box.className = 'rg-gender-box';
+
+    const hBadge = document.createElement('div');
+    hBadge.className = 'rg-hero-badge';
+    hBadge.textContent = isEditingExisting ? '👶 아이 모습 변경' : '👶 미니게임 첫 입장 설정';
+
+    const title = document.createElement('h2');
+    title.className = 'rg-gender-title';
+    title.textContent = currentNickname + '의 성별을 선택해 주세요';
+
+    const desc = document.createElement('p');
+    desc.className = 'rg-gender-desc';
+    desc.textContent = '최고 레벨에 맞춰 쑥쑥 자라나는 ' + currentNickname + '의 모습을 보여드려요. 앱 설정 화면에서도 언제든 바꿀 수 있어요.';
+
+    const grid = document.createElement('div');
+    grid.className = 'rg-gender-grid';
+
+    const options = [
+      { key: 'boy', label: '남아', sub: '파스텔 블루 테마', profile: resolveGrowthProfile(previewLv, summaryData.highestLevelIdx, 'boy', currentNickname) },
+      { key: 'girl', label: '여아', sub: '파스텔 핑크 테마', profile: resolveGrowthProfile(previewLv, summaryData.highestLevelIdx, 'girl', currentNickname) }
+    ];
+
+    options.forEach(function (opt) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'rg-gender-card ' + opt.key + (pendingGenderChoice === opt.key ? ' selected' : '');
+      card.dataset.genderChoice = opt.key;
+      card.setAttribute('aria-pressed', pendingGenderChoice === opt.key ? 'true' : 'false');
+
+      const check = document.createElement('span');
+      check.className = 'rg-gender-check';
+      check.textContent = '✓';
+
+      const illustWrap = document.createElement('div');
+      illustWrap.className = 'rg-gender-illust-wrap';
+      const img = document.createElement('img');
+      img.className = 'rg-gender-illust';
+      img.src = opt.profile.img;
+      img.alt = opt.label + ' 캐릭터';
+      img.draggable = false;
+      illustWrap.appendChild(img);
+
+      const lbl = document.createElement('span');
+      lbl.className = 'rg-gender-label';
+      lbl.textContent = opt.label;
+
+      const sub = document.createElement('span');
+      sub.className = 'rg-gender-sub';
+      sub.textContent = opt.sub;
+
+      card.appendChild(check);
+      card.appendChild(illustWrap);
+      card.appendChild(lbl);
+      card.appendChild(sub);
+
+      card.addEventListener('click', function () {
+        pendingGenderChoice = opt.key;
+        sound.playClick();
+        renderGenderSetup(isEditingExisting);
+      });
+
+      grid.appendChild(card);
+    });
+
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.id = 'rgGenderConfirmBtn';
+    confirmBtn.className = 'rg-btn-primary';
+    confirmBtn.disabled = !pendingGenderChoice;
+    if (!pendingGenderChoice) {
+      confirmBtn.style.opacity = '0.5';
+      confirmBtn.style.cursor = 'not-allowed';
+      confirmBtn.textContent = '남아 또는 여아를 선택해 주세요';
+    } else {
+      confirmBtn.textContent = isEditingExisting
+        ? (pendingGenderChoice === 'boy' ? '남아 모습으로 적용하기' : '여아 모습으로 적용하기')
+        : '선택 완료 · 미니게임 시작하기';
+    }
+
+    confirmBtn.addEventListener('click', function () {
+      if (!pendingGenderChoice) return;
+      persistGenderChoice(pendingGenderChoice);
+      sound.playSlotComplete();
+      renderTitle();
+    });
+
+    box.appendChild(hBadge);
+    box.appendChild(title);
+    box.appendChild(desc);
+    box.appendChild(grid);
+    box.appendChild(confirmBtn);
+    wrap.appendChild(box);
+    shellEl.appendChild(wrap);
+  }
+
+  function renderTitle() {
+    clearTimer();
+    if (!currentGender) {
+      pendingGenderChoice = '';
+      renderGenderSetup(false);
+      return;
+    }
+
+    currentScreen = 'title';
+    gameState = null;
+    lastAutoFillMsg = '';
+    const records = loadRecords();
+    const summaryData = buildLevelSummaries(records);
+    const summaries = summaryData.list;
+    const highestIdx = summaryData.highestLevelIdx;
+
+    if (selectedLevelIdx === null || selectedLevelIdx < 0 || selectedLevelIdx >= summaries.length) {
+      selectedLevelIdx = highestIdx;
+    }
+    if (previewGrowthLevelIdx !== null && (previewGrowthLevelIdx < 0 || previewGrowthLevelIdx > highestIdx)) {
+      previewGrowthLevelIdx = null;
+    }
+
+    const activeGrowthIdx = previewGrowthLevelIdx !== null ? previewGrowthLevelIdx : highestIdx;
+    const growthSummary = summaries[activeGrowthIdx] || summaries[0];
+    const growthLv = growthSummary ? growthSummary.level : LEVELS[0];
+    const growthProfile = resolveGrowthProfile(growthLv, activeGrowthIdx, currentGender, currentNickname);
+    const isViewingHighest = activeGrowthIdx === highestIdx;
+
+    shellEl.innerHTML = '';
+
+    // 1. Top bar
+    const top = document.createElement('div');
+    top.className = 'rg-topbar';
+
+    const leftActions = document.createElement('div');
+    leftActions.className = 'rg-topbar-actions';
+    leftActions.appendChild(createSoundToggleBtn());
+
+    const rulesBtn = document.createElement('button');
+    rulesBtn.type = 'button';
+    rulesBtn.id = 'rgRulesBtn';
+    rulesBtn.className = 'rg-icon-btn';
+    rulesBtn.setAttribute('aria-label', '게임 방법 보기');
+    rulesBtn.textContent = '?';
+    rulesBtn.addEventListener('click', function () {
+      sound.playClick();
+      showRulesPopup = true;
+      renderTitle();
+    });
+    leftActions.appendChild(rulesBtn);
+
+    const badge = document.createElement('span');
+    badge.className = 'rg-stage-pill';
+    badge.id = 'rgTitle';
+    badge.textContent = currentNickname + '방 치우기! ✨';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'rg-icon-btn';
+    closeBtn.setAttribute('aria-label', '닫기');
+    closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', close);
+
+    top.appendChild(leftActions);
     top.appendChild(badge);
     top.appendChild(closeBtn);
     shellEl.appendChild(top);
@@ -1988,34 +2806,303 @@
     const wrap = document.createElement('div');
     wrap.className = 'rg-title-wrap';
 
-    // Hero
-    const hero = document.createElement('div');
-    hero.className = 'rg-hero';
-    const hBadge = document.createElement('div');
-    hBadge.className = 'rg-hero-badge';
-    hBadge.textContent = '🧹 ' + LEVELS.length + '레벨 · ' + STAGES.length + '스테이지 정리 퍼즐';
-    const title = document.createElement('h2');
-    title.className = 'rg-hero-title';
-    title.id = 'rgTitle';
-    title.textContent = currentNickname + '방 치우기!';
-    const rules = document.createElement('p');
-    rules.className = 'rg-hero-rules';
-    rules.textContent = '가려진 물건은 위 물건부터 치워야 해요. 요구 물건을 치우면 해당 칸만 바로 다음 물건으로 바뀌고, 다른 물건은 임시 칸에 들어가며 칸이 넘치면 실패!';
-    hero.appendChild(hBadge);
-    hero.appendChild(title);
-    hero.appendChild(rules);
-    wrap.appendChild(hero);
+    // 2. Growing Child Showcase Card (최고 레벨 성장 모습)
+    const growthCard = document.createElement('section');
+    growthCard.className = 'rg-growth-card';
+    growthCard.id = 'rgGrowthCard';
 
-    // Level cards (each containing 5 stages)
-    const grid = document.createElement('div');
-    grid.className = 'rg-stage-grid';
+    const growthMain = document.createElement('div');
+    growthMain.className = 'rg-growth-main';
 
-    LEVELS.forEach(function (lv, levelIdx) {
-      const levelStart = levelIdx * 5;
-      const levelStages = STAGES.slice(levelStart, levelStart + 5);
-      const levelUnlocked = levelStart <= records.maxCleared + 1;
-      const clearedInLevel = Math.max(0, Math.min(5, records.maxCleared - levelStart + 1));
-      const levelCleared = clearedInLevel >= 5;
+    const portrait = document.createElement('div');
+    portrait.className = 'rg-growth-portrait';
+    portrait.style.backgroundColor = (growthLv && growthLv.bg) ? growthLv.bg : '#FFF7F0';
+
+    if (growthLv && growthLv.bgImage) {
+      const bgLayer = document.createElement('div');
+      bgLayer.className = 'rg-growth-room-bg';
+      bgLayer.style.backgroundImage = 'url("' + growthLv.bgImage + '")';
+      portrait.appendChild(bgLayer);
+    }
+    const glowLayer = document.createElement('div');
+    glowLayer.className = 'rg-growth-glow';
+    portrait.appendChild(glowLayer);
+
+    const genderPill = document.createElement('button');
+    genderPill.type = 'button';
+    genderPill.id = 'rgGenderBadge';
+    genderPill.className = 'rg-gender-pill ' + currentGender;
+    genderPill.setAttribute('aria-label', '아이 성별 변경');
+    genderPill.textContent = currentGender === 'girl' ? '👧 여아' : '👦 남아';
+    genderPill.addEventListener('click', function () {
+      sound.playClick();
+      pendingGenderChoice = currentGender;
+      renderGenderSetup(true);
+    });
+    portrait.appendChild(genderPill);
+
+    const charImg = document.createElement('img');
+    charImg.className = 'rg-growth-char';
+    charImg.id = 'rgGrowthCharImg';
+    charImg.src = growthProfile.img;
+    charImg.alt = currentNickname + ' ' + growthProfile.ageBadge + ' 모습';
+    charImg.draggable = false;
+    portrait.appendChild(charImg);
+
+    if (highestIdx > 0) {
+      const navWrap = document.createElement('div');
+      navWrap.className = 'rg-growth-nav';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'rg-growth-step-btn';
+      prevBtn.setAttribute('aria-label', '이전 성장 모습 보기');
+      prevBtn.textContent = '‹';
+      prevBtn.disabled = activeGrowthIdx <= 0;
+      prevBtn.addEventListener('click', function () {
+        if (activeGrowthIdx <= 0) return;
+        sound.playClick();
+        previewGrowthLevelIdx = activeGrowthIdx - 1;
+        selectedLevelIdx = previewGrowthLevelIdx;
+        renderTitle();
+      });
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'rg-growth-step-btn';
+      nextBtn.setAttribute('aria-label', '다음 성장 모습 보기');
+      nextBtn.textContent = '›';
+      nextBtn.disabled = activeGrowthIdx >= highestIdx;
+      nextBtn.addEventListener('click', function () {
+        if (activeGrowthIdx >= highestIdx) return;
+        sound.playClick();
+        previewGrowthLevelIdx = (activeGrowthIdx + 1 >= highestIdx) ? null : (activeGrowthIdx + 1);
+        selectedLevelIdx = activeGrowthIdx + 1;
+        renderTitle();
+      });
+
+      navWrap.appendChild(prevBtn);
+      navWrap.appendChild(nextBtn);
+      portrait.appendChild(navWrap);
+    }
+
+    const gInfo = document.createElement('div');
+    gInfo.className = 'rg-growth-info';
+
+    const gTopBlock = document.createElement('div');
+    const topline = document.createElement('div');
+    topline.className = 'rg-growth-topline';
+
+    const gTag = document.createElement('span');
+    gTag.className = 'rg-growth-tag' + (isViewingHighest ? '' : ' memory');
+    if (isViewingHighest) {
+      gTag.textContent = (summaryData.allCleared ? '👑 모든 방 정복 · Lv.' : '🌟 최고 레벨 · Lv.') + (highestIdx + 1) + ' ' + growthLv.name;
+    } else {
+      gTag.textContent = '📖 성장 추억 · Lv.' + (activeGrowthIdx + 1) + ' ' + growthLv.name;
+    }
+    topline.appendChild(gTag);
+
+    if (!isViewingHighest) {
+      const backHighestBtn = document.createElement('button');
+      backHighestBtn.type = 'button';
+      backHighestBtn.className = 'rg-growth-reset-btn';
+      backHighestBtn.textContent = '최고 레벨로';
+      backHighestBtn.addEventListener('click', function () {
+        sound.playClick();
+        previewGrowthLevelIdx = null;
+        selectedLevelIdx = highestIdx;
+        renderTitle();
+      });
+      topline.appendChild(backHighestBtn);
+    }
+
+    const gName = document.createElement('h3');
+    gName.className = 'rg-growth-name';
+    gName.textContent = currentNickname + ' · ' + growthProfile.ageBadge;
+
+    const gStory = document.createElement('p');
+    gStory.className = 'rg-growth-story';
+    gStory.textContent = growthProfile.story;
+
+    gTopBlock.appendChild(topline);
+    gTopBlock.appendChild(gName);
+    gTopBlock.appendChild(gStory);
+
+    const progBox = document.createElement('div');
+    progBox.className = 'rg-progress-box';
+    const progMeta = document.createElement('div');
+    progMeta.className = 'rg-progress-meta';
+    const pLeft = document.createElement('span');
+    pLeft.textContent = '전체 진행도 (' + LEVELS.length + '레벨)';
+    const pRight = document.createElement('span');
+    pRight.textContent = summaryData.totalCleared + ' / ' + STAGES.length + ' 스테이지';
+    progMeta.appendChild(pLeft);
+    progMeta.appendChild(pRight);
+
+    const progTrack = document.createElement('div');
+    progTrack.className = 'rg-progress-track';
+    const progFill = document.createElement('div');
+    progFill.className = 'rg-progress-fill';
+    const pct = STAGES.length > 0 ? Math.round((summaryData.totalCleared / STAGES.length) * 100) : 0;
+    progFill.style.width = pct + '%';
+    progTrack.appendChild(progFill);
+
+    progBox.appendChild(progMeta);
+    progBox.appendChild(progTrack);
+
+    gInfo.appendChild(gTopBlock);
+    gInfo.appendChild(progBox);
+
+    growthMain.appendChild(portrait);
+    growthMain.appendChild(gInfo);
+    growthCard.appendChild(growthMain);
+
+    const quickStage = STAGES[summaryData.nextStageIdx];
+    if (quickStage) {
+      const quickBtn = document.createElement('button');
+      quickBtn.type = 'button';
+      quickBtn.id = 'rgQuickStartBtn';
+      quickBtn.className = 'rg-quick-play-btn';
+
+      const qLeft = document.createElement('span');
+      qLeft.textContent = summaryData.allCleared
+        ? '🎉 모든 스테이지 정복! 다시 도전하기'
+        : '▶ 이어서 치우기 · ' + quickStage.label + ' ' + quickStage.name;
+      const qRight = document.createElement('span');
+      qRight.style.fontSize = '12px';
+      qRight.style.opacity = '0.92';
+      qRight.textContent = summaryData.allCleared ? quickStage.label : '바로 시작 →';
+
+      quickBtn.appendChild(qLeft);
+      quickBtn.appendChild(qRight);
+      quickBtn.addEventListener('click', function () {
+        startStage(quickStage.id);
+      });
+      growthCard.appendChild(quickBtn);
+    }
+
+    wrap.appendChild(growthCard);
+
+    // 3. Scalable Level & Stage Explorer
+    const explorer = document.createElement('section');
+    explorer.className = 'rg-explorer';
+
+    const expHead = document.createElement('div');
+    expHead.className = 'rg-explorer-head';
+
+    const expTitle = document.createElement('div');
+    expTitle.className = 'rg-explorer-title';
+    const expLabel = document.createElement('span');
+    expLabel.textContent = '레벨 및 스테이지';
+    const unlockedLvCount = summaries.filter(function (s) { return s.unlocked; }).length;
+    const expCount = document.createElement('span');
+    expCount.className = 'rg-explorer-count';
+    expCount.textContent = unlockedLvCount + ' / ' + summaries.length + ' 열림';
+    expTitle.appendChild(expLabel);
+    expTitle.appendChild(expCount);
+
+    const dirToggle = document.createElement('button');
+    dirToggle.type = 'button';
+    dirToggle.id = 'rgDirToggle';
+    dirToggle.className = 'rg-dir-toggle' + (showLevelDirectory ? ' active' : '');
+    dirToggle.textContent = showLevelDirectory ? '✕ 목록 닫기' : '☷ 전체 레벨 (' + summaries.length + ')';
+    dirToggle.addEventListener('click', function () {
+      sound.playClick();
+      showLevelDirectory = !showLevelDirectory;
+      renderTitle();
+    });
+
+    expHead.appendChild(expTitle);
+    expHead.appendChild(dirToggle);
+    explorer.appendChild(expHead);
+
+    // Horizontal Level Tabs Strip
+    const tabsBar = document.createElement('div');
+    tabsBar.className = 'rg-level-tabs';
+    tabsBar.id = 'rgLevelTabs';
+
+    summaries.forEach(function (sum, idx) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      const stateCls = sum.cleared ? 'cleared' : (sum.unlocked ? 'current' : 'locked');
+      tab.className = 'rg-level-tab ' + stateCls + (idx === selectedLevelIdx ? ' selected' : '');
+      tab.dataset.levelTab = String(idx);
+
+      const prefix = sum.cleared ? '✓' : (sum.unlocked ? 'Lv.' + (idx + 1) : '🔒');
+      const txt = document.createElement('span');
+      txt.textContent = (sum.cleared ? 'Lv.' + (idx + 1) + ' ' : (sum.unlocked ? '' : 'Lv.' + (idx + 1) + ' ')) + shortRoomTitle(sum.level.name);
+      const badgeSpan = document.createElement('span');
+      badgeSpan.textContent = prefix;
+      badgeSpan.style.fontSize = '11px';
+
+      tab.appendChild(badgeSpan);
+      tab.appendChild(txt);
+
+      tab.addEventListener('click', function () {
+        sound.playClick();
+        selectedLevelIdx = idx;
+        if (sum.unlocked) {
+          previewGrowthLevelIdx = (idx === highestIdx) ? null : idx;
+        }
+        renderTitle();
+      });
+
+      tabsBar.appendChild(tab);
+    });
+    explorer.appendChild(tabsBar);
+
+    // Optional Expandable All-Levels Directory Grid (scales smoothly for 10, 20, 30+ levels)
+    if (showLevelDirectory) {
+      const dirGrid = document.createElement('div');
+      dirGrid.className = 'rg-level-dir';
+      dirGrid.id = 'rgLevelDirectory';
+
+      summaries.forEach(function (sum, idx) {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'rg-dir-item'
+          + (idx === selectedLevelIdx ? ' selected' : '')
+          + (sum.cleared ? ' cleared' : '')
+          + (!sum.unlocked ? ' locked' : '');
+        item.dataset.dirLevelIdx = String(idx);
+
+        const nm = document.createElement('span');
+        nm.className = 'rg-dir-name';
+        nm.textContent = 'Lv.' + (idx + 1) + ' ' + sum.level.name;
+
+        const st = document.createElement('span');
+        st.className = 'rg-dir-status';
+        st.textContent = sum.cleared
+          ? '완료 ✓'
+          : sum.unlocked
+            ? (sum.clearedInLevel + '/' + sum.stageCount)
+            : '🔒';
+
+        item.appendChild(nm);
+        item.appendChild(st);
+        item.addEventListener('click', function () {
+          sound.playClick();
+          selectedLevelIdx = idx;
+          if (sum.unlocked) {
+            previewGrowthLevelIdx = (idx === highestIdx) ? null : idx;
+          }
+          showLevelDirectory = false;
+          renderTitle();
+        });
+        dirGrid.appendChild(item);
+      });
+
+      explorer.appendChild(dirGrid);
+    }
+
+    // Selected Level Focused Detail & Stage Grid
+    const selSummary = summaries[selectedLevelIdx] || summaries[0];
+    if (selSummary) {
+      const lv = selSummary.level;
+      const levelIdx = selSummary.levelIdx;
+      const levelStages = selSummary.stages;
+      const levelUnlocked = selSummary.unlocked;
+      const levelCleared = selSummary.cleared;
 
       const card = document.createElement('div');
       card.className = 'rg-level-card' + (levelUnlocked ? '' : ' locked');
@@ -2029,9 +3116,13 @@
 
       const icon = document.createElement('div');
       icon.className = 'rg-stage-icon';
-      icon.style.background = lv.bg;
+      icon.style.backgroundColor = lv.bg || '#FFF5EE';
       if (levelUnlocked) {
-        icon.appendChild(createItemIconEl(lv.items[0], 34));
+        if (lv.items && lv.items[0]) {
+          icon.appendChild(createItemIconEl(lv.items[0], 34));
+        } else {
+          icon.textContent = '🏠';
+        }
       } else {
         icon.textContent = '🔒';
       }
@@ -2039,13 +3130,15 @@
       const info = document.createElement('div');
       const name = document.createElement('p');
       name.className = 'rg-stage-name';
-      name.textContent = lv.label + ' ' + lv.name;
+      name.textContent = (lv.label || ('레벨 ' + (levelIdx + 1))) + ' · ' + lv.name;
 
-      const minTotal = getStageTotalCount(levelStages[0]);
-      const maxTotal = getStageTotalCount(levelStages[levelStages.length - 1]);
+      const totals = levelStages.map(function (s) { return getStageTotalCount(s); });
+      const minTotal = Math.min.apply(null, totals);
+      const maxTotal = Math.max.apply(null, totals);
       const hasOverlap = levelStages.some(function (s) { return s.overlap; });
       const hasTimer = levelStages.some(function (s) { return !!s.timeLimit; });
-      const metaParts = [lv.items.length + '종', minTotal + '~' + maxTotal + '개'];
+      const totalLabel = minTotal === maxTotal ? (minTotal + '개') : (minTotal + '~' + maxTotal + '개');
+      const metaParts = [(lv.items ? lv.items.length : 0) + '종', totalLabel];
       if (hasOverlap) metaParts.push('겹침');
       if (hasTimer) metaParts.push('제한시간');
       const meta = document.createElement('p');
@@ -2065,7 +3158,7 @@
         bestEl.style.color = '#2E7D4F';
         bestEl.textContent = '완료 ✓';
       } else if (levelUnlocked) {
-        bestEl.textContent = clearedInLevel + ' / 5';
+        bestEl.textContent = selSummary.clearedInLevel + ' / ' + selSummary.stageCount;
       } else {
         bestEl.style.color = '#9E8D84';
         bestEl.textContent = '잠김';
@@ -2085,6 +3178,8 @@
       if (levelUnlocked) {
         const subGrid = document.createElement('div');
         subGrid.className = 'rg-substage-grid';
+        const colCount = Math.max(1, Math.min(5, levelStages.length));
+        subGrid.style.gridTemplateColumns = 'repeat(' + colCount + ', minmax(0, 1fr))';
 
         levelStages.forEach(function (stage) {
           const idx = stage.id;
@@ -2094,6 +3189,7 @@
           const best = records.best[idx];
 
           const btn = document.createElement('button');
+          btn.type = 'button';
           btn.className = 'rg-substage-btn' + (cleared ? ' cleared' : (isCurrent ? ' current' : ''));
           btn.dataset.stageIdx = String(idx);
           btn.disabled = !unlocked;
@@ -2127,16 +3223,88 @@
         });
 
         card.appendChild(subGrid);
+      } else {
+        const prevLv = LEVELS[levelIdx - 1];
+        const notice = document.createElement('div');
+        notice.className = 'rg-locked-notice';
+        notice.textContent = (prevLv ? ('레벨 ' + levelIdx + ' (' + prevLv.name + ')') : '이전 레벨')
+          + '의 모든 스테이지를 클리어하면 ' + lv.name + '과 더 자란 ' + currentNickname + '의 모습이 열려요!';
+        card.appendChild(notice);
       }
 
-      grid.appendChild(card);
+      explorer.appendChild(card);
+    }
+
+    wrap.appendChild(explorer);
+    shellEl.appendChild(wrap);
+
+    // Auto-scroll horizontal level strip so selected tab is visible in center
+    window.requestAnimationFrame(function () {
+      if (!shellEl) return;
+      const strip = shellEl.querySelector('#rgLevelTabs');
+      const activeTab = strip ? strip.querySelector('.rg-level-tab.selected') : null;
+      if (strip && activeTab) {
+        const targetLeft = activeTab.offsetLeft - (strip.clientWidth / 2) + (activeTab.offsetWidth / 2);
+        strip.scrollLeft = Math.max(0, targetLeft);
+      }
     });
 
-    wrap.appendChild(grid);
-    shellEl.appendChild(wrap);
+    // Optional Rules Help Modal
+    if (showRulesPopup) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'rg-modal-backdrop';
+      backdrop.id = 'rgRulesModal';
+      backdrop.addEventListener('click', function (e) {
+        if (e.target === backdrop) {
+          showRulesPopup = false;
+          renderTitle();
+        }
+      });
+
+      const modal = document.createElement('div');
+      modal.className = 'rg-modal';
+
+      const emoji = document.createElement('div');
+      emoji.className = 'rg-modal-emoji';
+      emoji.textContent = '🧹';
+
+      const mTitle = document.createElement('h3');
+      mTitle.className = 'rg-modal-title';
+      mTitle.textContent = currentNickname + '방 치우기 방법';
+
+      const mDesc = document.createElement('p');
+      mDesc.className = 'rg-modal-desc';
+      mDesc.textContent = '가려진 물건은 위 물건부터 치워야 해요. 상단 요구 목록의 물건을 누르면 즉시 정리되고, 다른 물건은 아래 임시 칸에 들어가며 임시 칸이 넘치면 실패해요. 레벨을 클리어할수록 ' + currentNickname + '가 쑥쑥 자라나요!';
+
+      const closeRulesBtn = document.createElement('button');
+      closeRulesBtn.type = 'button';
+      closeRulesBtn.className = 'rg-btn-primary';
+      closeRulesBtn.textContent = '확인했어요';
+      closeRulesBtn.addEventListener('click', function () {
+        sound.playClick();
+        showRulesPopup = false;
+        renderTitle();
+      });
+
+      modal.appendChild(emoji);
+      modal.appendChild(mTitle);
+      modal.appendChild(mDesc);
+      modal.appendChild(closeRulesBtn);
+      backdrop.appendChild(modal);
+      shellEl.appendChild(backdrop);
+    }
   }
 
   function startStage(stageIdx) {
+    const st = STAGES[stageIdx];
+    if (st) {
+      const lvIdx = LEVELS.findIndex(function (l, idx) {
+        return (typeof l.id === 'number' ? l.id : idx) === st.levelId;
+      });
+      if (lvIdx >= 0) selectedLevelIdx = lvIdx;
+    }
+    showLevelDirectory = false;
+    showRulesPopup = false;
     gameState = createState(stageIdx);
     currentScreen = 'play';
     lastAutoFillMsg = '';
@@ -2151,6 +3319,7 @@
 
   function recordClear(stageIdx, elapsedSec) {
     const records = loadRecords();
+    const prevHighest = buildLevelSummaries(records).highestLevelIdx;
     if (stageIdx > records.maxCleared) {
       records.maxCleared = stageIdx;
     }
@@ -2158,6 +3327,11 @@
       records.best[stageIdx] = elapsedSec;
     }
     saveRecords(records);
+    const nextHighest = buildLevelSummaries(records).highestLevelIdx;
+    if (nextHighest > prevHighest) {
+      selectedLevelIdx = nextHighest;
+      previewGrowthLevelIdx = null;
+    }
   }
 
   function renderPlay() {
@@ -2344,7 +3518,7 @@
           clearTimer();
           const elapsed = Math.max(1, Math.floor((Date.now() - gameState.startedAt) / 1000));
           recordClear(gameState.stageIdx, elapsed);
-          sound.playClear(stage.stageNum === 5, gameState.stageIdx === STAGES.length - 1);
+          sound.playClear(isLastStageOfLevel(gameState.stageIdx), gameState.stageIdx === STAGES.length - 1);
         } else if (gameState.status === 'failed') {
           clearTimer();
           sound.playFail();
@@ -2438,7 +3612,7 @@
       if (gameState.status === 'cleared') {
         const elapsed = Math.max(1, Math.floor((Date.now() - gameState.startedAt) / 1000));
         const isFinal = gameState.stageIdx === STAGES.length - 1;
-        const isLevelClear = stage.stageNum === 5;
+        const isLevelClear = isLastStageOfLevel(gameState.stageIdx);
         const nextStage = !isFinal ? STAGES[gameState.stageIdx + 1] : null;
 
         const emoji = document.createElement('div');
@@ -2458,7 +3632,7 @@
         mDesc.textContent = isFinal
           ? LEVELS.length + '개 레벨 ' + STAGES.length + '개 스테이지를 모두 완벽하게 치웠어요!'
           : isLevelClear
-            ? '다음 레벨 ' + nextStage.name + '이 열렸어요! 도전해 볼까요?'
+            ? '다음 레벨 ' + nextStage.name + '과 더 자란 ' + currentNickname + '의 모습이 열렸어요!'
             : '조금 더 어려워진 다음 스테이지도 치워 볼까요?';
 
         const mTime = document.createElement('div');
@@ -2482,7 +3656,7 @@
 
         const listBtn = document.createElement('button');
         listBtn.className = isFinal ? 'rg-btn-primary' : 'rg-btn-secondary';
-        listBtn.textContent = '레벨 선택';
+        listBtn.textContent = '홈 · 레벨 선택';
         listBtn.addEventListener('click', renderTitle);
         actions.appendChild(listBtn);
 
@@ -2517,7 +3691,7 @@
 
         const listBtn = document.createElement('button');
         listBtn.className = 'rg-btn-secondary';
-        listBtn.textContent = '레벨 선택';
+        listBtn.textContent = '홈 · 레벨 선택';
         listBtn.addEventListener('click', renderTitle);
 
         actions.appendChild(retryBtn);
@@ -2534,10 +3708,26 @@
     }
   }
 
-  function open(nickname) {
+  function open(nicknameOrOptions, maybeOptions) {
     injectStyles();
-    const trimmed = typeof nickname === 'string' ? nickname.trim() : '';
+    let opts = maybeOptions && typeof maybeOptions === 'object' ? maybeOptions : null;
+    let rawName = nicknameOrOptions;
+    if (nicknameOrOptions && typeof nicknameOrOptions === 'object') {
+      opts = nicknameOrOptions;
+      rawName = opts.nickname;
+    }
+
+    const trimmed = typeof rawName === 'string' ? rawName.trim() : '';
     currentNickname = trimmed || '아기';
+    onSelectGenderCallback = (opts && typeof opts.onSelectGender === 'function') ? opts.onSelectGender : null;
+    currentGender = (opts && typeof opts.gender === 'string')
+      ? sanitizeGender(opts.gender)
+      : readStoredAppGender();
+    pendingGenderChoice = '';
+    selectedLevelIdx = null;
+    previewGrowthLevelIdx = null;
+    showLevelDirectory = false;
+    showRulesPopup = false;
 
     if (!overlayEl) {
       prevBodyOverflow = document.body.style.overflow || '';
@@ -2556,7 +3746,11 @@
 
     sound.unlock();
     sound.startBgm();
-    renderTitle();
+    if (!currentGender) {
+      renderGenderSetup(false);
+    } else {
+      renderTitle();
+    }
   }
 
   function close() {
@@ -2570,6 +3764,8 @@
     shellEl = null;
     gameState = null;
     currentScreen = 'title';
+    showLevelDirectory = false;
+    showRulesPopup = false;
     document.body.style.overflow = prevBodyOverflow;
   }
 

@@ -488,6 +488,10 @@ function sanitizeTrimester(val) {
   return (val === 'early' || val === 'mid' || val === 'late') ? val : 'early';
 }
 
+function sanitizeGender(val) {
+  return (val === 'boy' || val === 'girl') ? val : '';
+}
+
 function sanitizeSafeImageDataUrl(val) {
   if (typeof val !== 'string') return '';
   const trimmed = val.trim();
@@ -545,9 +549,11 @@ function normalizeData(raw) {
   const meta = d.meta && typeof d.meta === 'object' ? d.meta : {};
   return {
     nickname: typeof d.nickname === 'string' && d.nickname.trim() ? d.nickname.trim().slice(0, 40) : '루미',
+    gender: sanitizeGender(d.gender),
     edc: sanitizeDateStr(d.edc, '2027-06-19'),
     meta: {
       nicknameUpdatedAt: Math.max(0, Number(meta.nicknameUpdatedAt) || 0),
+      genderUpdatedAt: Math.max(0, Number(meta.genderUpdatedAt) || 0),
       edcUpdatedAt: Math.max(0, Number(meta.edcUpdatedAt) || 0)
     },
     tasks: Array.isArray(d.tasks) ? d.tasks.filter(function (t) {
@@ -611,17 +617,20 @@ function mergeById(listA, listB) {
 }
 
 function mergeAppData(remote, client) {
-  const rMeta = remote.meta || { nicknameUpdatedAt: 0, edcUpdatedAt: 0 };
-  const cMeta = client.meta || { nicknameUpdatedAt: 0, edcUpdatedAt: 0 };
+  const rMeta = remote.meta || { nicknameUpdatedAt: 0, genderUpdatedAt: 0, edcUpdatedAt: 0 };
+  const cMeta = client.meta || { nicknameUpdatedAt: 0, genderUpdatedAt: 0, edcUpdatedAt: 0 };
 
   const useClientNick = (cMeta.nicknameUpdatedAt || 0) >= (rMeta.nicknameUpdatedAt || 0) && (cMeta.nicknameUpdatedAt || 0) > 0;
+  const useClientGender = (cMeta.genderUpdatedAt || 0) >= (rMeta.genderUpdatedAt || 0) && (cMeta.genderUpdatedAt || 0) > 0;
   const useClientEdc = (cMeta.edcUpdatedAt || 0) >= (rMeta.edcUpdatedAt || 0) && (cMeta.edcUpdatedAt || 0) > 0;
 
   return {
     nickname: useClientNick ? client.nickname : remote.nickname,
+    gender: useClientGender ? client.gender : remote.gender,
     edc: useClientEdc ? client.edc : remote.edc,
     meta: {
       nicknameUpdatedAt: Math.max(rMeta.nicknameUpdatedAt || 0, cMeta.nicknameUpdatedAt || 0),
+      genderUpdatedAt: Math.max(rMeta.genderUpdatedAt || 0, cMeta.genderUpdatedAt || 0),
       edcUpdatedAt: Math.max(rMeta.edcUpdatedAt || 0, cMeta.edcUpdatedAt || 0)
     },
     tasks: mergeById(remote.tasks, client.tasks),

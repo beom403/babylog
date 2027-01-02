@@ -491,7 +491,7 @@
     </div>
   </div>
 
-  <script src="room-game.js?v=1.17.0"></script>
+  <script src="room-game.js?v=1.18.0"></script>
   <script>
     // =========================================================================
     // 1. 4~40주차 상세 태아 발달 데이터베이스
@@ -940,8 +940,8 @@
     // =========================================================================
     // 3. 기본 상태, 로컬 스토리지 및 구글 드라이브 가족 공유 동기화 엔진
     // =========================================================================
-    const APP_VERSION = 'v1.17.0';
-    const APP_UPDATED_DATE = '2027-01-01';
+    const APP_VERSION = 'v1.18.0';
+    const APP_UPDATED_DATE = '2027-01-02';
     const STORAGE_KEY = 'babylog_data_v1';
     const SYNC_CONFIG_KEY = 'babylog_sync_config_v1';
     const MAX_DIARY_PHOTOS = 4;
@@ -980,6 +980,10 @@
 
     function sanitizeTrimesterKey(rawTri) {
       return (rawTri === 'early' || rawTri === 'mid' || rawTri === 'late') ? rawTri : 'early';
+    }
+
+    function sanitizeBabyGender(rawGender) {
+      return (rawGender === 'boy' || rawGender === 'girl') ? rawGender : '';
     }
 
     function sanitizeImageDataUrl(rawUrl) {
@@ -1079,9 +1083,11 @@
     function getInitialState() {
       return {
         nickname: '루미',
+        gender: '',
         edc: getDefaultEdcStr(),
         meta: {
           nicknameUpdatedAt: 0,
+          genderUpdatedAt: 0,
           edcUpdatedAt: 0
         },
         tasks: getDefaultTasks(),
@@ -1105,9 +1111,11 @@
       const meta = d.meta && typeof d.meta === 'object' ? d.meta : {};
       return {
         nickname: typeof d.nickname === 'string' && d.nickname.trim() ? d.nickname.trim().slice(0, 40) : '루미',
+        gender: sanitizeBabyGender(d.gender),
         edc: sanitizeDateStr(d.edc, getDefaultEdcStr()),
         meta: {
           nicknameUpdatedAt: Math.max(0, Number(meta.nicknameUpdatedAt) || 0),
+          genderUpdatedAt: Math.max(0, Number(meta.genderUpdatedAt) || 0),
           edcUpdatedAt: Math.max(0, Number(meta.edcUpdatedAt) || 0)
         },
         tasks: Array.isArray(d.tasks) ? d.tasks.filter(t => t && typeof t === 'object').map(t => ({
@@ -1158,7 +1166,8 @@
 
     function hasLocalUserEdits(data) {
       if (!data) return false;
-      if ((data.meta && (data.meta.nicknameUpdatedAt > 0 || data.meta.edcUpdatedAt > 0))) return true;
+      if ((data.meta && (data.meta.nicknameUpdatedAt > 0 || data.meta.genderUpdatedAt > 0 || data.meta.edcUpdatedAt > 0))) return true;
+      if (Boolean(data.gender)) return true;
       if ((data.tasks || []).some(t => (Number(t.updatedAt) || 0) > 0)) return true;
       if ((data.diaries || []).some(d => (Number(d.updatedAt) || 0) > 0 || (d.id !== 'd1' && !d.deleted))) return true;
       return false;
@@ -1191,17 +1200,22 @@
       const r = normalizeAppData(remote);
       const lNickTs = l.meta.nicknameUpdatedAt || 0;
       const rNickTs = r.meta.nicknameUpdatedAt || 0;
+      const lGenderTs = l.meta.genderUpdatedAt || 0;
+      const rGenderTs = r.meta.genderUpdatedAt || 0;
       const lEdcTs = l.meta.edcUpdatedAt || 0;
       const rEdcTs = r.meta.edcUpdatedAt || 0;
 
       const useRemoteNick = rNickTs > lNickTs || (rNickTs === lNickTs && rNickTs === 0 && r.nickname !== '루미');
+      const useRemoteGender = rGenderTs > lGenderTs || (rGenderTs === lGenderTs && rGenderTs === 0 && Boolean(r.gender) && !l.gender);
       const useRemoteEdc = rEdcTs > lEdcTs || (rEdcTs === lEdcTs && rEdcTs === 0 && r.edc !== getDefaultEdcStr());
 
       return {
         nickname: useRemoteNick ? r.nickname : l.nickname,
+        gender: useRemoteGender ? r.gender : l.gender,
         edc: useRemoteEdc ? r.edc : l.edc,
         meta: {
           nicknameUpdatedAt: Math.max(lNickTs, rNickTs),
+          genderUpdatedAt: Math.max(lGenderTs, rGenderTs),
           edcUpdatedAt: Math.max(lEdcTs, rEdcTs)
         },
         tasks: mergeById(l.tasks, r.tasks),
@@ -2056,7 +2070,7 @@
         precautions: '시기별 산모 신체 변화와 주의사항',
         tasks: '임신 시기별 추천 체크리스트',
         diary: '소중한 하루하루의 임신 기록',
-        settings: '태명·예정일 설정 및 데이터 백업'
+        settings: '태명·성별·예정일 설정 및 데이터 백업'
       };
       sub.textContent = subtitles[currentTab] || '';
 
@@ -2104,6 +2118,36 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function setBabyGender(nextGender, options = {}) {
+      const normalizedGender = sanitizeBabyGender(nextGender);
+      const now = Date.now();
+      if (!appData.meta) appData.meta = { nicknameUpdatedAt: 0, genderUpdatedAt: 0, edcUpdatedAt: 0 };
+      if ((appData.gender || '') !== normalizedGender) {
+        appData.gender = normalizedGender;
+        appData.meta.genderUpdatedAt = now;
+        saveData();
+        updateHeader();
+        if (currentTab === 'settings') {
+          renderCurrentTab();
+        }
+      }
+      if (options.toast) {
+        const label = normalizedGender === 'boy' ? '남아' : normalizedGender === 'girl' ? '여아' : '미설정';
+        showToast(`아이 성별이 '${label}'로 저장되었습니다.`);
+      }
+      return normalizedGender;
+    }
+
+    function openRoomGame() {
+      if (!window.RoomGame) return;
+      window.RoomGame.open(appData.nickname || '아기', {
+        gender: sanitizeBabyGender(appData.gender),
+        onSelectGender: (selectedGender) => {
+          setBabyGender(selectedGender, { toast: false });
+        }
+      });
+    }
+
     (function setupLogoEasterEgg() {
       const el = document.getElementById('logoEggBtn');
       if (!el) return;
@@ -2115,7 +2159,7 @@
         last = t;
         if (n >= 5) {
           n = 0;
-          if (window.RoomGame) window.RoomGame.open(appData.nickname || '아기');
+          openRoomGame();
         }
       });
     })();
@@ -4436,6 +4480,21 @@
             : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">연결됨</span>')
         : '<span class="px-2.5 py-0.5 rounded-full bg-cocoa-100 text-cocoa-600 text-[11px] font-semibold">미연결</span>';
 
+      const currentGender = sanitizeBabyGender(appData.gender);
+      const genderBtnClass = (val) => {
+        const active = currentGender === val;
+        if (!active) {
+          return 'bg-cream border-cocoa-200 text-cocoa-600 hover:border-blush-300';
+        }
+        if (val === 'boy') {
+          return 'bg-sky-50 border-sky-300 text-sky-700 shadow-xs ring-1 ring-sky-200/80';
+        }
+        if (val === 'girl') {
+          return 'bg-blush-50 border-blush-300 text-blush-600 shadow-xs ring-1 ring-blush-200/80';
+        }
+        return 'bg-peach-50 border-blush-300 text-cocoa-800 shadow-xs';
+      };
+
       container.innerHTML = `
         <div class="grid grid-cols-1 fold:grid-cols-2 gap-4 items-start fold-grid-gap fade-in">
           <!-- 아기 및 출산 예정일 설정 -->
@@ -4446,6 +4505,32 @@
               <label class="block text-xs font-medium text-cocoa-600 mb-1">태명 (아기 애칭)</label>
               <input id="settingNickname" type="text" value="${escapeHtml(appData.nickname)}" placeholder="예: 루미, 튼튼이"
                 class="block w-full min-h-[42px] px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-200 text-sm leading-5 box-border focus:outline-none focus:border-blush-400" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-cocoa-600 mb-1.5">아이 성별</label>
+              <input type="hidden" id="settingGender" value="${escapeHtml(currentGender)}" />
+              <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="아이 성별 선택">
+                <button type="button" data-gender-option="" onclick="selectSettingGender('')"
+                  aria-checked="${currentGender === '' ? 'true' : 'false'}"
+                  class="setting-gender-btn min-h-[42px] px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition ${genderBtnClass('')}">
+                  <span>🌱</span>
+                  <span>미설정</span>
+                </button>
+                <button type="button" data-gender-option="boy" onclick="selectSettingGender('boy')"
+                  aria-checked="${currentGender === 'boy' ? 'true' : 'false'}"
+                  class="setting-gender-btn min-h-[42px] px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition ${genderBtnClass('boy')}">
+                  <span>👦</span>
+                  <span>남아</span>
+                </button>
+                <button type="button" data-gender-option="girl" onclick="selectSettingGender('girl')"
+                  aria-checked="${currentGender === 'girl' ? 'true' : 'false'}"
+                  class="setting-gender-btn min-h-[42px] px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition ${genderBtnClass('girl')}">
+                  <span>👧</span>
+                  <span>여아</span>
+                </button>
+              </div>
+              <p class="text-[11px] text-cocoa-400 mt-1.5">설정한 성별에 맞춰 미니게임 홈 화면에서 아이의 성장 모습을 보여드려요.</p>
             </div>
 
             <div>
@@ -4775,18 +4860,44 @@
       showToast('출산 예정일이 계산되었습니다. 저장 버튼을 눌러주세요.');
     }
 
+    function selectSettingGender(val) {
+      const normalized = sanitizeBabyGender(val);
+      const hidden = document.getElementById('settingGender');
+      if (hidden) hidden.value = normalized;
+      document.querySelectorAll('.setting-gender-btn').forEach(btn => {
+        const opt = btn.getAttribute('data-gender-option') || '';
+        const active = opt === normalized;
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        btn.className = 'setting-gender-btn min-h-[42px] px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition ' + (
+          !active
+            ? 'bg-cream border-cocoa-200 text-cocoa-600 hover:border-blush-300'
+            : opt === 'boy'
+              ? 'bg-sky-50 border-sky-300 text-sky-700 shadow-xs ring-1 ring-sky-200/80'
+              : opt === 'girl'
+                ? 'bg-blush-50 border-blush-300 text-blush-600 shadow-xs ring-1 ring-blush-200/80'
+                : 'bg-peach-50 border-blush-300 text-cocoa-800 shadow-xs'
+        );
+      });
+    }
+
     function saveSettings() {
       const nickname = document.getElementById('settingNickname').value.trim() || '우리 아기';
+      const genderEl = document.getElementById('settingGender');
+      const gender = sanitizeBabyGender(genderEl ? genderEl.value : appData.gender);
       const edc = document.getElementById('settingEdc').value;
       if (!edc) {
         showToast('출산 예정일을 입력해 주세요.');
         return;
       }
       const now = Date.now();
-      if (!appData.meta) appData.meta = { nicknameUpdatedAt: 0, edcUpdatedAt: 0 };
+      if (!appData.meta) appData.meta = { nicknameUpdatedAt: 0, genderUpdatedAt: 0, edcUpdatedAt: 0 };
       if (appData.nickname !== nickname) {
         appData.nickname = nickname;
         appData.meta.nicknameUpdatedAt = now;
+      }
+      if ((appData.gender || '') !== gender) {
+        appData.gender = gender;
+        appData.meta.genderUpdatedAt = now;
       }
       if (appData.edc !== edc) {
         appData.edc = edc;
@@ -4830,6 +4941,9 @@
           const now = Date.now();
           const normalized = normalizeAppData(parsed);
           normalized.meta.nicknameUpdatedAt = Math.max(normalized.meta.nicknameUpdatedAt, now);
+          if (normalized.gender) {
+            normalized.meta.genderUpdatedAt = Math.max(normalized.meta.genderUpdatedAt || 0, now);
+          }
           normalized.meta.edcUpdatedAt = Math.max(normalized.meta.edcUpdatedAt, now);
           normalized.tasks = normalized.tasks.map(t => ({ ...t, updatedAt: Math.max(t.updatedAt, now) }));
           normalized.diaries = normalized.diaries.map(d => ({ ...d, updatedAt: Math.max(d.updatedAt, now) }));
