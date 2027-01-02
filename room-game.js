@@ -15,7 +15,7 @@
     };
   }
 
-  const ASSET_VER = '1.18.0';
+  const ASSET_VER = '1.19.0';
 
   function makeItem(id, emoji, label, size) {
     return {
